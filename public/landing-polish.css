@@ -1,0 +1,176 @@
+/* ── Landing page: polish + cylinder carousel ───────────────────────────
+   Loaded after the inline styles in index.html, so equal-specificity rules here win.
+   Same palette as the rest of the site (ink, white, one teal accent). */
+
+::selection{background:rgba(18,136,154,.18);}
+
+/* ── Polish ─────────────────────────────────────────────────────────── */
+
+/* Buttons: a touch of depth, lifts on hover */
+.btn{
+  background:linear-gradient(180deg,#14343b 0%,var(--ink) 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 8px 18px -10px rgba(11,37,42,.55);
+  transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s ease,background .2s ease,border-color .2s ease;
+}
+.btn:hover{
+  background:linear-gradient(180deg,#1a434c 0%,#12363d 100%);
+  transform:translateY(-1px);
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 14px 24px -12px rgba(11,37,42,.6);
+}
+.btn:active{transform:translateY(0);}
+.btn-quiet{background:var(--paper);box-shadow:0 1px 2px rgba(11,37,42,.06);}
+.btn-quiet:hover{background:var(--paper);border-color:var(--ink);box-shadow:0 10px 20px -12px rgba(11,37,42,.3);}
+.btn-on-ink{background:#fff;box-shadow:none;}
+
+/* Hero: a soft teal glow behind the headline, finer type */
+.hero{overflow:clip;}
+.hero::after{
+  content:"";position:absolute;left:50%;top:-140px;width:min(980px,120vw);height:520px;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(18,136,154,.16),rgba(18,136,154,0) 72%);
+  pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 38%);mask-image:linear-gradient(180deg,transparent 0,#000 38%);
+}
+.hero>.wrap{z-index:1;}
+.hero h1{letter-spacing:-.04em;text-wrap:balance;}
+.hero-sub{text-wrap:pretty;}
+.sc-hero{
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 50px 90px -48px rgba(20,28,102,.55),0 18px 36px -24px rgba(11,37,42,.3);
+}
+
+/* Section headings: tighter, balanced */
+.section h2,.how-head h2{text-wrap:balance;}
+.section-lede{text-wrap:pretty;}
+
+/* Soft canvas sections */
+.section-canvas{background:linear-gradient(180deg,#F4F6F6 0%,#F7F9F9 100%);}
+
+/* How it works */
+.how-panel{box-shadow:0 40px 80px -52px rgba(20,28,102,.55);}
+.acc-item.open{box-shadow:0 18px 38px -24px rgba(11,37,42,.38);}
+
+/* Speed card */
+.speed-card{
+  background:linear-gradient(180deg,#F7F9F9 0%,var(--canvas) 100%);
+  border-radius:32px;
+  box-shadow:0 1px 0 #fff inset,0 40px 70px -56px rgba(11,37,42,.35);
+}
+
+/* Pricing */
+.plan{
+  border-color:var(--line);border-radius:22px;
+  transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s ease,border-color .3s ease;
+}
+.plan:not(.plan-rec):hover{
+  transform:translateY(-4px);border-color:var(--line-strong);
+  box-shadow:0 28px 50px -34px rgba(11,37,42,.4);
+}
+.plan-rec{border-radius:22px;}
+.plan-rec:hover{transform:translateY(-12px);}
+@media (max-width:960px){.plan-rec:hover{transform:none;}}
+
+/* FAQ */
+.faq details{transition:background .2s ease;}
+.faq summary{transition:color .2s ease;}
+.faq summary:hover{color:var(--accent-ink);}
+
+/* Footer tiles */
+.bento-tile{border-radius:22px;}
+
+/* ── Cylinder carousel ──────────────────────────────────────────────── */
+/* Site palette only: white, canvas grey, ink, and the one teal accent. */
+.cyl{position:relative;padding:96px 0 88px;background:var(--paper);overflow:clip;}
+.cyl::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(52% 46% at 50% 52%,rgba(18,136,154,.10) 0%,rgba(18,136,154,0) 72%),
+    radial-gradient(rgba(11,37,42,.15) 1px,transparent 1.3px) 0 0/22px 22px;
+  -webkit-mask-image:radial-gradient(72% 62% at 50% 50%,#000 0%,transparent 100%);
+  mask-image:radial-gradient(72% 62% at 50% 50%,#000 0%,transparent 100%);
+}
+.cyl>.wrap{position:relative;}
+.cyl-head{max-width:780px;margin:0 auto;text-align:center;}
+.cyl-head h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:650;text-wrap:balance;color:var(--ink);}
+.cyl-head h2 span{display:block;max-width:30em;margin:14px auto 0;font-size:clamp(16px,1.4vw,19px);line-height:1.5;letter-spacing:-.005em;font-weight:450;color:var(--ink-3);}
+
+.cyl-stage{
+  --cw:clamp(280px,22vw,330px);--ch:clamp(290px,23vw,330px);
+  position:relative;margin:48px auto 0;height:calc(var(--ch) + 130px);
+  perspective:2200px;perspective-origin:50% 36%;
+  display:flex;align-items:flex-start;justify-content:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);
+  touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  outline:none;
+}
+.cyl-stage.drag{cursor:grabbing;}
+.cyl-stage:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:28px;}
+.cyl-ring{position:relative;width:var(--cw);height:var(--ch);transform-style:preserve-3d;will-change:transform;}
+
+/* The platform the cylinder stands on */
+.cyl-stage::before{
+  content:"";position:absolute;left:50%;top:calc(var(--ch) - 50px);width:min(1020px,92vw);height:176px;transform:translateX(-50%);
+  border-radius:50%;pointer-events:none;
+  border:1px solid rgba(11,37,42,.12);
+  background:radial-gradient(closest-side,rgba(18,136,154,.16) 0%,rgba(18,136,154,.05) 62%,rgba(18,136,154,0) 100%);
+}
+.cyl-stage::after{
+  content:"";position:absolute;left:50%;top:calc(var(--ch) + 10px);width:min(520px,66vw);height:30px;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(11,37,42,.2),rgba(11,37,42,0));
+  filter:blur(8px);pointer-events:none;
+}
+
+.cyl-card{
+  position:absolute;inset:0;display:flex;flex-direction:column;padding:28px 28px 28px;
+  background:var(--paper);border:1px solid var(--line-strong);border-radius:var(--r-lg);
+  box-shadow:0 26px 44px -30px rgba(11,37,42,.42);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  transition:border-color .35s ease,box-shadow .35s ease;
+}
+.cyl-card[data-front]{
+  border-color:var(--ink);
+  box-shadow:0 40px 64px -34px rgba(11,37,42,.55),0 0 0 6px rgba(18,136,154,.10);
+}
+.cyl-top{display:flex;align-items:flex-start;justify-content:space-between;}
+.cyl-ico{
+  display:grid;place-items:center;width:54px;height:54px;border-radius:16px;
+  background:var(--canvas);border:1px solid var(--line);color:var(--ink);
+  transition:background .35s ease,color .35s ease,border-color .35s ease;
+}
+.cyl-card[data-front] .cyl-ico{background:var(--ink);border-color:var(--ink);color:#fff;}
+.cyl-ico svg{width:25px;height:25px;}
+.cyl-num{font-size:14px;font-weight:650;letter-spacing:.06em;color:var(--ink-3);font-variant-numeric:tabular-nums;padding-top:4px;}
+.cyl-card h3{margin-top:auto;font-size:clamp(23px,1.9vw,27px);line-height:1.12;font-weight:650;letter-spacing:-.03em;color:var(--ink);}
+.cyl-card p{margin-top:10px;font-size:clamp(15px,1.2vw,16.5px);line-height:1.55;color:var(--ink-2);text-wrap:pretty;}
+
+.cyl-ctrl{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:6px;}
+.cyl-btn{
+  display:grid;place-items:center;width:50px;height:50px;border-radius:50%;
+  border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;padding:0;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+}
+.cyl-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+.cyl-btn:active{transform:scale(.93);}
+.cyl-btn svg{width:18px;height:18px;}
+.cyl-dots{display:flex;align-items:center;gap:10px;}
+.cyl-dot{
+  position:relative;width:8px;height:8px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--line-strong);
+  transition:transform .3s cubic-bezier(.16,1,.3,1),background .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.cyl-dot::after{content:"";position:absolute;inset:-12px -5px;}
+.cyl-dot[aria-current=true]{background:var(--ink);transform:scale(1.35);}
+.cyl-dot:hover{background:var(--ink-3);}
+.cyl-dot[aria-current=true]:hover{background:var(--ink);}
+
+/* Without JavaScript (or if it fails) the cards are a simple scrolling row */
+.cyl:not(.cyl-on) .cyl-stage{height:auto;perspective:none;display:block;overflow-x:auto;-webkit-mask-image:none;mask-image:none;cursor:auto;padding:4px 28px 28px;scroll-snap-type:x mandatory;}
+.cyl:not(.cyl-on) .cyl-stage::before,.cyl:not(.cyl-on) .cyl-stage::after{display:none;}
+.cyl:not(.cyl-on) .cyl-ring{display:flex;gap:16px;width:max-content;height:auto;}
+.cyl:not(.cyl-on) .cyl-card{position:relative;inset:auto;width:var(--cw);height:var(--ch);flex:none;scroll-snap-align:center;}
+.cyl:not(.cyl-on) .cyl-ctrl{display:none;}
+
+/* Phones: the carousel section is not shown at all */
+@media (max-width:720px){
+  .cyl{display:none;}
+}
