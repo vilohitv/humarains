@@ -519,7 +519,7 @@ html:not(.js) .sc-pane:first-child{display:block;}
 }
 </style>
 <link rel="stylesheet" href="typography.css?v=1">
-<link rel="stylesheet" href="landing-polish.css?v=1">
+<link rel="stylesheet" href="landing-polish.css?v=3">
 </head>
 <body>
 <script>document.documentElement.classList.add("js");</script>
@@ -534,7 +534,7 @@ html:not(.js) .sc-pane:first-child{display:block;}
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-actions">
-        <a class="nav-signin" href="login.html">Sign in</a>
+        <a class="nav-signin nav-icon" href="login.html" aria-label="Sign in" title="Sign in"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 19.6c.9-3.4 3.8-5.2 7.2-5.2s6.3 1.8 7.2 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a>
         <a class="btn btn-sm" href="signup.html">Get started</a>
       </div>
       <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navPanel">
@@ -558,18 +558,38 @@ html:not(.js) .sc-pane:first-child{display:block;}
 <main>
 <section class="hero">
   <div class="wrap">
-    <div class="hero-copy">
-      <h1>The AI agent for your enquiries and bookings.</h1>
-      <p class="hero-sub">Humarains answers every new enquiry <span data-wa-text data-wa-text-hide="by email">by email and WhatsApp</span> in seconds, quotes with your own prices, and books the job into your calendar, even while you are on site. Anything risky waits for you.</p>
-      <div class="hero-actions">
-        <a class="btn" href="signup.html">Get started</a>
-        <a class="btn btn-quiet" href="#product">See how it works</a>
-      </div>
-      <p class="hero-note">The free plan includes 10 AI replies a month.</p>
-    </div>
+    <div class="hero-grid">
 
-    <figure class="sc-panel sc-hero" id="heroShow" role="group" aria-label="Example: a customer asks about a water heater service, goes quiet, is followed up automatically, and books.">
-      <div class="sc-card">
+      <div class="hero-copy">
+        <span class="hero-badge">Replies in seconds, day and night</span>
+        <h1>The AI agent for your enquiries and bookings.</h1>
+        <p class="hero-sub">Humarains answers every new enquiry <span data-wa-text data-wa-text-hide="by email">by email and WhatsApp</span> in seconds, quotes with your own prices, and books the job into your calendar, even while you are on site. Anything risky waits for you.</p>
+        <div class="hero-buy">
+          <div class="hero-price"><strong>Free</strong><span>10 AI replies a month</span></div>
+          <a class="btn" href="signup.html">Get started</a>
+        </div>
+        <p class="hero-note">Paid plans from $199 a month. <a href="#product">See how it works</a></p>
+      </div>
+
+      <div class="hero-orbpanel" aria-hidden="true">
+        <div class="orb-top"><span class="orb-live"></span>Humarains agent</div>
+        <div class="orb" id="heroOrb" data-stage="0">
+          <span class="orb-glow"></span>
+          <span class="orb-rings"><i></i><i></i></span>
+          <span class="orb-body"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i><i class="b b5"></i><span class="orb-shine"></span></span>
+        </div>
+        <div class="orb-state"><b id="orbTitle">Reading the enquiry</b><span id="orbSub">Replies in 11 seconds</span></div>
+      </div>
+
+      <div class="hero-left" id="heroShow" role="group" aria-label="Example: a customer asks about a water heater service, goes quiet, is followed up automatically, and books.">
+        <div class="hero-slider" role="group" aria-label="Stages of the conversation">
+          <button type="button" class="sc-stage on" aria-current="step"><i></i>Asked</button>
+          <button type="button" class="sc-stage"><i></i>Went quiet</button>
+          <button type="button" class="sc-stage"><i></i>Followed up</button>
+          <button type="button" class="sc-stage"><i></i>Booked</button>
+        </div>
+        <div class="sc-panel sc-hero hero-media">
+          <div class="sc-card">
         <div class="sc-head"><span class="sc-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="m4 7.5 8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="sc-head-t"><b>Alex</b> <span>Water heater service, by email</span></div></div>
         <div class="sc-chat">
           <div class="sc-item sc-msg in on" data-s="0">How much to service a gas water heater? Ours is about 9 years old.<time>9:42 PM</time></div>
@@ -581,21 +601,19 @@ html:not(.js) .sc-pane:first-child{display:block;}
           <div class="sc-item sc-msg in" data-s="3">Yes please, Friday works!<time>10:15 AM</time></div>
           <div class="sc-item sc-chip ok" data-s="3"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.4 3.3 3.3L17 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Booked, Fri 10:00 am</div>
         </div>
-        <div class="sc-stages" role="group" aria-label="Stages of the conversation">
-          <button type="button" class="sc-stage on" aria-current="step"><i></i>Asked</button>
-          <button type="button" class="sc-stage"><i></i>Went quiet</button>
-          <button type="button" class="sc-stage"><i></i>Followed up</button>
-          <button type="button" class="sc-stage"><i></i>Booked</button>
+        </div>
+          <p class="sc-cap">Example conversation, shown with illustrative prices.</p>
         </div>
       </div>
-      <figcaption class="sc-cap">Example conversation, shown with illustrative prices.</figcaption>
-    </figure>
+
+    </div>
   </div>
 </section>
 
 <section class="section section-canvas product how" id="product">
   <div class="wrap">
     <div class="reveal how-head">
+      <p class="how-eyebrow">From enquiry to booked job</p>
       <h2>How it works.<span>Answer every enquiry. Quote with your prices. Book the job. Stay in control.</span></h2>
     </div>
     <div class="reveal how-grid" id="how">
@@ -990,5 +1008,6 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 <script src="smooth-scroll.js?v=1"></script>
 <script src="showcase.js?v=1"></script>
 <script src="cylinder-carousel.js?v=1"></script>
+<script src="hero-orb.js?v=1"></script>
 </body>
 </html>
