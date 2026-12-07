@@ -397,7 +397,7 @@
 
 @media (min-width:1041px){
   .hero{padding:80px 0 104px;}
-  .hero-grid{grid-template-columns:minmax(0,1fr) 272px;grid-template-areas:"copy phone";grid-template-rows:auto;column-gap:72px;row-gap:0;align-items:center;}
+  .hero-grid{grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"copy phone";grid-template-rows:auto;column-gap:72px;row-gap:0;align-items:center;}
   .hero-left{display:contents;}
   .hero-slider{grid-area:slider;}
   .hero-phone{grid-area:phone;margin:0;align-self:center;}
@@ -610,4 +610,14 @@
   .hero-kicker{margin-bottom:20px;font-size:10px;}
   .hero .hero-sub{font-size:17px;}
   .hero-phone{padding:20px 16px 14px;}
+}
+
+
+/* Give the hero phone more presence without changing the mobile flow. */
+@media (min-width:1041px){
+  .hero-phone .ph-frame{max-width:320px;}
+}
+@media (max-width:1040px){
+  .hero-phone{max-width:360px;}
+  .hero-phone .ph-frame{max-width:320px;}
 }
