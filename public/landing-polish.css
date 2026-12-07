@@ -348,7 +348,7 @@
 .ph-who b{font-size:14px;font-weight:650;}
 .ph-who i{font-style:normal;font-size:11px;color:#667781;}
 .ph-ic{flex:none;width:21px;height:21px;color:#0B8F6A;}
-.ph-chat{flex:1;min-height:0!important;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:10px 9px 8px;border-radius:0;background:#EFEAE2 radial-gradient(rgba(11,37,42,.07) 1px,transparent 1.4px) 0 0/16px 16px;overflow:hidden;}
+.ph-chat{flex:1;min-height:0!important;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;padding:18px 9px 8px;border-radius:0;background:#EFEAE2 radial-gradient(rgba(11,37,42,.07) 1px,transparent 1.4px) 0 0/16px 16px;overflow:hidden;}
 .js .ph-chat .sc-item:not(.on){display:none;}
 .js .ph-chat.measure .sc-item{display:block!important;}
 .ph-date{align-self:center;margin-bottom:2px;padding:3px 10px;border-radius:7px;background:#fff;box-shadow:0 1px 1px rgba(11,37,42,.12);font-size:10.5px;font-weight:600;color:#54656F;}
