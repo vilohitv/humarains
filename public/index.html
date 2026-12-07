@@ -200,22 +200,60 @@ ul,ol{padding:0;list-style:none;}
 
 /* Closing call to action */
 
-/* Footer */
-.site-footer{padding:72px 0 36px;border-top:1px solid var(--line);}
-.site-footer-top{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:48px;padding-bottom:48px;}
-.site-footer-brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em;text-decoration:none;}
-.site-footer-brand img{width:26px;height:26px;border-radius:7px;}
-.site-footer-tag{margin-top:14px;max-width:280px;font-size:15px;line-height:1.6;color:var(--ink-2);}
-.site-footer-col h4{margin:0 0 16px;font-size:14px;font-weight:650;}
-.site-footer-col ul{display:flex;flex-direction:column;gap:12px;}
-.site-footer-col a{font-size:15px;color:var(--ink-2);text-decoration:none;cursor:pointer;}
-.site-footer-col a:hover{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;}
-.site-footer-bottom{padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-3);}
-@media (max-width:820px){
-  .site-footer{padding:56px 0 28px;}
-  .site-footer-top{grid-template-columns:1fr 1fr;gap:36px 24px;}
-  .site-footer-brandcol{grid-column:1/-1;}
+/* Footer: bento grid */
+.site-footer{padding:24px 0 36px;background:var(--paper);}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(0,auto);gap:14px;}
+.bento-tile{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--canvas);padding:28px;overflow:hidden;transition:border-color .2s ease,transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease;}
+.bento-tile:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:0 10px 28px -14px rgba(11,37,42,.18);}
+.bento-brand{grid-column:span 5;grid-row:span 2;justify-content:flex-start;gap:36px;background:var(--ink);border-color:var(--ink);color:#fff;min-height:320px;}
+.bento-brand:hover{border-color:var(--ink);box-shadow:0 14px 34px -14px rgba(11,37,42,.5);}
+.bento-brand::before{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at center,rgba(18,136,154,.55),rgba(18,136,154,0) 68%);pointer-events:none;}
+.bento-brand::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:18px 18px;-webkit-mask-image:linear-gradient(135deg,#000 0%,transparent 60%);mask-image:linear-gradient(135deg,#000 0%,transparent 60%);pointer-events:none;}
+.bento-brand>*{position:relative;z-index:1;}
+.site-footer-brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:#fff;}
+.site-footer-brand img{width:30px;height:30px;border-radius:8px;}
+.site-footer-tag{margin-top:18px;max-width:30ch;font-size:clamp(22px,2.4vw,28px);line-height:1.2;letter-spacing:-.025em;font-weight:600;color:#fff;text-wrap:balance;}
+.site-footer-tag span{color:rgba(255,255,255,.62);}
+.bento-links{grid-column:span 4;}
+.bento-company{grid-column:span 3;}
+.bento-links h4{margin:0 0 18px;font-size:12.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);}
+.bento-links ul{display:flex;flex-direction:column;gap:2px;margin:0 -10px;}
+.bento-links a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:var(--r-sm);font-size:16px;font-weight:550;color:var(--ink);text-decoration:none;cursor:pointer;transition:background .15s ease,color .15s ease;}
+.bento-links a svg{flex:none;width:15px;height:15px;color:var(--ink-3);opacity:0;transform:translate(-4px,4px);transition:opacity .15s ease,transform .2s ease,color .15s ease;}
+.bento-links a:hover{background:var(--paper);color:var(--accent-ink);}
+.bento-links a:hover svg{opacity:1;transform:none;color:var(--accent-ink);}
+.bento-legal{grid-column:span 3;}
+.bento-cta{grid-column:span 4;justify-content:space-between;gap:22px;background:var(--paper);}
+.bento-cta h4{font-size:21px;line-height:1.2;font-weight:650;letter-spacing:-.02em;max-width:16ch;text-wrap:balance;}
+.bento-cta p{margin-top:8px;font-size:15px;color:var(--ink-2);}
+.bento-cta .btn{align-self:flex-start;}
+.bento-contact{grid-column:span 12;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;padding:22px 28px;}
+.bento-contact small{display:block;font-size:12.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);}
+.bento-contact a.mail{display:inline-block;margin-top:4px;font-size:clamp(18px,2.1vw,24px);font-weight:650;letter-spacing:-.02em;color:var(--ink);text-decoration:none;}
+.bento-contact a.mail:hover{color:var(--accent-ink);}
+.bento-arrow{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);transition:background .2s ease,color .2s ease,transform .25s ease;}
+.bento-arrow svg{width:18px;height:18px;}
+.bento-contact:hover .bento-arrow{background:var(--ink);color:#fff;transform:rotate(-45deg);}
+.site-footer-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:22px 6px 0;font-size:14px;color:var(--ink-3);}
+@media (max-width:980px){
+  .bento-brand{grid-column:span 12;grid-row:auto;min-height:260px;}
+  .bento-links,.bento-company,.bento-legal{grid-column:span 4;}
+  .bento-cta{grid-column:span 12;flex-direction:row;align-items:center;flex-wrap:wrap;}
+  .bento-contact{grid-column:span 12;}
 }
+@media (max-width:640px){
+  .site-footer{padding:12px 0 28px;}
+  .bento{gap:10px;}
+  .bento-tile{padding:22px;border-radius:var(--r-md);}
+  .bento-links,.bento-company{grid-column:span 6;}
+  .bento-legal{grid-column:span 12;}
+  .bento-links a svg{opacity:.5;transform:none;}
+  .bento-contact{flex-direction:row;padding:20px 22px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .bento-tile,.bento-links a,.bento-links a svg,.bento-arrow{transition:none;}
+  .bento-tile:hover{transform:none;}
+  }
 
 /* Team dialog */
 .team-modal-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(11,37,42,.5);}
@@ -323,6 +361,25 @@ ul,ol{padding:0;list-style:none;}
 .sc-run .sc-stage.on i::after{animation:scfill var(--dur,6s) linear both;}
 @keyframes scfill{from{transform:scaleX(0);}to{transform:scaleX(1);}}
 .sc-stage:hover{color:var(--ink);}.sc-stage.on:hover{color:#1D2A86;}
+/* Compact hero conversation card */
+.sc-hero{margin-top:40px;padding:36px 24px 22px;border-radius:24px;}
+.sc-hero .sc-cap{margin-top:16px;font-size:12.5px;}
+.sc-hero .sc-card{max-width:500px;padding:16px 16px 14px;border-radius:18px;}
+.sc-hero .sc-head{gap:10px;margin-bottom:10px;}
+.sc-hero .sc-ico{width:36px;height:36px;border-radius:10px;}
+.sc-hero .sc-ico svg{width:19px;height:19px;}
+.sc-hero .sc-head-t{font-size:14.5px;}
+.sc-hero .sc-chat{gap:7px;padding:11px;border-radius:13px;}
+.sc-hero .sc-msg{max-width:82%;padding:7px 11px 5px;border-radius:12px;font-size:14px;line-height:1.38;}
+.sc-hero .sc-msg time{margin-top:2px;font-size:11px;}
+.sc-hero .sc-msg.vo{padding:6px 10px 4px;}
+.sc-hero .sc-lab{font-size:12px;}
+.sc-hero .sc-chip{padding:3px 12px;font-size:12.5px;}
+.sc-hero .sc-chip.ok{gap:7px;padding:5px 13px 5px 7px;}
+.sc-hero .sc-chip.ok svg{width:20px;height:20px;}
+.sc-hero .sc-stages{gap:10px;margin-top:14px;}
+.sc-hero .sc-stage{font-size:13px;}
+.sc-hero .sc-stage i{margin-bottom:7px;}
 
 /* How it works */
 .how-head{max-width:860px;margin:0 auto;text-align:center;}
@@ -390,23 +447,79 @@ html:not(.js) .sc-pane:first-child{display:block;}
 .hw-stats div{padding:14px;border-radius:14px;background:#F4F6F6;}
 .hw-stats b{display:block;font-size:28px;font-weight:650;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;}
 .hw-stats span{font-size:13.5px;color:var(--ink-3);}
+/* How it works: compact, numbered steps and a smaller demo panel */
+.product.how{padding:64px 0 72px;}
+.how-head h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-.03em;}
+.how-head h2 span{max-width:30em;margin:12px auto 0;font-size:clamp(16px,1.5vw,19px);line-height:1.45;letter-spacing:-.005em;font-weight:450;}
+.how-grid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:44px;margin-top:36px;}
+.acc{display:grid;gap:6px;border:0;counter-reset:acc;}
+.acc-item{border:1px solid transparent;border-radius:16px;padding:0 18px;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease;}
+.acc-item:hover{background:rgba(255,255,255,.55);}
+.acc-item.open{background:#fff;border-color:var(--line);box-shadow:0 14px 32px -22px rgba(11,37,42,.35);}
+.acc-btn{justify-content:flex-start;gap:14px;padding:16px 0;font-size:19px;letter-spacing:-.015em;}
+.acc-btn::before{counter-increment:acc;content:counter(acc,decimal-leading-zero);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(11,37,42,.07);color:var(--ink-3);font-size:12px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;transition:background .25s ease,color .25s ease;}
+.acc-item.open .acc-btn::before{background:var(--ink);color:#fff;}
+.acc-pm{margin-left:auto;width:14px;height:14px;}
+.acc-pm::before,.acc-pm::after{top:6px;height:1.75px;}
+.acc-in p{max-width:none;padding-left:42px;font-size:15.5px;line-height:1.5;}
+.acc-chip{margin:12px 0 18px 42px;padding:6px 12px;border-radius:999px;background:#EEF1FB;font-size:13px;color:#1D2A86;}
+.how-panel{min-height:424px;padding:36px;border-radius:24px;}
+.how-panel .sc-card{padding:18px;border-radius:18px;box-shadow:0 26px 54px -30px rgba(6,10,56,.6);}
+.hw-from{margin:2px 0 5px 4px;font-size:13px;}
+.hw-bubble{padding:10px 15px;border-radius:18px;font-size:15.5px;line-height:1.4;}
+.hw-right{margin-top:8px;}
+.hw-meta{margin-top:6px;font-size:12px;}
+.hw-tags{gap:7px;margin-top:14px;}
+.hw-tag{gap:6px;padding:6px 11px;font-size:13px;}
+.hw-tag svg{width:13px;height:13px;}
+.hw-sub{margin-top:14px;padding-top:12px;font-size:13.5px;}
+.hw-chans{gap:8px;margin-top:10px;}
+.hw-chan{height:44px;border-radius:11px;font-size:14px;}
+.hw-chan svg{width:17px;height:17px;}
+.hw-hd{margin-bottom:10px;font-size:15px;}
+.hw-tl{gap:8px;}
+.hw-tl li{grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:12px;}
+.hw-day{font-size:11.5px;}
+.hw-tl p{font-size:14.5px;line-height:1.4;}
+.hw-tl em{margin-top:3px;font-size:12px;}
+.hw-note{margin-top:10px;font-size:13px;}
+.hw-flag{margin-bottom:8px;padding:5px 11px;font-size:12.5px;}
+.hw-draft{margin-top:12px;padding:13px;border-radius:12px;}
+.hw-draft small{margin-bottom:6px;font-size:11.5px;}
+.hw-draft p{font-size:14.5px;line-height:1.45;}
+.hw-act{margin-top:10px;gap:12px;font-size:12.5px;}
+.hw-btn{height:36px;padding:0 15px;border-radius:9px;font-size:13.5px;}
+.hw-booked{gap:12px;padding:14px;border-radius:14px;}
+.hw-booked svg{width:28px;height:28px;}
+.hw-booked small{font-size:11.5px;}
+.hw-booked strong{font-size:16.5px;}
+.hw-booked span{font-size:13.5px;}
+.hw-stats{gap:8px;margin-top:10px;}
+.hw-stats div{padding:11px 12px;border-radius:12px;}
+.hw-stats b{font-size:23px;}
+.hw-stats span{font-size:12.5px;}
 @media (prefers-reduced-motion:reduce){.sc-item.pop,.sc-pane.on{animation:none;}.sc-run .sc-stage.on i::after,.hw-chan.run[aria-pressed=true] i{animation:none;transform:scaleX(1);}.acc-panel{transition:none;}}
 @media (max-width:960px){
-  .how-grid{grid-template-columns:1fr;gap:36px;margin-top:44px;}
-  .how-panel{min-height:0;padding:40px 18px;}
+  .how-grid{grid-template-columns:1fr;gap:24px;margin-top:28px;}
+  .how-panel{min-height:0;padding:24px 14px;}
 }
 @media (max-width:720px){
-  .sc-hero{padding:36px 14px 28px;border-radius:22px;}
+  .sc-hero{padding:24px 12px 18px;border-radius:20px;}
+  .sc-hero .sc-card{padding:12px;}
+  .sc-hero .sc-msg{max-width:90%;font-size:13.5px;}
+  .sc-hero .sc-stage{font-size:11.5px;}
   .sc-card{padding:16px 14px 16px;border-radius:18px;}
   .sc-chat{padding:12px;}
   .sc-msg{max-width:88%;font-size:15px;}
   .sc-stages{gap:8px;}.sc-stage{font-size:12.5px;}
   .acc-btn{font-size:23px;padding:22px 0;}.acc-in p{font-size:17px;}
-  .how-panel .sc-card{padding:16px;}.hw-bubble{font-size:16px;}.hw-chans{grid-template-columns:1fr;}
-  .product.how{padding:72px 0 80px;}
+  .how-panel .sc-card{padding:14px;}.hw-bubble{font-size:14.5px;}.hw-chans{grid-template-columns:1fr;}
+  .acc-btn{font-size:17px;padding:14px 0;}.acc-in p{font-size:15px;}
+  .product.how{padding:48px 0 56px;}
 }
 </style>
 <link rel="stylesheet" href="typography.css?v=1">
+<link rel="stylesheet" href="landing-polish.css?v=1">
 </head>
 <body>
 <script>document.documentElement.classList.add("js");</script>
@@ -574,6 +687,65 @@ html:not(.js) .sc-pane:first-child{display:block;}
   </div>
 </section>
 
+<section class="cyl" id="cylinder" aria-labelledby="cylTitle">
+  <div class="wrap">
+    <div class="reveal cyl-head">
+      <h2 id="cylTitle">Everything it handles for you.<span>Drag, swipe or use the arrows to turn the cylinder.</span></h2>
+    </div>
+    <div class="reveal">
+      <div class="cyl-stage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="What Humarains handles. Use the left and right arrow keys to turn.">
+        <div class="cyl-ring">
+        <article class="cyl-card">
+          <div class="cyl-top"><span class="cyl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5.5" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m4 7.5 8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cyl-num" aria-hidden="true">01</span></div>
+          <h3>Email</h3>
+          <p>Connects to your own inbox and answers from your own address.</p>
+        </article>
+        <article class="cyl-card" data-cyl-whatsapp>
+          <div class="cyl-top"><span class="cyl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 19.5 5.8 15A8 8 0 1 1 9 18.2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cyl-num" aria-hidden="true">02</span></div>
+          <h3>WhatsApp</h3>
+          <p>Replies through your own number within seconds, day or night.</p>
+        </article>
+        <article class="cyl-card">
+          <div class="cyl-top"><span class="cyl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M16.5 7.5c-.8-1-2.3-1.6-4.5-1.6-2.4 0-4 1.1-4 2.9 0 4.2 9 2 9 6.3 0 1.8-1.7 3-4.5 3-2.2 0-3.9-.7-4.8-1.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cyl-num" aria-hidden="true">03</span></div>
+          <h3>Quotes</h3>
+          <p>Price ranges come from your own price list, never from a guess.</p>
+        </article>
+        <article class="cyl-card">
+          <div class="cyl-top"><span class="cyl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cyl-num" aria-hidden="true">04</span></div>
+          <h3>Booking</h3>
+          <p>Offers real free times and puts the job straight into Google Calendar.</p>
+        </article>
+        <article class="cyl-card">
+          <div class="cyl-top"><span class="cyl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cyl-num" aria-hidden="true">05</span></div>
+          <h3>Follow-ups</h3>
+          <p>Checks in on day 1, 3 and 7, and stops the moment they reply.</p>
+        </article>
+        <article class="cyl-card">
+          <div class="cyl-top"><span class="cyl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11m0-1V5a1.5 1.5 0 0 1 3 0v5m0-.5V6.5a1.5 1.5 0 0 1 3 0V13c0 4-2.2 7-6 7-3 0-4.6-1.8-6-4.2l-1.5-2.6a1.5 1.5 0 0 1 2.6-1.5L7 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cyl-num" aria-hidden="true">06</span></div>
+          <h3>Handover</h3>
+          <p>Large or unusual jobs wait for you, with the reason attached.</p>
+        </article>
+        <article class="cyl-card">
+          <div class="cyl-top"><span class="cyl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M21 4 3 11l6 2.2M21 4l-3 15-6.5-5.5M21 4 9 13.2V19l3-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cyl-num" aria-hidden="true">07</span></div>
+          <h3>Owner updates</h3>
+          <p>See what the agent did and give it tasks from your phone.</p>
+        </article>
+        <article class="cyl-card">
+          <div class="cyl-top"><span class="cyl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cyl-num" aria-hidden="true">08</span></div>
+          <h3>Recovery</h3>
+          <p>Wins back quiet leads, only with the actions and limits you set.</p>
+        </article>
+        </div>
+      </div>
+      <div class="cyl-ctrl">
+        <button type="button" class="cyl-btn" data-cyl-prev aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="cyl-dots" role="group" aria-label="Choose a card"></div>
+        <button type="button" class="cyl-btn" data-cyl-next aria-label="Next"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="section speed" id="speed">
   <div class="wrap">
     <div class="speed-card">
@@ -688,36 +860,57 @@ html:not(.js) .sc-pane:first-child{display:block;}
 
 <footer class="site-footer">
   <div class="wrap">
-    <div class="site-footer-top">
-      <div class="site-footer-brandcol">
-        <a class="site-footer-brand" href="/" aria-label="Humarains home"><img src="logo.png" alt="" loading="lazy">Humarains</a>
-        <p class="site-footer-tag">Your AI agent for enquiries and bookings. Every enquiry answered, every job booked.</p>
+    <div class="bento">
+      <div class="bento-tile bento-brand">
+        <div>
+          <a class="site-footer-brand" href="/" aria-label="Humarains home"><img src="logo.png" alt="" loading="lazy">Humarains</a>
+          <p class="site-footer-tag">Every enquiry answered. <span>Every job booked.</span></p>
+        </div>
       </div>
-      <nav class="site-footer-col" aria-label="Product">
+
+      <nav class="bento-tile bento-links" aria-label="Product">
         <h4>Product</h4>
         <ul>
-          <li><a href="#product">Product</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-          <li><a href="blog.html">Blog</a></li>
+          <li><a href="#product">Product<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
+          <li><a href="#pricing">Pricing<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
+          <li><a href="blog.html">Blog<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
         </ul>
       </nav>
-      <nav class="site-footer-col" aria-label="Company">
+
+      <nav class="bento-tile bento-links bento-company" aria-label="Company">
         <h4>Company</h4>
         <ul>
-          <li><a href="#team" onclick="openTeamModal(); return false;">Team</a></li>
-          <li><a href="mailto:hello@humarains.com">Contact</a></li>
+          <li><a href="#team" onclick="openTeamModal(); return false;">Team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
+          <li><a href="mailto:hello@humarains.com">Contact<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
         </ul>
       </nav>
-      <nav class="site-footer-col" aria-label="Legal">
+
+      <nav class="bento-tile bento-links bento-legal" aria-label="Legal">
         <h4>Legal</h4>
         <ul>
-          <li><a href="privacy.html">Privacy</a></li>
-          <li><a href="terms.html">Terms</a></li>
-          <li><a href="imprint.html">Imprint</a></li>
+          <li><a href="privacy.html">Privacy<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
+          <li><a href="terms.html">Terms<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
+          <li><a href="imprint.html">Imprint<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
         </ul>
       </nav>
+
+      <div class="bento-tile bento-cta">
+        <div>
+          <h4>Ready to stop missing enquiries?</h4>
+          <p>Connect your email or WhatsApp and go live.</p>
+        </div>
+        <a class="btn" href="signup.html">Get started</a>
+      </div>
+
+      <a class="bento-tile bento-contact" href="mailto:hello@humarains.com" style="text-decoration:none;color:inherit;">
+        <div>
+          <small>Questions?</small>
+          <span class="mail">hello@humarains.com</span>
+        </div>
+        <span class="bento-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+      </a>
     </div>
-    <div class="site-footer-bottom">&copy; 2026 Humarains. All rights reserved.</div>
+    <div class="site-footer-bottom"><span>&copy; 2026 Humarains. All rights reserved.</span></div>
   </div>
 </footer>
 
@@ -796,5 +989,6 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 </script>
 <script src="smooth-scroll.js?v=1"></script>
 <script src="showcase.js?v=1"></script>
+<script src="cylinder-carousel.js?v=1"></script>
 </body>
 </html>
