@@ -237,7 +237,7 @@
 
 /* ── Hero: slider and media on the left, the AI orb in the middle, the offer on the right ── */
 .hero{padding:40px 0 80px;}
-.hero-grid{display:grid;grid-template-columns:312px minmax(0,1fr) 348px;grid-template-areas:"left orb copy";gap:28px;align-items:stretch;}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "left";gap:28px;align-items:stretch;}
 .hero-copy{grid-area:copy;max-width:none;margin:0;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding-bottom:4px;}
 .hero-orbpanel{grid-area:orb;}
 .hero-left{grid-area:left;}
@@ -310,7 +310,7 @@
 
 /* Tablets and phones: the offer first, then the orb, then the slider and conversation */
 @media (max-width:1040px){
-  .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "orb" "left";gap:20px;}
+  .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "left";gap:20px;}
   .hero-copy{justify-content:flex-start;}
   .hero-orbpanel{padding:8px 0 4px;}
   .orb{width:min(66%,300px);}
@@ -397,7 +397,7 @@
 
 @media (min-width:1041px){
   .hero{padding:80px 0 104px;}
-  .hero-grid{grid-template-columns:minmax(0,1fr) 320px 272px;grid-template-areas:"copy orb phone" "copy slider phone";grid-template-rows:auto auto;column-gap:56px;row-gap:34px;align-items:center;}
+  .hero-grid{grid-template-columns:minmax(0,1fr) 272px;grid-template-areas:"copy phone";grid-template-rows:auto;column-gap:72px;row-gap:0;align-items:center;}
   .hero-left{display:contents;}
   .hero-slider{grid-area:slider;}
   .hero-phone{grid-area:phone;margin:0;align-self:center;}
