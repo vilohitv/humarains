@@ -174,3 +174,12 @@
 @media (max-width:720px){
   .cyl{display:none;}
 }
+
+
+/* Replace pill-shaped UI with compact, squared labels. */
+.plan-tag,
+.sc-chip,
+.hw-tag,
+.hw-flag{
+  border-radius:6px!important;
+}
