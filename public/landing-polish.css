@@ -427,7 +427,7 @@
 
 /* ── Exploded view: the agent pulled apart as you scroll ── */
 .xv{position:relative;height:380vh;background:var(--paper);}
-.xv-pin{position:sticky;top:0;height:100vh;min-height:620px;display:flex;flex-direction:column;align-items:center;padding-top:64px;overflow:hidden;}
+.xv-pin{position:sticky;top:0;height:100vh;min-height:620px;display:flex;flex-direction:column;align-items:center;padding-top:96px;overflow:hidden;}
 .xv .xv-title{flex:none;margin:0;padding:0 24px;text-align:center;font-size:clamp(28px,3.2vw,40px);line-height:1.1;font-weight:650;letter-spacing:-.03em;color:var(--ink);}
 .xv-stage{position:relative;flex:1;min-height:0;width:100%;max-width:1060px;perspective:2400px;perspective-origin:50% 42%;}
 .xv-scene{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;will-change:transform;}
@@ -512,6 +512,3 @@
 .ph-frame{display:flex;box-sizing:border-box;}
 .ph-screen{height:auto;flex:1 1 auto;min-height:0;box-sizing:border-box;}
 
-
-/* Bring the exploded object and heading closer together on desktop. */
-.xv .xv-title{transition:transform .25s ease;}
