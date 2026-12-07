@@ -13,6 +13,7 @@
   if (!root) return;
   var stage = document.getElementById('xvStage'), scene = document.getElementById('xvScene');
   var labelsEl = document.getElementById('xvLabels'), svg = document.getElementById('xvLinks');
+  var title = root.querySelector('.xv-title');
   var layers = [].slice.call(scene.querySelectorAll('.xv-layer'));
   var labels = [].slice.call(labelsEl.children);
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,11 +45,12 @@
     var span = (N - 1) * G.gap * Math.sin(RX * Math.PI / 180) + 200;      /* tallest the object gets, in px at scale 1 */
     G.s = clamp(Math.min(G.H / (span + 96), G.W / (mobile ? 780 : 1000)), .45, 1.05);
     G.cx1 = G.W * (mobile ? .33 : .4);                                      /* resting place once pulled apart */
-    G.cy = G.H * .5 - 8;
+    G.cy = G.H * (mobile ? .46 : .42) - 8;
     G.lh = labels.map(function (li) { return li.offsetHeight; });
   }
 
   function place(e) {
+    if (title) title.style.transform = 'translate3d(0,' + (-36 * e).toFixed(1) + 'px,0)';
     var rz = -22 - 12 * e, cx = G.W / 2 + (G.cx1 - G.W / 2) * e;           /* centred while stacked, makes room for labels */
     scene.style.transform = 'translate3d(' + cx + 'px,' + G.cy + 'px,0) scale(' + G.s + ') rotateX(' + RX + 'deg) rotateZ(' + rz + 'deg)';
     for (var k = 0; k < N; k++) layers[k].style.transform = 'translateZ(' + ((MID - k) * (5 + G.gap * e)).toFixed(2) + 'px)';
