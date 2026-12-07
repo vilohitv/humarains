@@ -506,3 +506,8 @@
 @media (max-width:720px){
   .product.how{display:none!important;}
 }
+
+
+/* Keep the hero phone contents inside the device frame on narrow screens. */
+.ph-frame{display:flex;box-sizing:border-box;}
+.ph-screen{height:auto;flex:1 1 auto;min-height:0;box-sizing:border-box;}
