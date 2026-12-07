@@ -500,3 +500,9 @@
 .xv.xv-static{height:auto;}
 .xv.xv-static .xv-pin{position:relative;height:auto;min-height:0;padding:96px 0 72px;}
 .xv.xv-static .xv-stage{flex:none;height:720px;}
+
+
+/* Keep the mobile landing page focused on the hero and primary CTA. */
+@media (max-width:720px){
+  .product.how{display:none!important;}
+}
