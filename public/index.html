@@ -352,14 +352,14 @@ ul,ol{padding:0;list-style:none;}
 .sc-chip.ok{display:inline-flex;align-items:center;gap:9px;padding:8px 17px 8px 9px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(11,37,42,.1);}
 .sc-chip.ok svg{width:24px;height:24px;color:#1D2A86;}
 .sc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px;}
-.sc-stage{border:0;background:none;padding:0;font:inherit;font-size:15px;line-height:1.3;text-align:left;color:rgba(255,255,255,.72);cursor:pointer;}
-.sc-stage i{position:relative;display:block;height:4px;margin-bottom:10px;border-radius:4px;background:rgba(255,255,255,.24);overflow:hidden;}
-.sc-stage i::after{content:"";position:absolute;inset:0;background:#B6F1EE;transform-origin:0 50%;transform:scaleX(0);}
+.sc-stage{border:0;background:none;padding:0;font:inherit;font-size:15px;line-height:1.3;text-align:left;color:#0B252A;cursor:pointer;}
+.sc-stage i{position:relative;display:block;height:4px;margin-bottom:10px;border-radius:4px;background:rgba(11,37,42,.22);overflow:hidden;}
+.sc-stage i::after{content:"";position:absolute;inset:0;background:#0B252A;transform-origin:0 50%;transform:scaleX(0);}
 .sc-stage.done i::after,.sc-stage.on i::after{transform:scaleX(1);}
-.sc-stage.on{color:#B6F1EE;font-weight:650;}
+.sc-stage.on{color:#0B252A;font-weight:650;}
 .sc-run .sc-stage.on i::after{animation:scfill var(--dur,6s) linear both;}
 @keyframes scfill{from{transform:scaleX(0);}to{transform:scaleX(1);}}
-.sc-stage:hover{color:#fff;}.sc-stage.on:hover{color:#B6F1EE;}
+.sc-stage:hover{color:#000;}.sc-stage.on:hover{color:#0B252A;}
 /* Compact hero conversation card */
 .sc-hero{margin-top:40px;padding:36px 24px 22px;border-radius:24px;}
 .sc-hero .sc-cap{margin-top:16px;font-size:12.5px;}
@@ -443,7 +443,7 @@ ul,ol{padding:0;list-style:none;}
       <p class="hero-note">The free plan includes 10 AI replies a month.</p>
     </div>
 
-    <figure class="sc-panel sc-hero" role="group" aria-label="Example: a customer asks about a water heater service, goes quiet, is followed up automatically, and books.">
+    <figure class="sc-panel sc-hero" id="heroShow" role="group" aria-label="Example: a customer asks about a water heater service, goes quiet, is followed up automatically, and books.">
       <div class="sc-card">
         <div class="sc-head"><span class="sc-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 19.5 5.8 15A8 8 0 1 1 9 18.2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="sc-head-t"><b>Luca</b> <span>WhatsApp conversation</span></div></div>
         <div class="sc-chat">
@@ -454,6 +454,12 @@ ul,ol{padding:0;list-style:none;}
           <div class="sc-item sc-msg in" data-s="3">Yes please, Friday works!<time>10:15 AM</time></div>
           <div class="sc-item sc-chip ok" data-s="3"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.4 3.3 3.3L17 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Booked, Fri 10:00 am</div>
         </div>
+      </div>
+      <div class="sc-stages" role="group" aria-label="Stages of the conversation">
+        <button type="button" class="sc-stage on" aria-current="step"><i></i>Asked</button>
+        <button type="button" class="sc-stage"><i></i>Went quiet</button>
+        <button type="button" class="sc-stage"><i></i>Followed up</button>
+        <button type="button" class="sc-stage"><i></i>Booked</button>
       </div>
       <figcaption class="sc-cap">Example conversation, shown with illustrative prices.</figcaption>
     </figure>
