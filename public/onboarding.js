@@ -227,6 +227,23 @@
   }
   function finishReady() { $('obNext').style.display = ''; $('btnFinish').style.display = ''; $('btnSkipTest').style.display = 'none'; }
   function toDashboard() { window.location.href = 'dashboard.html'; }
+  function skipOnboarding() {
+    clearError();
+    var btn = $('btnSkipOnboarding');
+    btn.disabled = true;
+    btn.textContent = 'Skipping setup…';
+    api('/api/users/onboarding/skip', { method: 'POST', body: '{}' })
+      .then(json)
+      .then(function (d) {
+        if (d && d.success) return window.location.replace('dashboard.html');
+        throw new Error((d && d.message) || 'Could not skip onboarding.');
+      })
+      .catch(function (e) {
+        btn.disabled = false;
+        btn.textContent = 'Skip setup for now';
+        showError(e.message || 'Could not skip onboarding. Please try again.');
+      });
+  }
 
   // ── Boot ───────────────────────────────────────────────────
   function applyFeatures(f) {
@@ -270,6 +287,7 @@
   $('btnBiz').addEventListener('click', saveBusiness);
   $('btnTest').addEventListener('click', sendTest);
   $('btnSkipTest').addEventListener('click', toDashboard);
+  $('btnSkipOnboarding').addEventListener('click', skipOnboarding);
   $('btnFinish').addEventListener('click', toDashboard);
   $('obSignOut').addEventListener('click', function () {
     api('/api/auth/logout', { method: 'POST', body: '{}' }).catch(function () {}).then(function () { window.location.href = 'login.html'; });
