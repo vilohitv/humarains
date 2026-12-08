@@ -327,9 +327,9 @@ ul,ol{padding:0;list-style:none;}
 .product-head p{margin:20px auto 0;max-width:33em;font-size:18px;color:var(--ink-2);}
 
 /* ── Showcase panels: a white card on a deep blue panel (hero story + how it works) ── */
-.sc-panel{position:relative;margin:0;border:1px solid rgba(11,37,42,.12);border-radius:28px;overflow:hidden;background-color:#eef5f3;background-image:radial-gradient(rgba(11,37,42,.10) .7px,transparent .7px);background-size:5px 5px;} .sc-panel>*{position:relative;z-index:1;}
+.sc-panel{position:relative;margin:0;border:1px solid rgba(11,37,42,.22);border-radius:28px;overflow:hidden;background-color:#0B4F59;background-image:radial-gradient(rgba(255,255,255,.08) .7px,transparent .7px);background-size:5px 5px;} .sc-panel>*{position:relative;z-index:1;}
 .sc-hero{margin-top:56px;padding:72px 28px 40px;}
-.sc-cap{position:relative;margin-top:26px;text-align:center;font-size:13px;color:var(--ink-3);}
+.sc-cap{position:relative;margin-top:26px;text-align:center;font-size:13px;color:rgba(255,255,255,.72);}
 .sc-card{position:relative;max-width:680px;margin:0 auto;background:var(--paper);border-radius:22px;padding:22px 22px 20px;box-shadow:0 34px 70px -34px rgba(6,10,56,.65);}
 .sc-head{display:flex;align-items:center;gap:14px;margin-bottom:16px;min-width:0;}
 .sc-ico{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:#E3F2F4;color:var(--accent-ink);}
@@ -352,14 +352,14 @@ ul,ol{padding:0;list-style:none;}
 .sc-chip.ok{display:inline-flex;align-items:center;gap:9px;padding:8px 17px 8px 9px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(11,37,42,.1);}
 .sc-chip.ok svg{width:24px;height:24px;color:#1D2A86;}
 .sc-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px;}
-.sc-stage{border:0;background:none;padding:0;font:inherit;font-size:15px;line-height:1.3;text-align:left;color:var(--ink-3);cursor:pointer;}
-.sc-stage i{position:relative;display:block;height:4px;margin-bottom:10px;border-radius:4px;background:rgba(11,37,42,.1);overflow:hidden;}
-.sc-stage i::after{content:"";position:absolute;inset:0;background:#0E6F7E;transform-origin:0 50%;transform:scaleX(0);}
+.sc-stage{border:0;background:none;padding:0;font:inherit;font-size:15px;line-height:1.3;text-align:left;color:rgba(255,255,255,.72);cursor:pointer;}
+.sc-stage i{position:relative;display:block;height:4px;margin-bottom:10px;border-radius:4px;background:rgba(255,255,255,.24);overflow:hidden;}
+.sc-stage i::after{content:"";position:absolute;inset:0;background:#B6F1EE;transform-origin:0 50%;transform:scaleX(0);}
 .sc-stage.done i::after,.sc-stage.on i::after{transform:scaleX(1);}
-.sc-stage.on{color:#0E6F7E;font-weight:650;}
+.sc-stage.on{color:#B6F1EE;font-weight:650;}
 .sc-run .sc-stage.on i::after{animation:scfill var(--dur,6s) linear both;}
 @keyframes scfill{from{transform:scaleX(0);}to{transform:scaleX(1);}}
-.sc-stage:hover{color:var(--ink);}.sc-stage.on:hover{color:#0E6F7E;}
+.sc-stage:hover{color:#fff;}.sc-stage.on:hover{color:#B6F1EE;}
 /* Compact hero conversation card */
 .sc-hero{margin-top:40px;padding:36px 24px 22px;border-radius:24px;}
 .sc-hero .sc-cap{margin-top:16px;font-size:12.5px;}
