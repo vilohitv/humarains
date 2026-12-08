@@ -830,6 +830,28 @@ userRouter.get('/me', async (req, res) => {
 });
 
 // ── Setup check (/api/users/setup-status) ────────────────────
+// Let users defer setup and return to it later from the dashboard/settings.
+userRouter.post('/onboarding/skip', async (req, res) => {
+  if (!dbReady) return res.status(503).json({ success: false, message: 'Database not available.' });
+  try {
+    const user = await db.Users.findById(req.user.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
+    const integrations = user.integrations && typeof user.integrations === 'object'
+      ? { ...user.integrations }
+      : (user.integrations ? JSON.parse(user.integrations) : {});
+    integrations.onboarding = {
+      ...(integrations.onboarding || {}),
+      required: false,
+      skippedAt: new Date().toISOString(),
+    };
+    await db.Users.update(req.user.id, { integrations });
+    res.json({ success: true });
+  } catch (e) {
+    console.error('[ONBOARDING] Skip failed:', e.message);
+    res.status(500).json({ success: false, message: 'Could not skip onboarding.' });
+  }
+});
+
 userRouter.get('/setup-status', async (req, res) => {
   if (!dbReady) return res.json({ success: true, setup_complete: false });
   try {
