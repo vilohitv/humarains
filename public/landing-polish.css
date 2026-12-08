@@ -178,3 +178,7 @@
 .sc-chip{
   border-radius:6px!important;
 }
+
+
+/* Remove the stray hero background glow. */
+.hero::after{display:none!important;}
