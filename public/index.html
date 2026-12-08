@@ -637,59 +637,23 @@ ul,ol{padding:0;list-style:none;}
 </section>
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer site-footer-minimal">
   <div class="wrap">
-    <div class="bento">
-      <div class="bento-tile bento-brand">
-        <div>
-          <a class="site-footer-brand" href="/" aria-label="Humarains home"><img src="logo.png" alt="" loading="lazy">Humarains</a>
-          <p class="site-footer-tag">Every enquiry answered. <span>Every job booked.</span></p>
-        </div>
-      </div>
-
-      <nav class="bento-tile bento-links" aria-label="Product">
-        <h4>Product</h4>
-        <ul>
-          <li><a href="#cylinder">Product<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
-          <li><a href="#pricing">Pricing<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
-          <li><a href="blog.html">Blog<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
-        </ul>
+    <div class="footer-minimal-row">
+      <a class="site-footer-brand" href="/" aria-label="Humarains home"><img src="logo.png" alt="" loading="lazy">Humarains</a>
+      <nav class="footer-minimal-links" aria-label="Footer">
+        <a href="#cylinder">Product</a>
+        <a href="#pricing">Pricing</a>
+        <a href="blog.html">Blog</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
       </nav>
-
-      <nav class="bento-tile bento-links bento-company" aria-label="Company">
-        <h4>Company</h4>
-        <ul>
-          <li><a href="#team" onclick="openTeamModal(); return false;">Team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
-          <li><a href="mailto:hello@humarains.com">Contact<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
-        </ul>
-      </nav>
-
-      <nav class="bento-tile bento-links bento-legal" aria-label="Legal">
-        <h4>Legal</h4>
-        <ul>
-          <li><a href="privacy.html">Privacy<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
-          <li><a href="terms.html">Terms<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
-          <li><a href="imprint.html">Imprint<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a></li>
-        </ul>
-      </nav>
-
-      <div class="bento-tile bento-cta">
-        <div>
-          <h4>Ready to stop missing enquiries?</h4>
-          <p>Connect your email or WhatsApp and go live.</p>
-        </div>
-        <a class="btn" href="signup.html">Get started</a>
-      </div>
-
-      <a class="bento-tile bento-contact" href="mailto:hello@humarains.com" style="text-decoration:none;color:inherit;">
-        <div>
-          <small>Questions?</small>
-          <span class="mail">hello@humarains.com</span>
-        </div>
-        <span class="bento-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
-      </a>
+      <a class="footer-minimal-contact" href="mailto:hello@humarains.com">hello@humarains.com</a>
     </div>
-    <div class="site-footer-bottom"><span>&copy; 2026 Humarains. All rights reserved.</span></div>
+    <div class="site-footer-bottom">
+      <span>&copy; 2026 Humarains. All rights reserved.</span>
+      <span>Every enquiry answered. Every job booked.</span>
+    </div>
   </div>
 </footer>
 
@@ -772,3 +736,22 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 <script src="cylinder-carousel.js?v=1"></script>
 </body>
 </html>
+
+<style>
+.site-footer-minimal{padding:34px 0 24px;background:var(--paper);border-top:1px solid var(--line);}
+.site-footer-minimal .footer-minimal-row{display:flex;align-items:center;gap:30px;}
+.site-footer-minimal .site-footer-brand{color:var(--ink);font-size:18px;}
+.site-footer-minimal .site-footer-brand img{width:26px;height:26px;}
+.footer-minimal-links{display:flex;align-items:center;gap:22px;margin-left:22px;}
+.footer-minimal-links a,.footer-minimal-contact{font-size:14px;color:var(--ink-2);text-decoration:none;}
+.footer-minimal-links a:hover,.footer-minimal-contact:hover{color:var(--ink);}
+.footer-minimal-contact{margin-left:auto;}
+.site-footer-minimal .site-footer-bottom{margin-top:24px;padding:16px 0 0;border-top:1px solid var(--line);font-size:12.5px;}
+@media (max-width:720px){
+  .site-footer-minimal{padding:28px 0 20px;}
+  .site-footer-minimal .footer-minimal-row{align-items:flex-start;flex-wrap:wrap;gap:20px 24px;}
+  .footer-minimal-links{order:3;width:100%;margin-left:0;flex-wrap:wrap;gap:12px 18px;}
+  .footer-minimal-contact{margin-left:auto;}
+  .site-footer-minimal .site-footer-bottom{gap:6px 16px;}
+}
+</style>
