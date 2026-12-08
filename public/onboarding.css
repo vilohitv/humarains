@@ -78,3 +78,7 @@ body{justify-content:flex-start;padding-top:96px}
 
 .ob-link{display:block;text-align:center;background:none;border:none;width:100%;font:600 14px/1 var(--font);color:var(--text2);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:8px}
 .ob-link:hover{color:var(--ink)}
+
+
+.ob-skip-onboarding { display: block; margin: 18px auto 0; }
+.ob-skip-note { color: #7b858b; font-size: 12px; text-align: center; margin-top: 6px; }
