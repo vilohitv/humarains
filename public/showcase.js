@@ -1,10 +1,8 @@
-/* showcase.js: the two blue-panel sections on the landing page.
+/* showcase.js: the hero story panel on the landing page. (How it works lives in how-it-works.js.)
 
    1. Hero story (#heroShow): one conversation told in four stages (Asked, Went quiet, Followed up, Booked).
       The messages arrive one by one, then the next stage starts. The stage bar under the chat shows progress
       and can be clicked to jump to any stage.
-   2. How it works (#how): an accordion on the left; each item shows its own card on the blue panel. The first card
-      also cycles through the channels an enquiry can come from.
 
    The full content is in index.html, so the page reads correctly without JavaScript.
    - Plays only while the section is on screen and the tab is visible, and pauses while the pointer is over it.
@@ -97,88 +95,5 @@
         later(next, first);
       }
     });
-  })();
-
-  /* ── 2. How it works ─────────────────────────────────────── */
-  (function () {
-    var root = document.getElementById('how');
-    if (!root) return;
-    var rows = [].slice.call(root.querySelectorAll('.acc-item'));
-    var btns = [].slice.call(root.querySelectorAll('.acc-btn'));
-    var panes = [].slice.call(root.querySelectorAll('.sc-pane'));
-    var N = rows.length, cur = 0, auto = !reduce, visible = false, hover = false, t = 0;
-    var ADV = 9000;
-
-    function open(n) {
-      cur = n;
-      rows.forEach(function (r, k) {
-        r.classList.toggle('open', k === n);
-        btns[k].setAttribute('aria-expanded', k === n ? 'true' : 'false');
-      });
-      panes.forEach(function (p, k) { p.classList.toggle('on', k === n); });
-      chans(n === 0);
-    }
-
-    function schedule() {
-      clearTimeout(t);
-      if (!auto) return;
-      t = setTimeout(function () {
-        if (!visible || hover || document.hidden) { schedule(); return; }
-        open((cur + 1) % N); schedule();
-      }, ADV);
-    }
-
-    btns.forEach(function (b, k) {
-      b.addEventListener('click', function () {
-        auto = false; clearTimeout(t); chanAuto = false;
-        if (k === cur) return;          // the open item stays open: there is always one card showing
-        open(k);
-      });
-    });
-    root.addEventListener('mouseenter', function () { hover = true; });
-    root.addEventListener('mouseleave', function () { hover = false; });
-
-    /* The first card: the same enquiry arriving by each channel */
-    var VARIANTS = [
-      { where: 'Email, just now',        via: 'Email',        msg: 'Hi, my bathroom drain is blocked and the water is not going down. What would it cost to fix?' },
-      { where: 'WhatsApp, just now',     via: 'WhatsApp',     msg: 'Hi, our bathroom drain is blocked again. Can someone come today, and how much would it be?' },
-      { where: 'Added by you, just now', via: 'Phone call',   msg: 'Called the office about a blocked bathroom drain. Wants a price and the earliest time.' }
-    ];
-    var chanEl = document.getElementById('hwChans');
-    var chanBtns = chanEl ? [].slice.call(chanEl.querySelectorAll('.hw-chan')) : [];
-    var elWhere = document.getElementById('hwWhere'), elVia = document.getElementById('hwVia'), elMsg = document.getElementById('hwMsg');
-    var chanAuto = !reduce, ci = 0, ct = 0, CH = 2600;
-
-    function usable() { return chanBtns.filter(function (b) { return b.offsetParent !== null; }); }   // WhatsApp may be switched off
-    function showChan(btn) {
-      var k = +btn.getAttribute('data-k'), v = VARIANTS[k];
-      chanBtns.forEach(function (b) { var on = b === btn; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.remove('run'); });
-      if (elWhere) elWhere.textContent = v.where;
-      if (elVia) elVia.textContent = v.via;
-      if (elMsg) elMsg.textContent = v.msg;
-      if (chanAuto) { chanEl.style.setProperty('--dur', CH + 'ms'); void btn.offsetWidth; btn.classList.add('run'); }
-    }
-    function chans(on) {
-      clearTimeout(ct);
-      if (!chanBtns.length) return;
-      var list = usable();
-      if (!list.length) return;
-      if (!on) return;
-      ci = 0; showChan(list[0]);
-      if (!chanAuto) return;
-      (function tick() {
-        ct = setTimeout(function () {
-          if (!chanAuto || !on) return;
-          if (!visible || hover || document.hidden) { tick(); return; }
-          var l = usable(); ci = (ci + 1) % l.length; showChan(l[ci]); tick();
-        }, CH);
-      })();
-    }
-    chanBtns.forEach(function (b) {
-      b.addEventListener('click', function () { chanAuto = false; auto = false; clearTimeout(ct); clearTimeout(t); showChan(b); });
-    });
-
-    open(0);
-    watch(root, function (v) { visible = v; if (v) schedule(); });
   })();
 })();
