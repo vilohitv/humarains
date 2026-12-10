@@ -1933,6 +1933,8 @@
       const url = location.pathname + (q ? '?' + q : '');
       if (url !== location.pathname + location.search) history.pushState({ v: id }, '', url);
     }
+    // Pages that fill themselves in when opened (Telegram, Support) listen for this
+    document.dispatchEvent(new CustomEvent('lc:view', { detail: { id } }));
   }
   window.addEventListener('popstate', () => {
     const v = new URLSearchParams(location.search).get('view') || 'home';
