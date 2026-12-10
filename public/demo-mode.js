@@ -26,7 +26,7 @@
   }
   try {
     /* 'classic' is the console with Leads / Inbox / Insights as full views, which is what the demo shows */
-    Object.defineProperty(window, 'localStorage', { value: memoryStorage({ hm_ui_mode: qs.get('ui') === 'agent' ? 'agent' : 'classic' }), configurable: true });
+    Object.defineProperty(window, 'localStorage', { value: memoryStorage({}), configurable: true });
     Object.defineProperty(window, 'sessionStorage', { value: memoryStorage(), configurable: true });
   } catch (e) { /* storage stays native if the browser refuses; the demo still works */ }
 

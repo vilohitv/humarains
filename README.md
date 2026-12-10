@@ -153,7 +153,7 @@ humarains/
 │   │   └── plans.js              plan tiers, limits, feature gates
 │   ├── routes/                   HTTP API
 │   │   ├── leads.js              leads, settings, inbox (WhatsApp and email chats), WhatsApp, calendar, review (approvals and human review)
-│   │   ├── agent.js              Agent chat, opportunities, autopilot, photos
+│   │   ├── agent.js              Agent chat API (used by the Ask bar), opportunities, autopilot, photos
 │   │   ├── workflows.js          workflow CRUD, runs, test runs
 │   │   ├── knowledge.js          knowledge base
 │   │   ├── account.js            the signed-in account: profile, name, password, email change, deletion
@@ -201,10 +201,10 @@ humarains/
 │
 ├── public/                       static front end (served as-is)
 │   ├── index.html, signup.html, login.html, blog.html, privacy/terms/imprint
-│   ├── dashboard.html + leads.js, agent.js, workflows.js, intelligence.js, performance.js (+ css)
+│   ├── dashboard.html + today.js (the home: bento overview of leads, approvals, schedule, Agent)
+│   ├── console.html + shell.css, shell.js, leads.js, workflows.js, intelligence.js, performance.js (+ css)
 │   ├── support.js + support.css     Support page (owners write to the admin, read replies)
-│   ├── classic.css + ui-mode.js     Agent / Classic view slider (top right); Classic = sidebar + pages
-│   ├── leads.html                older standalone dashboard, still routed
+│   ├── shell.css + shell.js          The one dashboard shell: frame, rail, header, Ask bar, bell. Today and every other page use it
 │   ├── admin.html + admin.js
 │   └── assets/, fonts/, logo, background video
 │
@@ -534,7 +534,7 @@ One typeface, one palette, one set of rules, so no page looks like it came from 
 - **Colour:** ink `#0B252A` and white, with a cool off-white canvas `#F4F6F6`. One accent, teal `#12889A` (from the logo), used for focus rings and selection. Green appears only for "booked" or "included", red only for errors and blocked states.
 - **Shape:** 10px radius for controls, 14 to 20px for cards. Structure comes from 1px hairline borders; floating shadows are reserved for the one hero element. Fields and secondary buttons always have a visible border.
 - **Where it lives:** the landing page (`index.html`) and the auth pages (`login.html`, `signup.html` via `auth.css`) are self-contained. The app is `leads.css`, then `premium.css`, then `polish.css`, which loads last and holds the shared tokens (`--pm-accent`, `--pm-r-card`, `--pm-r-field`, `--pm-hair`, `--pm-ring`). Change a token there rather than adding another override.
-- **Agent / Classic view:** a slider in the top right of the dashboard switches between the chat-first Agent view and a traditional layout (labelled sidebar, one page at a time). Both views share the same pages and data. The choice is stored per browser in `localStorage` (`hm_ui_mode`). `ui-mode.js` runs the switch; `classic.css` (loaded last) lays out Classic view under `body.classic-ui`; `agent.js` exposes `window.__agentUIHooks` so the two cooperate. In Classic view the Agent's settings (mode, instructions, reply length) sit under Configuration > Agent settings.
+- **One dashboard:** Today (`dashboard.html`) is the only dashboard. Every other page (`console.html?view=...`) opens from its left rail inside the same shell (`shell.css`, `shell.js`): Leads (Leads, Inbox, Review), Insights (Insights, Automate), Calendar (Email, WhatsApp, Telegram, Google Calendar) and Settings (Business, Knowledge, Channels, Support, Account, Plans). The Agent chat view, the Classic view and its slider were removed.
 - **No bold in customer text:** everything the AI writes to a lead (email and WhatsApp replies, follow-ups, workflow messages) is told never to use bold or any emphasis, and `cleanCustomerText` in `src/lib/ai-style.js` strips `**bold**`, `__bold__`, `*italic*`, `_italic_`, bold tags and markdown headings from whatever comes back, so a slip never reaches the customer.
 - **Time zone and opening hours:** Settings > Time zone, hours & scheduling. The owner picks their time zone from the full list (their device's zone is suggested; new accounts start on a UTC placeholder and are marked unconfirmed until they save one) and sets opening hours for each day, with closed days and different hours per day. Stored as `businessHours` (one entry per weekday) plus `timezoneConfirmed` in the settings JSON, so no migration; the old `businessDays` / `businessHoursStart` / `businessHoursEnd` fields are kept in step, and older accounts are read from them automatically. `src/lib/business-hours.js` holds the rules (validation, "Mon-Fri 09:00-17:00" summary, open/closed right now in the business's own zone, daylight saving safe). The AI sees the weekly hours in the business context and, on each reply, whether the business is open right now. The Agent asks for the time zone while the profile is incomplete and can set per-day hours (`openingHours`).
 - **Human handover:** Settings > Human handover. When a conversation reaches a closing stage the owner chose (a quote sent, "they want to book", "they said yes"; default: the last two), the AI stops selling and hands it to the right person on the team, for email and WhatsApp alike. `processReply()` in `src/services/leads/engine.js` decides (after the Human Review checks, which come first): it picks the person by the job (`pickContact` in `src/services/handover.js`: the lead's service and the customer's words against each person's job list, then the person marked "everything else", then the owner), writes a reply that tells the customer who will be in touch (first name only, no contact details, no promised time) and sets `leads.handover = {status:'pending'}` (`db/schema.sql`). The poller and the WhatsApp worker then call `dispatchPending()`, which claims the handover atomically (pending to active, so a retried batch never tells the person twice), emails the person the customer's phone and email, the quote, the reason and the latest messages (the owner is copied unless they turn that off), cancels follow-ups and tags the lead `handed-over`. If the email cannot be sent, the lead goes to Human Review with the customer's number. From then on the AI writes nothing on that thread; each new customer message is forwarded to the person (`forwardCustomerMessage`). The owner can give the conversation back (`POST /api/leads/:id/handover/resume`, after which the AI will not hand that lead over again) or hand a lead over by hand at any stage (`POST /api/leads/:id/handover`). The team and the switch live in the business settings (`/api/leads/handover`). The Settings section is plain HTML in `public/dashboard.html` and `public/leads.html` (`#handoverSection`), wired up by `public/handover-ui.js`. The Agent can do the same from chat through `src/services/agent/handover-tools.js` (`get_handover_settings`, `update_handover_settings`, `add_handover_person`, `remove_handover_person`, `handover_lead`, `resume_lead_ai`), which use the same validation as the Settings page. A lead that closes with a handover stays open so the customer's next message reaches the same thread.
@@ -575,7 +575,6 @@ Ordered by how soon they matter when growing from a few hundred customers to ten
 
 - `src/routes/leads.js` is about 2,800 lines and also hosts data helpers (`getSettings`, `storeLead`, `rowToLead`) that services import, which forces lazy `require()` calls to avoid circular imports. Extract those into `src/services/leads/store.js`.
 - `src/server.js` is large (auth, billing, admin and user routes inline). Split into `routes/auth.js`, `routes/billing.js`, `routes/admin.js`.
-- `public/leads.html` is an older standalone dashboard that overlaps `dashboard.html`; retire it once nothing links to it.
 - No CI is configured. Run `npm run check` on every push.
 
 **Product (the levers for revenue per customer)**

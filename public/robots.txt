@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard.html
+Disallow: /console.html
 Disallow: /onboarding.html
 Disallow: /admin.html
 Disallow: /payment.html

@@ -1,19 +1,26 @@
-/* One sidebar item, several pages: Channels (Email, WhatsApp, Telegram, Google Calendar) and Settings (Business, Knowledge,
-   Agent, Support, Account). leads.js calls NavGroups.sync(viewId) every time a page opens. Also keeps the Review
+/* One rail icon, several pages: Leads (Leads, Inbox, Review), Insights (Insights, Automate), Calendar (Email, WhatsApp, Telegram,
+   Google Calendar) and Settings (Business, Knowledge, Channels, Support, Account, Plans). leads.js calls NavGroups.sync(viewId) every time a page opens. Also keeps the Review
    badge on the sidebar (drafts waiting for approval + chats that need a person) in step. */
 (function () {
   'use strict';
-  var GROUPS = { channels: ['email', 'whatsapp', 'telegram', 'calendar', 'integrations'], settings: ['settings', 'knowledge', 'support', 'account'] };
+  var GROUPS = {
+    leads: ['leads', 'new', 'pending', 'closed', 'inbox', 'humanreview'],
+    insights: ['performance', 'workflows'],
+    channels: ['email', 'whatsapp', 'telegram', 'calendar', 'integrations'],
+    settings: ['settings', 'knowledge', 'support', 'account', 'payment']
+  };
+  var ALIAS = { 'new': 'leads', pending: 'leads', closed: 'leads', integrations: 'email' };
   var strips = {};
-  ['channels', 'settings'].forEach(function (g) { strips[g] = document.querySelector('.lc-tabs[data-group="' + g + '"]'); });
+  Object.keys(GROUPS).forEach(function (g) { strips[g] = document.querySelector('.lc-tabs[data-group="' + g + '"]'); });
 
   function sync(id) {
+    var tabId = ALIAS[id] || id;
     Object.keys(GROUPS).forEach(function (g) {
       var strip = strips[g]; if (!strip) return;
-      var inGroup = GROUPS[g].indexOf(id) >= 0;
-      strip.hidden = !inGroup;
+      strip.hidden = GROUPS[g].indexOf(id) < 0;
       strip.querySelectorAll('.lc-tab').forEach(function (t) {
-        var on = t.getAttribute('data-tab') === id || (id === 'integrations' && t.getAttribute('data-tab') === 'email');
+        // "Channels" in the Settings strip is a doorway to the channel pages, so it never shows as the current page
+        var on = t.getAttribute('data-tab') === tabId && !(g === 'settings' && tabId === 'email');
         t.classList.toggle('active', on); t.setAttribute('aria-current', on ? 'page' : 'false');
       });
     });

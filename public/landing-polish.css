@@ -2,7 +2,7 @@
    Loaded after the inline styles in index.html, so equal-specificity rules here win.
    Same palette as the rest of the site (ink, white, one teal accent). */
 
-::selection{background:rgba(18,136,154,.18);}
+::selection{background:rgba(105,193,90,.18);}
 
 /* ── Polish ─────────────────────────────────────────────────────────── */
 
@@ -26,7 +26,7 @@
 .hero{overflow:clip;}
 .hero::after{
   content:"";position:absolute;left:50%;top:-140px;width:min(980px,120vw);height:520px;transform:translateX(-50%);
-  background:radial-gradient(closest-side,rgba(18,136,154,.16),rgba(18,136,154,0) 72%);
+  background:radial-gradient(closest-side,rgba(105,193,90,.16),rgba(105,193,90,0) 72%);
   pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 38%);mask-image:linear-gradient(180deg,transparent 0,#000 38%);
 }
@@ -79,7 +79,7 @@
 .cyl::before{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:
-    radial-gradient(52% 46% at 50% 52%,rgba(18,136,154,.10) 0%,rgba(18,136,154,0) 72%),
+    radial-gradient(52% 46% at 50% 52%,rgba(105,193,90,.10) 0%,rgba(105,193,90,0) 72%),
     radial-gradient(rgba(11,37,42,.15) 1px,transparent 1.3px) 0 0/22px 22px;
   -webkit-mask-image:radial-gradient(72% 62% at 50% 50%,#000 0%,transparent 100%);
   mask-image:radial-gradient(72% 62% at 50% 50%,#000 0%,transparent 100%);
@@ -108,7 +108,7 @@
   content:"";position:absolute;left:50%;top:calc(var(--ch) - 50px);width:min(1020px,92vw);height:176px;transform:translateX(-50%);
   border-radius:50%;pointer-events:none;
   border:1px solid rgba(11,37,42,.12);
-  background:radial-gradient(closest-side,rgba(18,136,154,.16) 0%,rgba(18,136,154,.05) 62%,rgba(18,136,154,0) 100%);
+  background:radial-gradient(closest-side,rgba(105,193,90,.16) 0%,rgba(105,193,90,.05) 62%,rgba(105,193,90,0) 100%);
 }
 .cyl-stage::after{
   content:"";position:absolute;left:50%;top:calc(var(--ch) + 10px);width:min(520px,66vw);height:30px;transform:translateX(-50%);
@@ -125,7 +125,7 @@
 }
 .cyl-card[data-front]{
   border-color:var(--ink);
-  box-shadow:0 40px 64px -34px rgba(11,37,42,.55),0 0 0 6px rgba(18,136,154,.10);
+  box-shadow:0 40px 64px -34px rgba(11,37,42,.55),0 0 0 6px rgba(105,193,90,.10);
 }
 .cyl-top{display:flex;align-items:flex-start;justify-content:space-between;}
 .cyl-ico{

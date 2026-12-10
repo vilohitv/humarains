@@ -1745,7 +1745,7 @@ function serveHtmlWithBuildId(req, res) {
   res.send(html);
 }
 app.get('/dashboard.html', serveHtmlWithBuildId);
-app.get('/leads.html',     serveHtmlWithBuildId);
+app.get('/console.html',   serveHtmlWithBuildId);
 
 app.use(express.static(path.join(__dirname, '..', 'public'), {
   setHeaders: (res, filePath) => {

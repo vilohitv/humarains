@@ -434,7 +434,7 @@ ul,ol{padding:0;list-style:none;}
 <section class="hero">
   <div class="wrap">
     <div class="hero-copy">
-      <h1>The AI agent for your enquiries and bookings.</h1>
+      <h1>Turn every enquiry into revenue.</h1>
       <p class="hero-sub">Humarains answers every new enquiry <span data-wa-text data-wa-text-hide="by email">by email and WhatsApp</span> in seconds, quotes with your own prices, and books the job into your calendar, even while you are on site. Anything risky waits for you.</p>
       <div class="hero-actions">
         <a class="btn" href="signup.html">Get started</a>
@@ -442,6 +442,7 @@ ul,ol{padding:0;list-style:none;}
       </div>
       <p class="hero-note">The free plan includes 10 AI replies a month.</p>
     </div>
+    <div class="hb">
 
     <figure class="sc-panel sc-hero" id="heroShow" role="group" aria-label="Example: a customer asks about a water heater service, goes quiet, is followed up automatically, and books.">
       <div class="sc-card">
@@ -463,6 +464,21 @@ ul,ol{padding:0;list-style:none;}
       </div>
       <figcaption class="sc-cap">Example conversation, shown with illustrative prices.</figcaption>
     </figure>
+    <div class="hb-side">
+      <div class="hb-stat hb-g" role="group" aria-label="The free plan includes 10 AI replies a month">
+        <span class="hb-pill">Free plan</span>
+        <div class="hb-digits" data-n="10" aria-hidden="true"></div>
+        <div class="hb-meta"><b>Per month</b><span>AI replies included</span></div>
+        <div class="hb-tick" aria-hidden="true"></div>
+      </div>
+      <div class="hb-stat hb-o" role="group" aria-label="First reply in about 14 seconds">
+        <span class="hb-pill">First reply</span>
+        <div class="hb-digits" data-n="14" aria-hidden="true"></div>
+        <div class="hb-meta"><b>Seconds</b><span>day or night</span></div>
+        <div class="hb-tick" aria-hidden="true"></div>
+      </div>
+    </div>
+    </div>
   </div>
 </section>
 
@@ -734,6 +750,12 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 <script src="showcase.js?v=1"></script>
 <script src="how-it-works.js?v=1"></script>
 <script src="cylinder-carousel.js?v=1"></script>
+<script>
+/* Dot-matrix numbers for the hero tiles (same 5x7 glyphs as the dashboard) */
+(function(){var F={0:'01110100011001110101110011000101110',1:'00100011000010000100001000010001110',4:'00010001100101010010111110001000010'};
+document.querySelectorAll('.hb-digits').forEach(function(b){String(b.dataset.n).split('').forEach(function(c){var g=document.createElement('div');g.className='hb-dg';F[c].split('').forEach(function(x){var i=document.createElement('i');if(x==='1')i.className='on';g.appendChild(i)});b.appendChild(g)})})})();
+</script>
+<link rel="stylesheet" href="landing-bento.css?v=1">
 </body>
 </html>
 

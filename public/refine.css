@@ -1,129 +1,89 @@
-/* ════════════════════════════════════════════════════════════════
-   Dashboard refinement — one consistent, compact system.
-   Loaded last. Presentation only: no markup or behaviour changes.
-
-   System
-     radius    cards 16px · controls 10px
-     spacing   8px grid (8 / 16 / 24 / 32)
-     type      page title 16 · section 18 · card title 15 · body 14 · label 13 · caption 12
-     surface   canvas #F5F5F7 · white cards · 1px hairline · one soft shadow
-   ════════════════════════════════════════════════════════════════ */
-body.agent-ui {
-  --rf-card: 16px;
-  --rf-ctl: 10px;
-  --rf-gap: 16px;
-  --rf-hair: rgba(11, 37, 42, .08);
-  --rf-shadow: 0 1px 2px rgba(11, 37, 42, .04), 0 4px 14px -6px rgba(11, 37, 42, .08);
-  --rf-shadow-hover: 0 1px 2px rgba(11, 37, 42, .05), 0 10px 24px -10px rgba(11, 37, 42, .16);
-}
-
-/* ── Page frame ── */
-@media (min-width: 901px) {
-  body.agent-ui .lc-content,
-  body.agent-ui.classic-ui .lc-content { padding: 28px clamp(24px, 3vw, 44px) 56px !important; }
-}
-body.agent-ui .lc-topbar { height: 60px !important; }
-body.agent-ui.classic-ui .lc-topbar { height: 60px !important; }
-body.agent-ui .lc-topbar-title { font-size: 16px !important; font-weight: 650 !important; letter-spacing: -.015em !important; }
-
-/* One vertical rhythm on the Leads overview: stats → charts → leads, 24px apart */
-body.agent-ui #view-leads.active { display: flex; flex-direction: column; gap: 24px; }
-body.agent-ui #view-leads.active > * { margin-top: 0 !important; margin-bottom: 0 !important; }
-body.agent-ui #view-leads .lc-leads-header { margin: 0 0 -8px !important; }
-
-/* ── Cards: same radius, hairline and shadow everywhere ── */
-body.agent-ui .lc-stat-card, body.agent-ui .lc-chart-card, body.agent-ui .lc-leads-table, body.agent-ui .lc-table-wrap,
-body.agent-ui .perf-stat, body.agent-ui .intel-kpi, body.agent-ui .lc-kpi-card, body.agent-ui .lc-connect-card {
+body.shell #view-leads.active{ display: flex; flex-direction: column; gap: 24px; }
+body.shell #view-leads.active > *{ margin-top: 0 !important; margin-bottom: 0 !important; }
+body.shell #view-leads .lc-leads-header{ margin: 0 0 -8px !important; }
+body.shell .lc-stat-card,
+body.shell .lc-chart-card,
+body.shell .lc-leads-table,
+body.shell .lc-table-wrap,
+body.shell .perf-stat,
+body.shell .intel-kpi,
+body.shell .lc-kpi-card,
+body.shell .lc-connect-card{
   border-radius: var(--rf-card) !important;
   border: 1px solid var(--rf-hair) !important;
   box-shadow: var(--rf-shadow) !important;
 }
-body.agent-ui .lc-leads-table, body.agent-ui .lc-table-wrap { overflow: hidden; }
-
-/* ── KPI cards: label on top, number below, compact ── */
-body.agent-ui .lc-stats-bar, body.agent-ui .perf-stats, body.agent-ui .intel-kpis { gap: var(--rf-gap) !important; margin-bottom: 0 !important; }
-body.agent-ui .lc-stat-card, body.agent-ui .perf-stat, body.agent-ui .intel-kpi, body.agent-ui .lc-kpi-card { padding: 20px 22px !important; }
-body.agent-ui .lc-stat-card { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; border-left: 1px solid var(--rf-hair) !important; }
-body.agent-ui .lc-stat-card:hover { transform: translateY(-1px) !important; box-shadow: var(--rf-shadow-hover) !important; border-left-color: var(--rf-hair) !important; }
-body.agent-ui .lc-stat-card .lc-stat-value { margin-bottom: 0 !important; }
-body.agent-ui .lc-stat-value, body.agent-ui .perf-stat-value, body.agent-ui .intel-kpi-value { font-size: 32px !important; line-height: 1.1 !important; letter-spacing: -.035em !important; }
-body.agent-ui .lc-stat-label, body.agent-ui .perf-stat-label, body.agent-ui .intel-kpi-label { font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
-
-/* ── Chart cards ── */
-body.agent-ui .lc-charts-row { gap: var(--rf-gap) !important; margin-bottom: 0 !important; }
-body.agent-ui .lc-chart-card { padding: 22px 24px !important; }
-body.agent-ui .lc-chart-card-head { margin-bottom: 20px !important; align-items: baseline; }
-body.agent-ui .lc-chart-title { font-size: 15px !important; font-weight: 650 !important; letter-spacing: -.012em !important; }
-body.agent-ui .lc-chart-sub { font-size: 12.5px !important; font-family: var(--pm-font) !important; }
-body.agent-ui .lc-legend { gap: 10px; }
-body.agent-ui .lc-legend-label { font-size: 13.5px !important; }
-
-/* ── Section header + segmented filter ── */
-body.agent-ui .lc-section-title, body.agent-ui .lc-form-title,
-body.agent-ui .lc-leads-header > * { font-size: 18px !important; font-weight: 650 !important; letter-spacing: -.02em !important; }
-body.agent-ui .lc-leads-header .lc-filter-row, body.agent-ui .lc-leads-header .lc-filter-btn { font-size: 13px !important; }
-body.agent-ui .lc-filter-row, body.agent-ui .perf-range, body.agent-ui .wf-tabs { border-radius: 10px !important; padding: 3px !important; }
-body.agent-ui .lc-filter-btn, body.agent-ui .perf-range button, body.agent-ui .wf-tab { min-height: 30px !important; padding: 0 14px !important; border-radius: 8px !important; font-size: 13px !important; font-weight: 600 !important; font-family: var(--pm-font) !important; }
-
-/* ── Leads table: clear columns, steady rows ── */
-body.agent-ui .lc-table-head, body.agent-ui .lc-lead-row { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) 88px !important; column-gap: 20px !important; }
-body.agent-ui .lc-table-head { background: #FAFAFB !important; padding: 12px 24px !important; border-bottom: 1px solid var(--rf-hair) !important; }
-body.agent-ui .lc-th { font-size: 12px !important; font-weight: 600 !important; letter-spacing: .01em !important; color: var(--pm-ink-3) !important; }
-body.agent-ui .lc-lead-row { padding: 14px 24px !important; min-height: 64px; border-bottom: 1px solid var(--rf-hair) !important; }
-body.agent-ui .lc-lead-row:last-child { border-bottom: 0 !important; }
-body.agent-ui .lc-lead-row:hover { background: #F7F8F9 !important; }
-body.agent-ui .lc-lead-name { font-size: 14.5px !important; font-weight: 600 !important; letter-spacing: -.01em !important; margin-bottom: 3px !important; }
-body.agent-ui .lc-td { font-size: 14px !important; line-height: 1.4; }
-body.agent-ui .lc-lead-row .lc-td:first-child > :not(.lc-lead-name) { font-size: 13px; color: var(--pm-ink-3); }
-body.agent-ui .lc-status { padding: 4px 10px !important; font-size: 12px !important; gap: 6px !important; }
-body.agent-ui .lc-status::before { width: 5px; height: 5px; }
-body.agent-ui .lc-table-actions .lc-btn { min-height: 32px !important; }
-
-/* ── Buttons: rounded rectangles, two sizes ── */
-body.agent-ui .lc-btn { min-height: 40px; padding: 0 16px !important; font-size: 14px !important; font-weight: 600 !important; border-radius: var(--rf-ctl) !important; gap: 8px; letter-spacing: -.005em !important; }
-body.agent-ui .lc-btn-sm { min-height: 32px !important; padding: 0 12px !important; font-size: 13px !important; gap: 6px; }
-body.agent-ui .lc-btn svg { width: 14px; height: 14px; }
-body.agent-ui .lc-btn-primary { box-shadow: 0 1px 2px rgba(11, 37, 42, .18) !important; }
-body.agent-ui .lc-btn-primary:hover:not([disabled]) { box-shadow: 0 2px 8px -2px rgba(11, 37, 42, .35) !important; transform: none; }
-body.agent-ui .lc-plan-card .lc-btn { min-height: 44px; }
-
-/* ── Empty states: calm, not oversized ── */
-body.agent-ui .lc-empty { padding: 64px 24px !important; }
-body.agent-ui .lc-empty-icon { width: 44px !important; height: 44px !important; margin-bottom: 16px !important; }
-body.agent-ui .lc-empty-title { font-size: 17px !important; letter-spacing: -.015em !important; }
-body.agent-ui .lc-empty-text { font-size: 14px !important; max-width: 380px; }
-
-/* ── Classic sidebar: quieter items, tidier groups, clear active state ── */
-body.agent-ui.classic-ui .lc-sidebar { width: 236px !important; min-width: 236px !important; }
-body.agent-ui.classic-ui .lc-sidebar-logo { padding: 20px 20px 12px !important; }
-body.agent-ui.classic-ui .lc-flyout { padding: 4px 12px 8px !important; }
-body.agent-ui.classic-ui .lc-flyout .lc-nav, body.agent-ui.classic-ui .lc-flyout .lc-nav[hidden] { gap: 1px; padding: 0 0 8px !important; }
-body.agent-ui.classic-ui .lc-flyout .lc-nav::before { padding: 14px 10px 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(11, 37, 42, .42); }
-body.agent-ui.classic-ui .lc-flyout .lc-nav-item { height: 36px; font-size: 13.5px !important; border-radius: 8px !important; color: rgba(11, 37, 42, .72) !important; }
-body.agent-ui.classic-ui .lc-flyout .lc-nav-item svg { width: 16px; height: 16px; opacity: .55; }
-body.agent-ui.classic-ui .lc-flyout .lc-nav-item:hover { background: rgba(11, 37, 42, .05) !important; }
-body.agent-ui.classic-ui .lc-flyout .lc-nav-item.active { background: rgba(11, 37, 42, .08) !important; color: #0B252A !important; font-weight: 600; }
-body.agent-ui.classic-ui .lc-flyout .lc-nav-item.active svg { color: #0B252A !important; opacity: 1; }
-body.agent-ui.classic-ui .lc-flyout .lc-nav-count { margin-left: auto; min-width: 20px; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; background: rgba(11, 37, 42, .07); color: rgba(11, 37, 42, .66); }
-body.agent-ui.classic-ui .lc-flyout .lc-nav-item.active .lc-nav-count { background: #0B252A; color: #fff; }
-body.agent-ui.classic-ui .lc-flyout .lc-nav-count { font-family: var(--pm-font); }
-body.agent-ui.classic-ui .lc-flyout .lc-nav-count:empty { display: none; }
-body.agent-ui.classic-ui .lc-sidebar-user { padding: 12px 16px !important; }
-
-/* ── Settings cards follow the same radius and padding ── */
-body.agent-ui #view-settings .lc-settings-section { border-radius: var(--rf-card) !important; padding: 32px 36px 36px !important; box-shadow: var(--rf-shadow) !important; }
-@media (max-width: 720px) {
-  body.agent-ui #view-settings .lc-settings-section { padding: 24px 18px 26px !important; }
-  body.agent-ui .lc-stat-card, body.agent-ui .perf-stat, body.agent-ui .intel-kpi, body.agent-ui .lc-kpi-card { padding: 16px 16px !important; }
-  body.agent-ui .lc-stat-value, body.agent-ui .perf-stat-value, body.agent-ui .intel-kpi-value { font-size: 26px !important; }
-  body.agent-ui .lc-chart-card { padding: 18px 16px !important; }
-  body.agent-ui #view-leads.active { gap: 20px; }
-}
-
-/* ── New Workflow dialog: roomier card, clearer hierarchy, comfortable buttons ───────────────
-   Scoped to #wfNewModal so the other .wf-modal dialogs are untouched. The ID selector is there to
-   beat the shared padding: 8px in premium.css that was pushing the content up against the card edge. */
-body.agent-ui #wfNewModal .wf-modal {
+body.shell .lc-leads-table,
+body.shell .lc-table-wrap{ overflow: hidden; }
+body.shell .lc-stats-bar,
+body.shell .perf-stats,
+body.shell .intel-kpis{ gap: var(--rf-gap) !important; margin-bottom: 0 !important; }
+body.shell .lc-stat-card,
+body.shell .perf-stat,
+body.shell .intel-kpi,
+body.shell .lc-kpi-card{ padding: 20px 22px !important; }
+body.shell .lc-stat-card{ display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; border-left: 1px solid var(--rf-hair) !important; }
+body.shell .lc-stat-card:hover{ transform: translateY(-1px) !important; box-shadow: var(--rf-shadow-hover) !important; border-left-color: var(--rf-hair) !important; }
+body.shell .lc-stat-card .lc-stat-value{ margin-bottom: 0 !important; }
+body.shell .lc-stat-value,
+body.shell .perf-stat-value,
+body.shell .intel-kpi-value{ font-size: 32px !important; line-height: 1.1 !important; letter-spacing: -.035em !important; }
+body.shell .lc-stat-label,
+body.shell .perf-stat-label,
+body.shell .intel-kpi-label{ font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+body.shell .lc-charts-row{ gap: var(--rf-gap) !important; margin-bottom: 0 !important; }
+body.shell .lc-chart-card{ padding: 22px 24px !important; }
+body.shell .lc-chart-card-head{ margin-bottom: 20px !important; align-items: baseline; }
+body.shell .lc-chart-title{ font-size: 15px !important; font-weight: 650 !important; letter-spacing: -.012em !important; }
+body.shell .lc-chart-sub{ font-size: 12.5px !important; font-family: var(--pm-font) !important; }
+body.shell .lc-legend{ gap: 10px; }
+body.shell .lc-legend-label{ font-size: 13.5px !important; }
+body.shell .lc-section-title,
+body.shell .lc-form-title,
+body.shell .lc-leads-header > *{ font-size: 18px !important; font-weight: 650 !important; letter-spacing: -.02em !important; }
+body.shell .lc-leads-header .lc-filter-row,
+body.shell .lc-leads-header .lc-filter-btn{ font-size: 13px !important; }
+body.shell .lc-filter-row,
+body.shell .perf-range,
+body.shell .wf-tabs{ border-radius: 10px !important; padding: 3px !important; }
+body.shell .lc-filter-btn,
+body.shell .perf-range button,
+body.shell .wf-tab{ min-height: 30px !important; padding: 0 14px !important; border-radius: 8px !important; font-size: 13px !important; font-weight: 600 !important; font-family: var(--pm-font) !important; }
+body.shell .lc-table-head,
+body.shell .lc-lead-row{ grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) 88px !important; column-gap: 20px !important; }
+body.shell .lc-table-head{ background: #FAFAFB !important; padding: 12px 24px !important; border-bottom: 1px solid var(--rf-hair) !important; }
+body.shell .lc-th{ font-size: 12px !important; font-weight: 600 !important; letter-spacing: .01em !important; color: var(--pm-ink-3) !important; }
+body.shell .lc-lead-row{ padding: 14px 24px !important; min-height: 64px; border-bottom: 1px solid var(--rf-hair) !important; }
+body.shell .lc-lead-row:last-child{ border-bottom: 0 !important; }
+body.shell .lc-lead-row:hover{ background: #F7F8F9 !important; }
+body.shell .lc-lead-name{ font-size: 14.5px !important; font-weight: 600 !important; letter-spacing: -.01em !important; margin-bottom: 3px !important; }
+body.shell .lc-td{ font-size: 14px !important; line-height: 1.4; }
+body.shell .lc-lead-row .lc-td:first-child > :not(.lc-lead-name){ font-size: 13px; color: var(--pm-ink-3); }
+body.shell .lc-status{ padding: 4px 10px !important; font-size: 12px !important; gap: 6px !important; }
+body.shell .lc-status::before{ width: 5px; height: 5px; }
+body.shell .lc-table-actions .lc-btn{ min-height: 32px !important; }
+body.shell .lc-btn{ min-height: 40px; padding: 0 16px !important; font-size: 14px !important; font-weight: 600 !important; border-radius: var(--rf-ctl) !important; gap: 8px; letter-spacing: -.005em !important; }
+body.shell .lc-btn-sm{ min-height: 32px !important; padding: 0 12px !important; font-size: 13px !important; gap: 6px; }
+body.shell .lc-btn svg{ width: 14px; height: 14px; }
+body.shell .lc-btn-primary{ box-shadow: 0 1px 2px rgba(11, 37, 42, .18) !important; }
+body.shell .lc-btn-primary:hover:not([disabled]){ box-shadow: 0 2px 8px -2px rgba(11, 37, 42, .35) !important; transform: none; }
+body.shell .lc-plan-card .lc-btn{ min-height: 44px; }
+body.shell .lc-empty{ padding: 64px 24px !important; }
+body.shell .lc-empty-icon{ width: 44px !important; height: 44px !important; margin-bottom: 16px !important; }
+body.shell .lc-empty-title{ font-size: 17px !important; letter-spacing: -.015em !important; }
+body.shell .lc-empty-text{ font-size: 14px !important; max-width: 380px; }
+body.shell #view-settings .lc-settings-section{ border-radius: var(--rf-card) !important; padding: 32px 36px 36px !important; box-shadow: var(--rf-shadow) !important; }
+@media (max-width: 720px){body.shell #view-settings .lc-settings-section{ padding: 24px 18px 26px !important; }
+body.shell .lc-stat-card,
+body.shell .perf-stat,
+body.shell .intel-kpi,
+body.shell .lc-kpi-card{ padding: 16px 16px !important; }
+body.shell .lc-stat-value,
+body.shell .perf-stat-value,
+body.shell .intel-kpi-value{ font-size: 26px !important; }
+body.shell .lc-chart-card{ padding: 18px 16px !important; }
+body.shell #view-leads.active{ gap: 20px; }}
+body.shell #wfNewModal .wf-modal{
   max-width: 480px; width: 100%;
   padding: 32px 32px 28px !important;
   border-radius: 24px !important;
@@ -131,43 +91,37 @@ body.agent-ui #wfNewModal .wf-modal {
   box-shadow: 0 32px 80px -24px rgba(11, 37, 42, .42), 0 0 0 1px rgba(11, 37, 42, .04) !important;
   animation: wfNewIn .22s cubic-bezier(.2, .8, .2, 1);
 }
-body.agent-ui #wfNewModal .wf-modal-title {
+body.shell #wfNewModal .wf-modal-title{
   font-size: 22px !important; line-height: 1.2; margin: 0 0 6px !important; padding: 0;
 }
-body.agent-ui #wfNewModal .wf-modal-title::after {
+body.shell #wfNewModal .wf-modal-title::after{
   content: "Give it a name and choose what kicks it off. You can add the steps next.";
   display: block; margin-top: 8px; font-size: 14px; font-weight: 400; letter-spacing: 0; line-height: 1.45;
   color: rgba(11, 37, 42, .58);
 }
-body.agent-ui #wfNewModal .lc-field { margin: 0 0 22px !important; }
-body.agent-ui #wfNewModal .wf-modal-title + .lc-field { margin-top: 26px !important; }
-body.agent-ui #wfNewModal .lc-label {
+body.shell #wfNewModal .lc-field{ margin: 0 0 22px !important; }
+body.shell #wfNewModal .wf-modal-title + .lc-field{ margin-top: 26px !important; }
+body.shell #wfNewModal .lc-label{
   display: block; margin: 0 0 8px !important; font-size: 13.5px !important; font-weight: 600 !important;
   letter-spacing: -.005em; color: #0B252A;
 }
-body.agent-ui #wfNewModal input.lc-input,
-body.agent-ui #wfNewModal select.lc-select {
+body.shell #wfNewModal input.lc-input,
+body.shell #wfNewModal select.lc-select{
   min-height: 50px; padding: 12px 18px !important; font-size: 15px !important; border-radius: 14px !important;
 }
-body.agent-ui #wfNewModal select.lc-select { padding-right: 46px !important; }
-body.agent-ui #wfNewModal .wf-modal-actions {
+body.shell #wfNewModal select.lc-select{ padding-right: 46px !important; }
+body.shell #wfNewModal .wf-modal-actions{
   margin-top: 30px; padding-top: 0; gap: 12px; justify-content: flex-end;
 }
-body.agent-ui #wfNewModal .wf-modal-actions .lc-btn {
+body.shell #wfNewModal .wf-modal-actions .lc-btn{
   min-height: 46px !important; padding: 0 24px !important; font-size: 14.5px !important; font-weight: 600;
   border-radius: 14px !important;
 }
-@keyframes wfNewIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { body.agent-ui #wfNewModal .wf-modal { animation: none; } }
-@media (max-width: 480px) {
-  body.agent-ui #wfNewModal .wf-modal { padding: 24px 20px 20px !important; border-radius: 20px !important; }
-  body.agent-ui #wfNewModal .wf-modal-actions .lc-btn { flex: 1; }
-}
-
-/* ── Add / Edit Document dialog (Company Knowledge): same roomy treatment as New Workflow ─────────
-   Scoped to #kbModalOverlay. The ID selector beats the shared padding: 8px in premium.css that was
-   pushing the content up against the card edge. */
-body.agent-ui #kbModalOverlay .wf-modal {
+@keyframes wfNewIn{ from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce){body.shell #wfNewModal .wf-modal{ animation: none; }}
+@media (max-width: 480px){body.shell #wfNewModal .wf-modal{ padding: 24px 20px 20px !important; border-radius: 20px !important; }
+body.shell #wfNewModal .wf-modal-actions .lc-btn{ flex: 1; }}
+body.shell #kbModalOverlay .wf-modal{
   max-width: 580px !important; width: 100%;
   max-height: calc(100vh - 32px); overflow-y: auto;
   padding: 32px 32px 28px !important;
@@ -176,27 +130,25 @@ body.agent-ui #kbModalOverlay .wf-modal {
   box-shadow: 0 32px 80px -24px rgba(11, 37, 42, .42), 0 0 0 1px rgba(11, 37, 42, .04) !important;
   animation: wfNewIn .22s cubic-bezier(.2, .8, .2, 1);
 }
-body.agent-ui #kbModalOverlay .wf-modal-title { font-size: 22px !important; line-height: 1.2; margin: 0 0 26px !important; }
-body.agent-ui #kbModalOverlay .lc-field { margin: 0 0 24px !important; }
-body.agent-ui #kbModalOverlay .lc-label {
+body.shell #kbModalOverlay .wf-modal-title{ font-size: 22px !important; line-height: 1.2; margin: 0 0 26px !important; }
+body.shell #kbModalOverlay .lc-field{ margin: 0 0 24px !important; }
+body.shell #kbModalOverlay .lc-label{
   display: block; margin: 0 0 8px !important; font-size: 13.5px !important; font-weight: 600 !important;
   letter-spacing: -.005em; color: #0B252A;
 }
-body.agent-ui #kbModalOverlay input.lc-input,
-body.agent-ui #kbModalOverlay select.lc-select { min-height: 50px; padding: 12px 18px !important; font-size: 15px !important; border-radius: 14px !important; }
-body.agent-ui #kbModalOverlay select.lc-select { padding-right: 46px !important; }
-body.agent-ui #kbModalOverlay textarea.kb-content {
+body.shell #kbModalOverlay input.lc-input,
+body.shell #kbModalOverlay select.lc-select{ min-height: 50px; padding: 12px 18px !important; font-size: 15px !important; border-radius: 14px !important; }
+body.shell #kbModalOverlay select.lc-select{ padding-right: 46px !important; }
+body.shell #kbModalOverlay textarea.kb-content{
   min-height: 220px; padding: 16px 18px !important; font-size: 14px !important; line-height: 1.6;
   border-radius: 14px !important; resize: vertical; font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
 }
-body.agent-ui #kbModalOverlay .kb-hint { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: rgba(11, 37, 42, .55); }
-body.agent-ui #kbModalOverlay .kb-error { margin: -8px 0 18px; font-size: 13.5px; line-height: 1.45; }
-body.agent-ui #kbModalOverlay .wf-modal-actions { margin-top: 8px; gap: 12px; justify-content: flex-end; }
-body.agent-ui #kbModalOverlay .wf-modal-actions .lc-btn {
+body.shell #kbModalOverlay .kb-hint{ margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: rgba(11, 37, 42, .55); }
+body.shell #kbModalOverlay .kb-error{ margin: -8px 0 18px; font-size: 13.5px; line-height: 1.45; }
+body.shell #kbModalOverlay .wf-modal-actions{ margin-top: 8px; gap: 12px; justify-content: flex-end; }
+body.shell #kbModalOverlay .wf-modal-actions .lc-btn{
   min-height: 46px !important; padding: 0 24px !important; font-size: 14.5px !important; font-weight: 600; border-radius: 14px !important;
 }
-@media (prefers-reduced-motion: reduce) { body.agent-ui #kbModalOverlay .wf-modal { animation: none; } }
-@media (max-width: 480px) {
-  body.agent-ui #kbModalOverlay .wf-modal { padding: 24px 20px 20px !important; border-radius: 20px !important; }
-  body.agent-ui #kbModalOverlay .wf-modal-actions .lc-btn { flex: 1; }
-}
+@media (prefers-reduced-motion: reduce){body.shell #kbModalOverlay .wf-modal{ animation: none; }}
+@media (max-width: 480px){body.shell #kbModalOverlay .wf-modal{ padding: 24px 20px 20px !important; border-radius: 20px !important; }
+body.shell #kbModalOverlay .wf-modal-actions .lc-btn{ flex: 1; }}

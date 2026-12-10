@@ -1773,9 +1773,9 @@
 
   // ── Navigation ────────────────────────────────────────────────
   const VIEW_TITLES = {
-    leads:'Leads',new:'New',pending:'Follow-Ups',closed:'Closed',performance:'Performance',inbox:'Inbox',
+    leads:'Leads',new:'New',pending:'Follow-Ups',closed:'Closed',performance:'Insights',inbox:'Inbox',
     ingest:'Add Lead',email:'Email Connection',whatsapp:'WhatsApp',telegram:'Telegram',calendar:'Google Calendar',settings:'Business Settings',payment:'Upgrade',
-    humanreview:'Review',integrations:'Integrations',workflows:'Workflows',
+    humanreview:'Review',integrations:'Integrations',workflows:'Automate',
     knowledge:'Company Knowledge',account:'Account',support:'Support','getting-started':'Getting Started',
   };
 
@@ -2384,6 +2384,10 @@
       }, 100);
     }
     if (p.get('cal_error')) toast('Google Calendar connection failed: ' + p.get('cal_error'), 'error', 6000);
+
+    // Deep link to a view, e.g. /dashboard.html?view=inbox (used by today.html)
+    const viewParam = p.get('view');
+    if (viewParam && document.getElementById('view-' + viewParam)) setTimeout(() => showView(viewParam), 50);
 
     // Deep link to a specific lead, e.g. /leads.html?lead=<id>
     const leadId = p.get('lead');

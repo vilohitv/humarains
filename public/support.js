@@ -120,7 +120,7 @@
       list.textContent = '';
       if (!d.success) { list.appendChild(el('p', 'sp-empty', d.message || 'Could not load your messages.')); return; }
       setBadge(d.unread);
-      if (!d.tickets.length) { list.appendChild(el('p', 'sp-empty', 'Nothing here yet. Messages you send, and our replies, will appear here.')); return; }
+      if (!(d.tickets && d.tickets.length)) { list.appendChild(el('p', 'sp-empty', 'Nothing here yet. Messages you send, and our replies, will appear here.')); return; }
       d.tickets.forEach(function (t) {
         var row = el('button', 'sp-row' + (t.unread ? ' is-unread' : '')); row.type = 'button';
         row.setAttribute('aria-label', t.subject + '. ' + (STATUS_LABEL[t.status] || t.status) + (t.unread ? '. New reply.' : ''));
