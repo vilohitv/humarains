@@ -18,7 +18,7 @@ const ASKS = ['opportunities'];
 const LEAD_ID = /^[A-Za-z0-9_-]{3,80}$/;
 
 function dashboardUrl(appUrl, { view, lead, ask } = {}) {
-  const base = String(appUrl || 'https://humarains.com').replace(/\/+$/, '') + '/dashboard.html';
+  const base = String(appUrl || 'https://humarains.com').replace(/\/+$/, '') + '/console.html';
   const q = [];
   if (view && VIEWS.includes(view)) q.push('view=' + encodeURIComponent(view));
   if (lead && LEAD_ID.test(String(lead))) q.push('lead=' + encodeURIComponent(lead));

@@ -1,13 +1,14 @@
-/* today.js: the Humarains home. Runs on dashboard.html (the full console with every view is console.html) and reads the same session-cookie API as dashboard.html.
+/* today.js: the Home view of console.html (the one dashboard). Every rail item switches views in the same page, so moving between
+   Home, Leads, Insights, Calendar and Settings never reloads anything. Exposes window.HmToday.show(), called by showView('home').
    GET  /api/users/setup-status, /api/agent/brief, /api/agent/approvals, /api/leads, /api/leads/performance,
         /api/leads/followups/pending, /api/leads/calendar/status, /api/leads/calendar/events
    POST /api/leads/consent-queue/:id/approve, /api/agent/chat */
 (function () {
   'use strict';
-  if (location.search.length > 1) return; // dashboard.html forwards query-string visits to console.html
   var $ = function (id) { return document.getElementById(id); };
   var S = { brief: {}, drafts: [], leads: [], perf: null, prev: null, jobs: [], cal: null, idx: 0, review: false };
-  var DAY = 864e5;
+  var DAY = 864e5, lastLoad = 0;
+  function active() { var v = $('view-home'); return !!(v && v.classList.contains('active')); }
 
   function csrf() {
     var m = document.cookie.split('; ').find(function (r) { return r.indexOf('bp_csrf=') === 0; });
@@ -46,9 +47,7 @@
   // ── header, brief ──
   function renderHead() {
     var b = S.brief, h = new Date().getHours();
-    $('greet').textContent = 'Good ' + (h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening') + (b.firstName ? ', ' + b.firstName : '');
-    $('date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-    $('me').textContent = (b.firstName || b.business || 'H').charAt(0).toUpperCase();
+    if (active()) $('lcPageTitle').textContent = 'Good ' + (h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening') + (b.firstName ? ', ' + b.firstName : '');
     $('briefMeta').textContent = (b.business ? b.business + ' · ' : '') + 'Updated ' + hhmm(new Date());
     $('bellDot').hidden = !(b.waiting > 0);
   }
@@ -211,17 +210,16 @@
   // ── Agent bar: the bar itself lives in shell.js (shared with every page); Today adds its chips and refresh ──
   document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { window.HmShell.ask(b.dataset.q); }); });
   $('talk').addEventListener('click', function () { window.HmShell.focus(); });
-  window.addEventListener('hm:asked', load);
+  window.addEventListener('hm:asked', function () { if (active()) { lastLoad = Date.now(); load(); } });
 
-  // ── boot: same onboarding gate as dashboard.html, then load and keep fresh ──
-  document.documentElement.style.visibility = 'hidden';
-  var reveal = function () { document.documentElement.style.visibility = ''; }, fail = setTimeout(reveal, 4000);
-  renderHead();
-  get('/api/users/setup-status').then(function (st) {
-    clearTimeout(fail);
-    if (st && st.onboarding_required) { location.replace('onboarding.html'); return; }
-    reveal(); return load();
-  }).catch(reveal);
-  setInterval(function () { if (!document.hidden) load(); }, 60000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  // ── boot: nothing loads until Home is on screen; then keep it fresh while it stays open ──
+  window.HmToday = {
+    show: function () {
+      renderHead();
+      if (!lastLoad || Date.now() - lastLoad > 30000) { lastLoad = Date.now(); load(); }
+    }
+  };
+  setInterval(function () { if (!document.hidden && active()) { lastLoad = Date.now(); load(); } }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && active() && Date.now() - lastLoad > 30000) window.HmToday.show(); });
+  if (active()) window.HmToday.show();
 })();

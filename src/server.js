@@ -302,7 +302,7 @@ app.use(express.json({ limit: '10mb', verify: (req, res, buf) => { if (req.origi
 app.use(cookieParser());
 
 app.get('/dashboard', (req, res) => {
-  res.redirect('/dashboard.html');
+  res.redirect('/console.html');
 });
 
 const corsOptions = {
@@ -648,7 +648,7 @@ authRouter.get('/google/callback',
     }
     setAuthCookie(res, token);
     setCsrfCookie(res, csrfToken);
-    res.redirect(appUrl + (isNewUser ? '/onboarding.html' : '/dashboard.html'));
+    res.redirect(appUrl + (isNewUser ? '/onboarding.html' : '/console.html'));
   }
 );
 
@@ -942,8 +942,8 @@ billingRouter.post('/create-checkout-session', strictLimiter, verifyCsrfToken, a
       mode: 'subscription',
       payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: origin + '/dashboard.html?upgraded=1',
-      cancel_url:  origin + '/dashboard.html?upgrade_cancelled=1',
+      success_url: origin + '/console.html?upgraded=1',
+      cancel_url:  origin + '/console.html?upgrade_cancelled=1',
       metadata: { userId: req.user.id, plan, billing: isAnnual ? 'annual' : 'monthly' },
     };
     if (user && user.stripe_customer_id) {
@@ -969,7 +969,7 @@ billingRouter.post('/create-portal-session', verifyCsrfToken, async (req, res) =
     const origin = isDev ? ('http://localhost:' + PORT) : (process.env.ALLOWED_ORIGIN || 'https://humarains.com');
     // flow: 'payment' opens the card-update screen directly, 'cancel' the cancellation screen; anything else the portal home.
     const flow = ['payment', 'cancel'].includes(req.body && req.body.flow) ? req.body.flow : null;
-    const url = await require('./services/retention').portalUrl({ stripe: Stripe, user, returnUrl: origin + '/dashboard.html', flow });
+    const url = await require('./services/retention').portalUrl({ stripe: Stripe, user, returnUrl: origin + '/console.html', flow });
     res.json({ success: true, url });
   } catch (e) {
     console.error('[Billing] Portal session error:', e.message);
@@ -1135,10 +1135,10 @@ app.get('/api/leads/calendar/callback', async (req, res) => {
   const appUrl = process.env.APP_URL || process.env.ALLOWED_ORIGIN || 'http://localhost:3000';
 
   if (error) {
-    return res.redirect(`${appUrl}/dashboard.html?cal_error=${encodeURIComponent(error)}`);
+    return res.redirect(`${appUrl}/console.html?cal_error=${encodeURIComponent(error)}`);
   }
   if (!code || !state) {
-    return res.redirect(`${appUrl}/dashboard.html?cal_error=missing_params`);
+    return res.redirect(`${appUrl}/console.html?cal_error=missing_params`);
   }
 
   try {
@@ -1163,11 +1163,11 @@ app.get('/api/leads/calendar/callback', async (req, res) => {
       }
     );
 
-    res.redirect(`${appUrl}/dashboard.html?cal_connected=1&cal_email=${encodeURIComponent(email)}`);
+    res.redirect(`${appUrl}/console.html?cal_connected=1&cal_email=${encodeURIComponent(email)}`);
   } catch (err) {
     console.error('[Calendar OAuth callback]', err.message);
     const errKey = err.message === 'state_expired' ? 'state_expired' : encodeURIComponent(err.message);
-    res.redirect(`${appUrl}/dashboard.html?cal_error=${errKey}`);
+    res.redirect(`${appUrl}/console.html?cal_error=${errKey}`);
   }
 });
 
@@ -1744,9 +1744,13 @@ function serveHtmlWithBuildId(req, res) {
   res.setHeader('Expires', '0');
   res.send(html);
 }
-app.get('/dashboard.html', serveHtmlWithBuildId);
 app.get('/console.html',   serveHtmlWithBuildId);
+// dashboard.html no longer exists: Home is a view inside console.html. Old links, emails and bookmarks land there with their query intact.
+app.get('/dashboard.html', (req, res) => { const i = req.originalUrl.indexOf('?'); res.redirect(302, '/console.html' + (i >= 0 ? req.originalUrl.slice(i) : '')); });
 
+// Assets requested with ?v=<this build> can never change under that URL, so the browser keeps them and never asks again.
+// A new deploy gets a new BUILD_ID, which changes every URL in console.html. Anything without the current id still revalidates.
+app.use((req, res, next) => { if (req.query && req.query.v === BUILD_ID && /\.(css|js)$/.test(req.path)) res.locals.immutableAsset = true; next(); });
 app.use(express.static(path.join(__dirname, '..', 'public'), {
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.css'))  res.setHeader('Content-Type', 'text/css; charset=utf-8');
@@ -1760,8 +1764,8 @@ app.use(express.static(path.join(__dirname, '..', 'public'), {
     } else if (/\.(css|js)$/.test(filePath)) {
       // CSS/JS: must-revalidate so browser checks with server on every load.
       // 'immutable' was wrong here — it prevented cache invalidation even with new ?v= strings.
-      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
+      if (res.locals && res.locals.immutableAsset) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      else { res.setHeader('Cache-Control', 'no-cache, must-revalidate'); res.setHeader('Pragma', 'no-cache'); }
     } else if (/\.(woff2?|ttf|eot|png|jpg|jpeg|webp|ico|svg)$/.test(filePath)) {
       // Fonts/images: safe to cache long-term, they don't change
       res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');

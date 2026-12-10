@@ -1773,7 +1773,7 @@
 
   // ── Navigation ────────────────────────────────────────────────
   const VIEW_TITLES = {
-    leads:'Leads',new:'New',pending:'Follow-Ups',closed:'Closed',performance:'Insights',inbox:'Inbox',
+    home:'Home',leads:'Leads',new:'New',pending:'Follow-Ups',closed:'Closed',performance:'Insights',inbox:'Inbox',
     ingest:'Add Lead',email:'Email Connection',whatsapp:'WhatsApp',telegram:'Telegram',calendar:'Google Calendar',settings:'Business Settings',payment:'Upgrade',
     humanreview:'Review',integrations:'Integrations',workflows:'Automate',
     knowledge:'Company Knowledge',account:'Account',support:'Support','getting-started':'Getting Started',
@@ -1911,6 +1911,7 @@
     }
     // Sync bottom nav active state
     syncBottomNav(id);
+    if (id==='home' && window.HmToday) window.HmToday.show();
     if (id==='new')         renderSubLeads('new');
     if (id==='pending')     renderSubLeads('pending_followup');
     if (id==='closed')      renderSubLeads('closed');
@@ -1925,9 +1926,18 @@
     if (id==='knowledge' && window.KnowledgeUI) window.KnowledgeUI.render();
     if (id==='getting-started' && window.loadGettingStarted) window.loadGettingStarted();
     if (id==='performance' && window.PerformanceUI) window.PerformanceUI.render();
-    // Tell the Agent shell which surface just opened (silent = initial boot render)
-    if (!(opts && opts.silent)) document.dispatchEvent(new CustomEvent('lc:view', { detail: { id } }));
+    // Keep the address bar and the Back button in step with the page on screen
+    if (!(opts && (opts.silent || opts.nopush)) && history.pushState) {
+      const demo = /[?&]demo=1/.test(location.search) ? 'demo=1' : '';
+      const q = [id === 'home' ? '' : 'view=' + id, demo].filter(Boolean).join('&');
+      const url = location.pathname + (q ? '?' + q : '');
+      if (url !== location.pathname + location.search) history.pushState({ v: id }, '', url);
+    }
   }
+  window.addEventListener('popstate', () => {
+    const v = new URLSearchParams(location.search).get('view') || 'home';
+    showView(document.getElementById('view-' + v) ? v : 'home', { nopush: true });
+  });
 
   // ── WhatsApp view ─────────────────────────────────────────────
   async function renderWhatsAppView() {
@@ -2966,7 +2976,7 @@
     const isPaid = !!plan && plan !== 'free';
 
     // All users get access to the app — load it first (silent: the Agent view stays in front)
-    showView('leads', { silent: true });
+    { const v0 = new URLSearchParams(location.search).get('view'); showView(v0 && document.getElementById('view-' + v0) ? v0 : 'home', { silent: true }); }
     initMobile();
     const syncing = syncFromServer();   // populates _sendQuota
     refreshBadgeCounts();               // its two requests run alongside the sync, not after it

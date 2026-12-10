@@ -119,7 +119,7 @@
             document.getElementById('sub').textContent = 'Loading your leads and settings.';
             await window.HumPreload.run(8000);
           }
-          window.location.replace(data.isNewUser ? '/onboarding.html' : '/dashboard.html');
+          window.location.replace(data.isNewUser ? '/onboarding.html' : '/console.html');
         } else {
           showError(data.message || 'Authentication failed. Please try again.');
         }

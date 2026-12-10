@@ -55,5 +55,16 @@
   }
   bell(); setInterval(function () { if (!document.hidden) bell(); }, 60000);
 
+  // Links between pages (cards on Home, the bell, tabs) switch views in this page: no reload, no waiting.
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || !window.showView) return;
+    var m = /^(?:\/|\.\/)?(?:console|dashboard)\.html(?:\?view=([a-z\-]+))?$/.exec(a.getAttribute('href') || '');
+    if (!m) return;
+    var v = m[1] || 'home';
+    if (!document.getElementById('view-' + v)) return;
+    e.preventDefault(); window.showView(v);
+  });
+
   window.HmShell = { ask: ask, focus: function () { if (inp) inp.focus(); }, api: api };
 })();

@@ -226,7 +226,7 @@
       .then(function () { busy(btn, false); });
   }
   function finishReady() { $('obNext').style.display = ''; $('btnFinish').style.display = ''; $('btnSkipTest').style.display = 'none'; }
-  function toDashboard() { window.location.href = 'dashboard.html'; }
+  function toDashboard() { window.location.href = 'console.html'; }
   function skipOnboarding() {
     clearError();
     var btn = $('btnSkipOnboarding');
@@ -235,7 +235,7 @@
     api('/api/users/onboarding/skip', { method: 'POST', body: '{}' })
       .then(json)
       .then(function (d) {
-        if (d && d.success) return window.location.replace('dashboard.html');
+        if (d && d.success) return window.location.replace('console.html');
         throw new Error((d && d.message) || 'Could not skip onboarding.');
       })
       .catch(function (e) {

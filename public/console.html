@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <link rel="stylesheet" href="fonts/fonts.css">
-<script src="demo-mode.js"></script>
+<script src="demo-mode.js?v=1"></script>
 <script>
 /* Start the requests the dashboard needs the moment the page begins loading, in parallel, instead of one after another
    once the big scripts have run. leads.js and the Account page pick the results up through __early.take(). */
@@ -120,9 +120,9 @@ body.lc-booting .lc-chart-card .lc-bars,body.lc-booting .lc-chart-card .lc-donut
 <div class="frame app lc-root">
 
   <aside class="rail lc-sidebar" id="lcSidebar" aria-label="Main navigation">
-    <a class="logo" href="dashboard.html" aria-label="Humarains"><img src="logo.png" alt=""></a>
-    <a class="nav" href="dashboard.html" title="Home" aria-label="Home"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5"/></svg></a>
-    <button type="button" class="nav lc-nav-item active" data-view="leads" data-also="inbox humanreview consent new pending closed ingest" title="Leads &amp; inbox" aria-label="Leads &amp; inbox"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 13c.4-2.4 2.2-3.6 4.5-3.6s4.100 1.200 4.500 3.600"/><path d="M11 3.500a2.300 2.300 0 0 1 0 4.300M12.500 9.700c1.200.5 2 1.600 2.200 3.300"/></svg></button>
+    <a class="logo" href="console.html" aria-label="Humarains"><img src="logo.png" alt=""></a>
+    <button type="button" class="nav lc-nav-item active" data-view="home" title="Home" aria-label="Home"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5"/></svg></button>
+    <button type="button" class="nav lc-nav-item" data-view="leads" data-also="inbox humanreview consent new pending closed ingest" title="Leads &amp; inbox" aria-label="Leads &amp; inbox"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 13c.4-2.4 2.2-3.6 4.5-3.6s4.100 1.200 4.500 3.600"/><path d="M11 3.500a2.300 2.300 0 0 1 0 4.300M12.500 9.700c1.200.5 2 1.600 2.200 3.300"/></svg></button>
     <button type="button" class="nav lc-nav-item" data-view="performance" data-also="workflows" title="Insights" aria-label="Insights"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><path d="M8 2v6h6"/></svg></button>
     <button type="button" class="nav lc-nav-item" data-view="calendar" data-also="email whatsapp telegram integrations" title="Calendar and channels" aria-label="Calendar and channels"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.500h12M5.500 1.500v3M10.500 1.500v3"/></svg></button>
     <button type="button" class="nav lc-nav-item" data-view="settings" data-also="knowledge account support payment getting-started" title="Settings" aria-label="Settings"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.200"/><path d="M8 1.500v2M8 12.500v2M1.500 8h2M12.500 8h2M3.400 3.400l1.400 1.400M11.200 11.200l1.400 1.400M12.600 3.400l-1.400 1.400M4.800 11.200l-1.400 1.400"/></svg></button>
@@ -134,7 +134,7 @@ body.lc-booting .lc-chart-card .lc-bars,body.lc-booting .lc-chart-card .lc-donut
   <header class="top lc-topbar">
     <div>
       <div class="date" id="date"></div>
-      <h1 id="lcPageTitle">Leads</h1>
+      <h1 id="lcPageTitle">Home</h1>
     </div>
     <div class="tools">
       <div class="top-actions lc-topbar-actions" id="lcTopbarActions">
@@ -199,7 +199,61 @@ body.lc-booting .lc-chart-card .lc-bars,body.lc-booting .lc-chart-card .lc-donut
     </div>
 
     <!-- ALL LEADS -->
-    <div class="lc-view active" id="view-leads">
+    <div class="lc-view active" id="view-home"><div class="grid">
+
+    <section class="card c-brief" aria-label="Morning brief">
+      <div class="agent-row">
+        <div class="orb"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0c.5 4.200 1.800 6.500 6 8-4.200 1.500-5.500 3.800-6 8-.5-4.200-1.800-6.500-6-8 4.200-1.500 5.500-3.800 6-8z"/></svg></div>
+        <div><b>Humarains Agent</b><span class="sub" id="briefMeta">Brief</span></div>
+        <button class="btn" id="talk">Talk to Agent</button>
+      </div>
+      <p class="brief-text" id="briefText"></p>
+      <div class="chips">
+        <button class="pill" data-q="What is blocked right now?">What’s blocked?</button>
+        <button class="pill" data-q="Summarise yesterday's leads and replies">Summarise yesterday</button>
+        <button class="pill" data-q="Give me my weekly report">Weekly report</button>
+        <a class="more" href="console.html" style="color:inherit;text-decoration:none">Read full brief ↗</a>
+      </div>
+    </section>
+
+    <section class="card c-appr" aria-label="Needs your approval">
+      <div class="head"><h2>Needs your approval <span class="n" id="apN">0</span></h2><a href="console.html?view=humanreview">View all</a></div>
+      <div id="apBody"></div>
+    </section>
+
+    <section class="card c-g" aria-label="Leads handled">
+      <div class="top2"><span class="pill">Replied · 7 days</span><a class="arrow" href="console.html?view=performance" style="text-decoration:none" aria-label="Open insights">↗</a></div>
+      <div class="digits" id="dgA" role="img"></div>
+      <div class="meta" id="metaA"></div>
+      <div class="tick"></div>
+    </section>
+
+    <section class="card c-o" aria-label="First reply time">
+      <div class="top2"><span class="pill">First reply time</span><a class="arrow" href="console.html?view=performance" style="text-decoration:none" aria-label="Open insights">↗</a></div>
+      <div class="digits" id="dgB" role="img"></div>
+      <div class="meta" id="metaB"></div>
+      <div class="tick"></div>
+    </section>
+
+    <section class="card c-sched" aria-label="Jobs today">
+      <div class="head"><div><h2>Jobs &amp; calls</h2><span class="sub" id="schedSub">Today</span></div><a class="btn" href="console.html?view=calendar" style="text-decoration:none">Open calendar</a></div>
+      <div class="tl" id="tl"></div>
+      <div class="next" id="next"></div>
+    </section>
+
+    <section class="card c-prio" aria-label="Today's priorities">
+      <div class="head"><div><h2>Today’s priorities</h2><span class="sub"><span id="prSub">Today</span></span></div><a class="btn" href="console.html?view=leads" style="text-decoration:none">See all</a></div>
+      <div id="prList"></div>
+    </section>
+
+    <section class="card c-team" aria-label="AI team">
+      <div class="head"><div><h2>AI team</h2><span class="sub"><span id="tmSub">AI team</span></span></div><a class="btn" href="console.html?view=workflows" style="text-decoration:none">Automate</a></div>
+      <div class="team" id="tmGrid"></div>
+    </section>
+
+  </div></div>
+
+    <div class="lc-view" id="view-leads">
       <div class="lc-stats-bar">
         <div class="lc-stat-card">
           <div class="lc-stat-value" id="statTotal">0</div>
@@ -1544,7 +1598,8 @@ body.lc-booting .lc-chart-card .lc-bars,body.lc-booting .lc-chart-card .lc-donut
 <script src="timing-ui.js?v=1"></script>
 <script src="leads.js?v=1782003959"></script>
 <script src="inbox.js?v=2"></script>
-<script src="shell.js"></script>
+<script src="shell.js?v=1"></script>
+<script src="today.js?v=1"></script>
 <script src="nav-groups.js?v=1x"></script>
 <script src="telegram-ui.js?v=1"></script>
 <script src="handover-ui.js?v=2" defer></script>
@@ -1553,7 +1608,7 @@ body.lc-booting .lc-chart-card .lc-bars,body.lc-booting .lc-chart-card .lc-donut
 <script src="support.js?v=1" defer></script>
 <script src="workflows.js?v=1782003953"></script>
 <script src="performance.js?v=1782003953"></script>
-<script src="cookie-banner.js" defer></script>
+<script src="cookie-banner.js?v=1" defer></script>
 
 <script>
 // ── AccountUI ─────────────────────────────────────────────────────────────

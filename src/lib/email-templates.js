@@ -81,7 +81,7 @@ function wrap({ preheader = '', body = '', appUrl = 'https://humarains.com' } = 
                 &copy; ${new Date().getFullYear()} ${APP_NAME}. All rights reserved.
               </p>
               <p style="margin:0;font-size:12px;color:${TEXT_MUTED};line-height:1.6;">
-                <a href="${appUrl}/dashboard.html" style="color:${TEXT_MUTED};text-decoration:underline;">Dashboard</a>
+                <a href="${appUrl}/console.html" style="color:${TEXT_MUTED};text-decoration:underline;">Dashboard</a>
                 &nbsp;&middot;&nbsp;
                 <a href="${appUrl}/privacy.html" style="color:${TEXT_MUTED};text-decoration:underline;">Privacy</a>
                 &nbsp;&middot;&nbsp;
@@ -290,7 +290,7 @@ function paymentFailed({ name = 'there', appUrl = 'https://humarains.com' }) {
     ${heading('Your payment did not go through')}
     ${intro(`Hi ${esc(name)}, we could not charge your card for Humarains. This is usually an expired card or a bank block, and it takes about a minute to fix.`)}
     ${callout({ color: INK, tint: SOFT, html: 'Your account is <strong>still active</strong> and your AI keeps replying to customers while we retry the payment. Update your card soon so nothing is interrupted.' })}
-    ${ctaButton({ href: `${appUrl}/dashboard.html?billing=fix`, label: 'Update payment method' })}
+    ${ctaButton({ href: `${appUrl}/console.html?billing=fix`, label: 'Update payment method' })}
     <p style="margin:0;font-size:12px;color:${TEXT_MUTED};line-height:1.7;">If you already updated your card, you can ignore this email.</p>
   `;
   return { subject: 'Action needed: your Humarains payment did not go through', html: wrap({ preheader: 'Your account is still active. Update your card to keep it that way.', body, appUrl }) };

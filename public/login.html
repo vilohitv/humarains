@@ -80,8 +80,8 @@ async function doLogin(){
     if(!d.success){err.textContent=d.message||'Invalid credentials.';err.classList.add('show');return;}
     if(d.user){try{sessionStorage.setItem('bp_user',JSON.stringify(d.user));}catch(_){}}
     const p=new URLSearchParams(location.search);
-    let dest=p.get('next')||p.get('redirect')||'dashboard.html';
-    if(dest.startsWith('http://')||dest.startsWith('https://'))dest='dashboard.html';
+    let dest=p.get('next')||p.get('redirect')||'console.html';
+    if(dest.startsWith('http://')||dest.startsWith('https://'))dest='console.html';
     // Load what the dashboard shows now, while this screen is up, so it opens with the real data already in.
     if(/^\/?dashboard\.html/.test(dest)&&window.HumPreload){btn.textContent='Loading your dashboard…';await window.HumPreload.run(8000);}
     navigating=true;
