@@ -74,7 +74,7 @@ html:root:root:root body.shell .lc-btn, html:root:root:root body.shell .au-btn, 
 }
 html:root:root:root body.shell .lc-btn:hover, html:root:root:root body.shell .au-btn:hover { background: #f4f4f7 !important; }
 html:root:root:root body.shell .lc-btn-sm { height: 30px; padding: 0 13px !important; }
-html:root:root:root body.shell .lc-btn-primary, html:root:root:root body.shell .lc-filter-btn.active, html:root:root:root body.shell .au-save {
+html:root:root:root body.shell .lc-btn-primary, html:root:root:root body.shell .lc-filter-btn.active, html:root:root:root body.shell .au-save .au-btn.primary {
   background: var(--b-ink) !important; color: #fff !important; box-shadow: none !important;
 }
 html:root:root:root body.shell .lc-btn-primary:hover, html:root:root:root body.shell .au-save:hover { background: #2a2a2e !important; }
