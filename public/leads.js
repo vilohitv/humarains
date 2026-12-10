@@ -205,10 +205,10 @@
     const legend = el('lcStatusLegend');
     if (!donut || !legend) return;
     const groups = [
-      { label: 'Awaiting reply', color: 'var(--brand)', count: leads.filter(l=>l.status==='new'||l.status==='processing').length },
-      { label: 'Follow-up',      color: 'var(--warn)',  count: leads.filter(l=>l.status==='pending_followup').length },
-      { label: 'Replied',        color: 'var(--ok)',    count: leads.filter(l=>l.status==='replied').length },
-      { label: 'Closed',         color: 'var(--text3)', count: leads.filter(l=>l.status==='closed').length },
+      { label: 'Awaiting reply', color: '#3d6fe0', count: leads.filter(l=>l.status==='new'||l.status==='processing').length },
+      { label: 'Follow-up',      color: '#f08a3c',  count: leads.filter(l=>l.status==='pending_followup').length },
+      { label: 'Replied',        color: '#4fb05a',    count: leads.filter(l=>l.status==='replied').length },
+      { label: 'Closed',         color: '#9db9f0', count: leads.filter(l=>l.status==='closed').length },
     ];
     const total = groups.reduce((s,g)=>s+g.count, 0);
     const r = 15.9155; // circumference ≈ 100, so stroke-dasharray can use percentages directly

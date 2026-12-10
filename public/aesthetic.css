@@ -1,0 +1,130 @@
+/* Humarains aesthetic layer: soft motion, ambient light, refined focus and states.
+   Additive only. Uses the existing palette (ink, lime, green, orange, violet), Hanken Grotesk and glass cards. */
+:root{
+  --ae-ease:cubic-bezier(.2,.7,.2,1);
+  --ae-ring:0 0 0 4px rgba(14,14,16,.08);
+  --ae-lift:0 18px 40px -22px rgba(14,14,16,.28);
+}
+::selection{background:#d6f26a;color:#0e0e10}
+html{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
+body{font-feature-settings:"ss01","tnum" 0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h1,h2,h3,.hero h1,.section-title{text-wrap:balance}
+p,.hero-sub,.section-lede,.brief-text{text-wrap:pretty}
+*{scrollbar-width:thin;scrollbar-color:rgba(14,14,16,.18) transparent}
+
+/* Focus: one consistent, soft ring everywhere */
+:focus-visible{outline:2px solid #0e0e10;outline-offset:2px;border-radius:inherit}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box-shadow:var(--ae-ring);border-color:#0e0e10}
+
+/* Buttons: gentle lift on hover, press on click */
+.btn,.lc-btn,button.pill,.chips .pill{transition:transform .25s var(--ae-ease),box-shadow .25s var(--ae-ease),background-color .2s,color .2s,border-color .2s}
+.btn:hover,.lc-btn:hover:not([disabled]),.chips .pill:hover{transform:translateY(-1px);box-shadow:0 10px 22px -12px rgba(14,14,16,.35)}
+.btn:active,.lc-btn:active:not([disabled]),.chips .pill:active{transform:translateY(0) scale(.98);box-shadow:none}
+.btn.dark:hover{box-shadow:0 14px 26px -12px rgba(14,14,16,.55)}
+
+/* Links */
+a{transition:color .2s,opacity .2s}
+
+/* Inputs */
+input,textarea,select{transition:box-shadow .25s var(--ae-ease),border-color .2s,background-color .2s}
+
+/* ---------- Dashboard ---------- */
+body.shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(620px 420px at 88% -6%,rgba(214,242,106,.34),transparent 62%),
+    radial-gradient(520px 440px at -6% 104%,rgba(165,139,232,.20),transparent 62%),
+    radial-gradient(440px 380px at 102% 102%,rgba(240,138,60,.13),transparent 62%)}
+
+body.shell .grid>.card{transition:transform .4s var(--ae-ease),box-shadow .4s var(--ae-ease)}
+body.shell .grid>.card:hover{transform:translateY(-3px);box-shadow:0 0 0 1px rgba(255,255,255,.9) inset,0 26px 50px -26px rgba(14,14,16,.3)}
+
+@keyframes aeRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body.shell #view-home.active .grid>.card{animation:aeRise .7s var(--ae-ease) both}
+body.shell #view-home.active .grid>.card:nth-child(2){animation-delay:.06s}
+body.shell #view-home.active .grid>.card:nth-child(3){animation-delay:.12s}
+body.shell #view-home.active .grid>.card:nth-child(4){animation-delay:.18s}
+body.shell #view-home.active .grid>.card:nth-child(5){animation-delay:.24s}
+body.shell #view-home.active .grid>.card:nth-child(6){animation-delay:.30s}
+body.shell #view-home.active .grid>.card:nth-child(7){animation-delay:.36s}
+
+@keyframes aeFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.shell .lc-view.active:not(#view-home){animation:aeFade .45s var(--ae-ease) both}
+
+/* Loading shimmer while the brief and lists fill in */
+@keyframes aeShimmer{to{background-position:-200% 0}}
+.brief-text:empty::before,#apBody:empty::before{content:"";display:block;height:14px;width:72%;border-radius:99px;
+  background:linear-gradient(90deg,rgba(14,14,16,.06) 25%,rgba(14,14,16,.12) 50%,rgba(14,14,16,.06) 75%);background-size:200% 100%;animation:aeShimmer 1.4s linear infinite}
+.brief-text:empty::after{content:"";display:block;height:14px;width:48%;margin-top:12px;border-radius:99px;
+  background:linear-gradient(90deg,rgba(14,14,16,.06) 25%,rgba(14,14,16,.12) 50%,rgba(14,14,16,.06) 75%);background-size:200% 100%;animation:aeShimmer 1.4s linear infinite}
+
+/* Icon rail */
+.rail .nav{transition:transform .25s var(--ae-ease),background-color .2s,color .2s,box-shadow .25s}
+.rail .nav:hover{transform:scale(1.08)}
+.rail .nav:active{transform:scale(.94)}
+.rail .nav.active::after{content:"";position:absolute;left:-10px;top:50%;width:3px;height:16px;border-radius:99px;background:#0e0e10;transform:translateY(-50%)}
+@media(max-width:900px){.rail .nav.active::after{display:none}}
+.rail .me{transition:transform .25s var(--ae-ease),box-shadow .25s}
+.rail .me:hover{transform:scale(1.06);box-shadow:0 8px 18px -8px rgba(229,138,91,.7)}
+
+/* Agent bar and answer panel */
+.ask{transition:box-shadow .3s var(--ae-ease),transform .3s var(--ae-ease)}
+.ask:focus-within{transform:translateY(-1px);box-shadow:0 1px 0 #fff inset,0 14px 30px -12px rgba(14,14,16,.28),0 0 0 4px rgba(214,242,106,.35)}
+@keyframes aePop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.answer:not([hidden]){animation:aePop .3s var(--ae-ease) both;transform-origin:top right}
+.answer strong{font-weight:600}
+
+/* Tables and lists */
+body.shell .lc-lead-row,body.shell .wai-item,body.shell .intel-lead-row{transition:background-color .25s var(--ae-ease)}
+
+/* Modals and slide-overs: soft entry */
+@keyframes aeModal{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+body.shell .lc-modal,body.shell .wf-modal{animation:aeModal .35s var(--ae-ease) both}
+
+/* Toasts */
+body.shell .lc-toast{backdrop-filter:blur(10px)}
+
+/* ---------- Landing and public pages ---------- */
+.nav{transition:background-color .3s,box-shadow .3s,backdrop-filter .3s}
+.nav-links a{position:relative}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ae-ease)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.hero h1{letter-spacing:-.035em}
+.sc-card{transition:box-shadow .4s var(--ae-ease)}
+.sc-card:hover{box-shadow:0 30px 60px -30px rgba(14,14,16,.3)}
+img{image-rendering:auto}
+
+/* ---------- Auth and onboarding ---------- */
+.auth-card,.ob-card,.card-auth{transition:box-shadow .4s var(--ae-ease)}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+
+/* ---------- Charts and visuals: orange, green and blue ---------- */
+:root{--hm-green:#4fb05a;--hm-green-deep:#2f7a3b;--hm-blue:#3d6fe0;--hm-blue-deep:#1f3f94;--hm-blue-soft:#9db9f0;--hm-orange:#f08a3c;--hm-orange-deep:#e56f1c;--hm-orange-soft:#f8c9a0}
+/* Bar charts: blue, today's bar and hover in orange */
+html:root:root:root body.shell .lc-bar-fill{background:linear-gradient(180deg,#7aa0f2,var(--hm-blue)) !important}
+html:root:root:root body.shell .lc-bar-col:last-child .lc-bar-fill{background:linear-gradient(180deg,#f7a566,var(--hm-orange)) !important}
+html:root:root:root body.shell .lc-bar-col:hover .lc-bar-fill{background:linear-gradient(180deg,#f7a566,var(--hm-orange)) !important}
+/* Funnel and sparklines */
+html:root:root:root body.shell .perf-funnel-bar{background:linear-gradient(90deg,#7aa0f2,var(--hm-blue)) !important}
+html:root:root:root body.shell .perf-funnel-bar.booked{background:linear-gradient(90deg,#8fd49a,var(--hm-green)) !important}
+html:root:root:root body.shell .out-spark-bar{background:linear-gradient(180deg,#8fd49a,var(--hm-green)) !important}
+html:root:root:root body.shell .out-spark-bar:hover{background:linear-gradient(180deg,#f7a566,var(--hm-orange)) !important}
+html:root:root:root body.shell .intel-cat-bar{background:linear-gradient(90deg,#7aa0f2,var(--hm-blue)) !important}
+html:root:root:root body.shell .intel-cat-bar:nth-of-type(3n+2){background:linear-gradient(90deg,#f7a566,var(--hm-orange)) !important}
+html:root:root:root body.shell .intel-cat-bar:nth-of-type(3n){background:linear-gradient(90deg,#8fd49a,var(--hm-green)) !important}
+html:root:root:root body.shell .intel-score-ring circle:nth-child(2){stroke:var(--hm-green) !important}
+/* Home: Replied card blue (First reply time stays orange), timeline events and team icons */
+.c-g{background:radial-gradient(120% 90% at 20% 0,#d9ef7a,#8ed06a 45%,#4aa75a) !important}
+.ev.p{background:#dbe7fd;color:#2a55c0}
+.ev.g{background:#dff3dc;color:#2f7a3b}
+.ev.y{background:#fde3cc;color:#b4530f}
+.now span{background:var(--hm-orange-soft) !important}
+.team .tm:nth-child(1) .sq{background:linear-gradient(135deg,#7aa0f2,var(--hm-blue)) !important}
+.team .tm:nth-child(2) .sq{background:linear-gradient(135deg,#f7a566,var(--hm-orange)) !important}
+.team .tm:nth-child(3) .sq{background:linear-gradient(135deg,#8fd49a,var(--hm-green)) !important}
+.ap .sq{background:linear-gradient(135deg,#7aa0f2,var(--hm-blue)) !important}
+.orb{background:radial-gradient(circle at 35% 30%,#ffd2a6,var(--hm-orange) 70%)}
