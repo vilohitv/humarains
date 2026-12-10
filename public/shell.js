@@ -24,12 +24,23 @@
   var dateEl = $('date');
   if (dateEl && !dateEl.textContent) dateEl.textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
+  // Agent replies come back with **bold** markers; show them as real bold without ever using innerHTML.
+  function renderText(node, text) {
+    node.textContent = '';
+    String(text).split(/\*\*([^*\n][^*]*?)\*\*/g).forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2) { var b = document.createElement('strong'); b.textContent = part; node.appendChild(b); }
+      else node.appendChild(document.createTextNode(part));
+    });
+  }
+  window.HmRenderText = renderText;
+
   function ask(q) {
     if (!q || !ans || !form) return;
     ans.hidden = false; ans.textContent = 'Thinking…'; form.classList.add('busy');
     api('/api/agent/chat', { method: 'POST', body: JSON.stringify({ message: q, history: hist.slice(-10) }) }).then(function (x) {
       var t = (x.d && (x.d.reply || x.d.message)) || 'No answer came back. Try again in a moment.';
-      ans.textContent = t;
+      renderText(ans, t);
       if (x.ok) { hist.push({ role: 'user', content: q }, { role: 'assistant', content: t }); window.dispatchEvent(new CustomEvent('hm:asked')); }
     }).catch(function () { ans.textContent = 'Could not reach your Agent. Check your connection and try again.'; })
       .then(function () { form.classList.remove('busy'); });
