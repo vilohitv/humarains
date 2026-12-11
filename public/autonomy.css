@@ -57,3 +57,35 @@
 .au-empty{ padding: 16px; font-size: 13px; color: var(--au-mute); text-align: center; border: 1px dashed var(--au-line); border-radius: 12px; }
 @media (max-width: 640px){.au-presets{ grid-template-columns: 1fr; }
 .au-seg button{ padding: 8px 10px; }}
+
+/* Keep the autonomy save action compact and isolated from settings-page button styles. */
+.au-save{
+  display:flex !important;
+  align-items:center;
+  justify-content:flex-start;
+  width:100%;
+  min-height:0;
+  padding:0;
+  border:0;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.au-save > .au-btn{
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto !important;
+  width:auto !important;
+  min-width:0 !important;
+  height:38px;
+  padding:0 16px;
+  border:1px solid var(--au-ink) !important;
+  border-radius:999px;
+  background:var(--au-ink) !important;
+  color:#fff !important;
+  line-height:1;
+}
+.au-save > .au-btn:hover:not(:disabled){
+  background:#252525 !important;
+  border-color:#252525 !important;
+}
