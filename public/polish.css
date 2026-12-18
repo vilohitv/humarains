@@ -1,0 +1,92 @@
+:root{
+  --pm-accent: #12889A;
+  --pm-accent-ring: rgba(18, 136, 154, .22);
+  --pm-r-card: 16px;
+  --pm-r-field: 10px;
+  --pm-hair: rgba(11, 37, 42, .11);
+  --pm-ring: rgba(11, 37, 42, .22);
+  --pm-shadow-card: 0 1px 2px rgba(11, 37, 42, .04);
+  --pm-shadow-lift: 0 14px 30px -20px rgba(11, 37, 42, .30);
+}
+body.shell :is(button, a, input, select, textarea, [role="button"], [tabindex]):focus:not(:focus-visible){ outline: none !important; box-shadow: none; }
+body.shell .lc-input,
+body.shell .lc-select,
+body.shell .lc-textarea,
+body.shell .lc-view input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+body.shell .lc-view select,
+body.shell .lc-view textarea,
+body.shell .lc-slideover input:not([type="checkbox"]):not([type="radio"]),
+body.shell .lc-slideover textarea,
+body.shell .lc-slideover select,
+body.shell .wf-slideover input:not([type="checkbox"]):not([type="radio"]),
+body.shell .wf-slideover textarea,
+body.shell .wf-slideover select,
+body.shell .wf-modal input:not([type="checkbox"]):not([type="radio"]),
+body.shell .wf-modal textarea,
+body.shell .wf-modal select{
+  background-color: #fff !important;
+  border: 1px solid var(--pm-ring) !important;
+  border-radius: var(--pm-r-field) !important;
+}
+body.shell .lc-input:hover,
+body.shell .lc-select:hover,
+body.shell .lc-textarea:hover,
+body.shell .lc-view input:hover:not([type="checkbox"]):not([type="radio"]),
+body.shell .lc-view select:hover,
+body.shell .lc-view textarea:hover{
+  border-color: rgba(11, 37, 42, .45) !important; background-color: #fff !important;
+}
+body.shell .lc-input:focus,
+body.shell .lc-select:focus,
+body.shell .lc-textarea:focus,
+body.shell .lc-view input:focus:not([type="checkbox"]):not([type="radio"]),
+body.shell .lc-view select:focus,
+body.shell .lc-view textarea:focus,
+body.shell .lc-slideover input:focus,
+body.shell .lc-slideover textarea:focus,
+body.shell .lc-slideover select:focus,
+body.shell .wf-slideover input:focus,
+body.shell .wf-slideover textarea:focus,
+body.shell .wf-slideover select:focus,
+body.shell .wf-modal input:focus,
+body.shell .wf-modal textarea:focus,
+body.shell .wf-modal select:focus{
+  border-color: var(--pm-accent) !important; background-color: #fff !important;
+  box-shadow: 0 0 0 3px var(--pm-accent-ring) !important; outline: none !important;
+}
+body.shell .lc-btn{ border-radius: var(--pm-r-field) !important; letter-spacing: -.005em; }
+body.shell .lc-btn-primary{
+  background: var(--pm-ink) !important; color: #fff !important; border: 1px solid var(--pm-ink) !important; box-shadow: none !important;
+}
+body.shell .lc-btn-primary:hover:not([disabled]){ background: #17363C !important; border-color: #17363C !important; box-shadow: none !important; }
+body.shell .lc-btn-primary:active:not([disabled]){ transform: translateY(1px); }
+body.shell .lc-btn-ghost,
+body.shell .lc-btn-dismiss{ background: #fff !important; border: 1px solid var(--pm-ring) !important; color: var(--pm-ink) !important; }
+body.shell .lc-btn-ghost:hover:not([disabled]),
+body.shell .lc-btn-dismiss:hover:not([disabled]){ background: #F4F6F6 !important; border-color: var(--pm-ink) !important; }
+body.shell .lc-btn[disabled],
+body.shell .lc-btn:disabled{ opacity: .5; cursor: not-allowed; }
+body.shell .lc-stat-card,
+body.shell .lc-chart-card,
+body.shell .lc-table-wrap,
+body.shell .lc-plan-card,
+body.shell .lc-settings-section,
+body.shell .wf-template-card,
+body.shell .wf-step-card,
+body.shell .wf-trigger-card{
+  border: 1px solid var(--pm-hair) !important; box-shadow: var(--pm-shadow-card) !important; border-radius: var(--pm-r-card) !important;
+}
+body.shell .wf-template-card:hover,
+body.shell .wf-step-card:hover{ border-color: var(--pm-ink) !important; box-shadow: none !important; transform: none !important; }
+body.shell .lc-plan-card--featured{ border: 2px solid var(--pm-ink) !important; }
+body.shell .lc-plan-features li.is-off{ color: var(--pm-ink-3) !important; opacity: 1; }
+body.shell .lc-plan-features li.is-off svg{ color: var(--pm-ink-3) !important; }
+body.shell .lc-plan-badge{ background: var(--pm-ink) !important; color: #fff !important; box-shadow: none !important; border-radius: 999px !important; }
+#waConnectSpinner svg{ display: inline-block; vertical-align: -2px; margin-right: 6px; }
+body.shell #settingsSetupBanner,
+#settingsSetupBanner{ background: #fff !important; border: 1px solid var(--pm-ring) !important; box-shadow: none !important; color: var(--pm-ink) !important; }
+#settingsSetupBanner svg{ color: var(--pm-ink); }
+body.shell ::selection{ background: rgba(18, 136, 154, .22); }
+@media (prefers-reduced-motion: reduce){body.shell *,
+body.shell *::before,
+body.shell *::after{ animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }}

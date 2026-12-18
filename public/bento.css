@@ -1,0 +1,226 @@
+/* ════════════════════════════════════════════════════════════════
+   bento.css — the Today page's look, applied to every page.
+   Source of truth: the inline theme in dashboard.html (Today).
+   Tokens, fonts, frame, rail, bento cards, pills and spacing are all taken from there.
+   Linked LAST on every page so it wins over the older stylesheets.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --b-ink: #0e0e10; --b-mute: #8b8b92; --b-line: #ececf0; --b-card: rgba(255,255,255,.72);
+  --b-r: 28px; --b-gap: 12px; --b-bg: #dcdce0;
+  --b-green: #69c15a; --b-orange: #f08a3c; --b-lime: #d6f26a; --b-violet: #a58be8;
+  --b-frame: linear-gradient(160deg, #f7f7f9, #ececf1);
+  --b-fill: #efeff2; --b-soft: #f4f4f7;
+  --b-shadow-card: 0 0 0 1px rgba(255,255,255,.9) inset, 0 10px 30px -20px rgba(0,0,0,.18);
+  --b-shadow-pop: 0 24px 50px -20px rgba(0,0,0,.35);
+  --b-frame-w: min(1320px, calc(100vw - 56px));
+  --b-font: 'Hanken Grotesk', system-ui, sans-serif;
+}
+
+
+html:root:root:root body.shell .lc-view { color: var(--b-ink); }
+html:root:root:root body.shell .lc-leads-header, html:root:root:root body.shell .lc-consent-header { margin: 0 0 14px !important; }
+html:root:root:root body.shell *, html:root:root:root body.shell button, html:root:root:root body.shell input, html:root:root:root body.shell select, html:root:root:root body.shell textarea { font-family: var(--b-font) !important; }
+html:root:root:root body.shell .lc-icon-dot { display: inline-block; vertical-align: middle; margin-left: 6px; min-width: 7px; height: 7px; padding: 0; font-size: 0; border-radius: 50%; background: #ff4d6d; }
+
+/* ── Bento cards ─────────────────────────────────────────────── */
+html:root:root:root body.shell :is(.lc-stat-card, .lc-chart-card, .lc-settings-section, .lc-connect-card, .lc-plan-card, .lc-panel, .lc-kpi-card,
+  .lc-consent-card, .lc-human-card, .lc-empty, .perf-stat-card, .perf-stat, .intel-card, .intel-kpi, .wf-card, .wf-template-card,
+  .wf-trigger-card, .wf-step-card, .au-card, .rv-section, .sp-row, .ai-item, .lc-quote-box, .lc-detail-section, .wai-item) {
+  background: var(--b-card) !important; border: 0 !important; border-radius: var(--b-r) !important;
+  box-shadow: var(--b-shadow-card) !important; backdrop-filter: blur(8px); color: var(--b-ink) !important;
+}
+html:root:root:root body.shell :is(.lc-stat-card, .lc-chart-card, .lc-settings-section, .lc-connect-card, .lc-panel, .intel-card, .au-card) { padding: 20px 22px !important; }
+html:root:root:root body.shell :is(.lc-detail-section, .lc-quote-box, .wf-step-card, .rv-section, .wai-item, .ai-item, .sp-row) { border-radius: 20px !important; }
+html:root:root:root body.shell .lc-stats-bar, html:root:root:root body.shell .lc-charts-row, html:root:root:root body.shell .lc-plan-cards-grid, html:root:root:root body.shell .intel-kpis, html:root:root:root body.shell .perf-stats, html:root:root:root body.shell .wf-templates-row { gap: var(--b-gap) !important; }
+html:root:root:root body.shell .lc-stats-bar { margin-bottom: var(--b-gap) !important; }
+html:root:root:root body.shell .lc-charts-row { margin-bottom: var(--b-gap) !important; }
+html:root:root:root body.shell .lc-stat-label, html:root:root:root body.shell .perf-stat-label, html:root:root:root body.shell .intel-kpi-label { font-size: 10px !important; color: var(--b-mute) !important; letter-spacing: .06em !important; text-transform: uppercase; font-weight: 500 !important; }
+html:root:root:root body.shell .lc-stat-value, html:root:root:root body.shell .perf-stat-value, html:root:root:root body.shell .intel-kpi-value { font-weight: 300 !important; font-size: 40px !important; letter-spacing: -.03em !important; line-height: 1.05 !important; color: var(--b-ink) !important; }
+html:root:root:root body.shell :is(.lc-chart-title, .lc-settings-title, .lc-panel-title, .perf-section-title, .intel-card-title, .lc-section-title, .lc-form-title, .lc-connect-title, .lc-plan-tier, .wf-card-name, .au-title) {
+  font-size: 16px !important; font-weight: 400 !important; letter-spacing: -.01em !important; color: var(--b-ink) !important;
+}
+html:root:root:root body.shell :is(.lc-chart-sub, .lc-settings-sub, .intel-card-sub, .perf-stat-sub, .intel-kpi-sub, .wf-toolbar-sub, .lc-connect-meta, .lc-empty-text, .lc-detail-label, .lc-detail-key, .sp-row-meta, .lc-plan-price-period) {
+  font-size: 11px !important; color: var(--b-mute) !important; font-weight: 400 !important;
+}
+html:root:root:root body.shell .lc-empty { padding: 36px 24px !important; text-align: center; }
+html:root:root:root body.shell .lc-empty-title { font-size: 15px !important; font-weight: 500 !important; }
+html:root:root:root body.shell .lc-bar-track { background: var(--b-fill) !important; border-radius: 9px !important; }
+html:root:root:root body.shell .lc-bar-fill { background: var(--b-ink) !important; border-radius: 9px !important; }
+html:root:root:root body.shell .lc-bar-col:hover .lc-bar-fill { background: var(--b-orange) !important; }
+html:root:root:root body.shell .lc-bar-label { color: var(--b-mute) !important; font-size: 9px !important; }
+html:root:root:root body.shell .lc-tabs[hidden] { display: none !important; }
+html:root:root:root body.shell .lc-tabs[data-group] { margin: 0 0 var(--b-gap) !important; width: fit-content; }
+html:root:root:root body.shell .lc-plan-price-amount { font-weight: 300 !important; letter-spacing: -.03em !important; }
+html:root:root:root body.shell .lc-plan-badge { background: var(--b-lime) !important; color: var(--b-ink) !important; border-radius: 99px !important; font-weight: 600 !important; }
+
+/* ── Tables / lists (hairline rows inside a card) ────────────── */
+html:root:root:root body.shell .lc-leads-table, html:root:root:root body.shell .intel-table {
+  background: var(--b-card) !important; border: 0 !important; border-radius: var(--b-r) !important; box-shadow: var(--b-shadow-card) !important; overflow: hidden; padding: 6px 10px;
+}
+html:root:root:root body.shell .lc-table-head, html:root:root:root body.shell .lc-th { background: transparent !important; color: var(--b-mute) !important; font-size: 10px !important; letter-spacing: .06em !important; text-transform: uppercase; font-weight: 500 !important; border: 0 !important; }
+html:root:root:root body.shell .lc-lead-row, html:root:root:root body.shell .intel-lead-row, html:root:root:root body.shell .intel-cold-row, html:root:root:root body.shell .out-log-row, html:root:root:root body.shell .perf-funnel-row, html:root:root:root body.shell .lc-fu-item, html:root:root:root body.shell .wf-run-row, html:root:root:root body.shell .hours-row, html:root:root:root body.shell .au-row {
+  border: 0 !important; border-top: 1px solid var(--b-line) !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important;
+}
+html:root:root:root body.shell .lc-lead-row:first-of-type { border-top: 0 !important; }
+html:root:root:root body.shell .lc-lead-row:hover { background: rgba(255,255,255,.7) !important; }
+html:root:root:root body.shell .lc-td { color: var(--b-ink) !important; font-size: 12px !important; border-color: var(--b-line) !important; }
+html:root:root:root body.shell table { border-collapse: collapse; }
+html:root:root:root body.shell td, html:root:root:root body.shell th { border-color: var(--b-line) !important; }
+
+/* ── Buttons (white pills, dark primary) ─────────────────────── */
+html:root:root:root body.shell .lc-btn, html:root:root:root body.shell .au-btn, html:root:root:root body.shell .lc-filter-btn {
+  height: 34px; padding: 0 15px !important; border-radius: 99px !important; background: #fff !important; color: var(--b-ink) !important; font-size: 11px !important; font-weight: 500 !important;
+  box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 0 0 1px var(--b-line) !important; border: 0 !important; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .15s;
+}
+html:root:root:root body.shell .lc-btn:hover, html:root:root:root body.shell .au-btn:hover { background: #f4f4f7 !important; }
+html:root:root:root body.shell .lc-btn-sm { height: 30px; padding: 0 13px !important; }
+html:root:root:root body.shell .lc-btn-primary, html:root:root:root body.shell .lc-filter-btn.active, html:root:root:root body.shell .au-save {
+  background: var(--b-ink) !important; color: #fff !important; box-shadow: none !important;
+}
+html:root:root:root body.shell .lc-btn-primary:hover, html:root:root:root body.shell .au-save:hover { background: #2a2a2e !important; }
+html:root:root:root body.shell .lc-btn-ghost { background: var(--b-fill) !important; box-shadow: none !important; }
+html:root:root:root body.shell .lc-btn:disabled { opacity: .5; }
+html:root:root:root body.shell .lc-filter-row { gap: 6px !important; background: transparent !important; }
+html:root:root:root body.shell .lc-filter-btn { height: 30px; background: rgba(255,255,255,.7) !important; }
+
+/* ── Tabs (pill group) ───────────────────────────────────────── */
+html:root:root:root body.shell .lc-tabs, html:root:root:root body.shell .wf-tabs { background: var(--b-fill) !important; border-radius: 99px !important; padding: 4px !important; gap: 2px !important; border: 0 !important; display: inline-flex; }
+html:root:root:root body.shell .lc-tab, html:root:root:root body.shell .wf-tab { border-radius: 99px !important; border: 0 !important; background: transparent !important; color: #55555b !important; font-size: 11px !important; font-weight: 500 !important; padding: 7px 15px !important; box-shadow: none !important; }
+html:root:root:root body.shell .lc-tab.active, html:root:root:root body.shell .wf-tab.active { background: #fff !important; color: var(--b-ink) !important; box-shadow: 0 4px 14px -8px rgba(0,0,0,.3) !important; }
+
+/* ── Form controls ───────────────────────────────────────────── */
+html:root:root:root body.shell :is(.lc-input, .lc-select, .lc-textarea, .lc-main input[type=text], .lc-main input[type=email], .lc-main input[type=password], .lc-main input[type=number], .lc-main input[type=search], .lc-main input[type=url], .lc-main input[type=time], .lc-main select, .lc-main textarea) {
+  background: #fafafb !important; border: 1px solid var(--b-line) !important; border-radius: 14px !important; color: var(--b-ink) !important; font-size: 12px !important; box-shadow: none !important;
+}
+html:root:root:root body.shell :is(.lc-input, .lc-select, .lc-textarea):focus, html:root:root:root body.shell :is(.lc-main input, .lc-main select, .lc-main textarea):focus { outline: 2px solid var(--b-ink) !important; outline-offset: 1px; background: #fff !important; }
+html:root:root:root body.shell .lc-label { font-size: 11px !important; color: var(--b-mute) !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html:root:root:root body.shell .lc-field { gap: 6px; }
+html:root:root:root body.shell .lc-settings-grid { gap: var(--b-gap) !important; }
+html:root:root:root body.shell .lc-settings-section { margin-bottom: var(--b-gap) !important; }
+
+/* ── Status pills (Today's .tag colours) ─────────────────────── */
+html:root:root:root body.shell :is(.lc-badge-new, .lc-badge-open, .lc-badge-won, .lc-badge-lost, .lc-mode-badge, .lc-nav-badge, .lc-role-chip, .sp-status, .sp-chip, .wf-pill, .wf-run-status, .perf-pill, .au-pill, .ai-chip, .wai-chip, .intel-badge-label) {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 10px !important; height: 22px; padding: 0 10px !important; border-radius: 99px !important; border: 0 !important; font-weight: 500 !important; line-height: 1;
+}
+html:root:root:root body.shell .lc-badge-new { background: #dbe8fb !important; color: #3563b8 !important; }
+html:root:root:root body.shell .lc-badge-open { background: #fdecc6 !important; color: #8a6212 !important; }
+html:root:root:root body.shell .lc-badge-won { background: #dff3dc !important; color: #2f7a3b !important; }
+html:root:root:root body.shell .lc-badge-lost { background: #eddcf8 !important; color: #7b3fb0 !important; }
+html:root:root:root body.shell :is(.sp-status, .sp-chip, .wf-pill, .perf-pill, .au-pill, .ai-chip, .wai-chip) { background: var(--b-fill); color: #3a3a40; }
+
+/* ── Detail drawer & modals ──────────────────────────────────── */
+html:root:root:root body.shell .lc-slideover { background: #fff !important; border-radius: 28px 0 0 28px !important; box-shadow: var(--b-shadow-pop) !important; border: 0 !important; }
+html:root:root:root body.shell .lc-slideover-header, html:root:root:root body.shell .lc-slideover-footer { border-color: var(--b-line) !important; background: transparent !important; }
+html:root:root:root body.shell .lc-slideover-title { font-weight: 300 !important; letter-spacing: -.02em !important; font-size: 22px !important; }
+html:root:root:root body.shell .lc-slideover-overlay { background: rgba(14,14,16,.25) !important; backdrop-filter: blur(4px); }
+html:root:root:root body.shell .lc-slideover-close { border-radius: 50% !important; background: var(--b-fill) !important; }
+
+/* ── Inbox ───────────────────────────────────────────────────── */
+html:root:root:root body.shell .ai-item { padding: 14px 16px !important; margin-bottom: 8px; }
+html:root:root:root body.shell .ai-avatar { border-radius: 50% !important; background: linear-gradient(135deg, #f5c9a3, #e58a5b) !important; color: #fff !important; }
+html:root:root:root body.shell .ai-title, html:root:root:root body.shell .ai-who { font-weight: 500 !important; }
+html:root:root:root body.shell .ai-filters { gap: 6px !important; }
+html:root:root:root body.shell .ai-filter { border-radius: 99px !important; background: rgba(255,255,255,.7) !important; border: 0 !important; font-size: 11px !important; padding: 7px 14px !important; }
+html:root:root:root body.shell .ai-filter.on, html:root:root:root body.shell .ai-filter.active { background: var(--b-ink) !important; color: #fff !important; }
+
+/* ── Loading skeleton + spinner keep the same palette ────────── */
+html:root:root:root body.shell .lc-spinner { border-color: var(--b-line) !important; border-top-color: var(--b-ink) !important; }
+
+
+/* ═══ Pass 2: layout rhythm, inbox panes, settings, tabs, switch ═══ */
+html:root:root:root body.shell .perf-wrap { display: flex !important; flex-direction: column !important; gap: var(--b-gap) !important; }
+html:root:root:root body.shell .perf-head { margin: 0 !important; }
+html:root:root:root body.shell .perf-stats { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: var(--b-gap) !important; margin: 0 !important; }
+html:root:root:root body.shell :is(.perf-funnel, .perf-note) { background: var(--b-card) !important; border-radius: var(--b-r) !important; box-shadow: var(--b-shadow-card) !important; padding: 20px 22px !important; margin: 0 !important; border: 0 !important; }
+html:root:root:root body.shell .perf-source-table { background: transparent !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+html:root:root:root body.shell .perf-funnel-bar-track { background: var(--b-fill) !important; border-radius: 99px !important; }
+html:root:root:root body.shell .perf-funnel-bar { background: var(--b-ink) !important; border-radius: 99px !important; }
+html:root:root:root body.shell .perf-funnel-label { color: var(--b-ink) !important; font-size: 12px !important; font-weight: 500 !important; }
+html:root:root:root body.shell .perf-funnel-count { color: var(--b-ink) !important; }
+html:root:root:root body.shell .perf-range { background: var(--b-fill) !important; border-radius: 99px !important; padding: 4px !important; }
+html:root:root:root body.shell .perf-range button { border-radius: 99px !important; font-size: 11px !important; border: 0 !important; background: transparent !important; }
+html:root:root:root body.shell .perf-range button.active, html:root:root:root body.shell .perf-range button.on { background: #fff !important; box-shadow: 0 4px 14px -8px rgba(0,0,0,.3) !important; }
+
+html:root:root:root body.shell .wai { display: grid !important; grid-template-columns: 340px 1fr; gap: var(--b-gap) !important; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; height: calc(100% - 4px); min-height: 480px; }
+html:root:root:root body.shell :is(.wai-list-pane, .wai-pane) { background: var(--b-card) !important; border: 0 !important; border-radius: var(--b-r) !important; box-shadow: var(--b-shadow-card) !important; overflow: hidden; }
+html:root:root:root body.shell .wai-top { background: transparent !important; border: 0 !important; padding: 16px 16px 6px !important; }
+html:root:root:root body.shell .wai-list { padding: 4px 8px 12px !important; }
+html:root:root:root body.shell .wai-item { background: transparent !important; box-shadow: none !important; border-radius: 18px !important; }
+html:root:root:root body.shell .wai-item:hover, html:root:root:root body.shell .wai-item.on, html:root:root:root body.shell .wai-item.active { background: #fff !important; box-shadow: 0 0 0 1px var(--b-line) !important; }
+html:root:root:root body.shell .wai-blank { color: var(--b-mute) !important; font-size: 12px !important; }
+html:root:root:root body.shell .wai-chip { background: var(--b-fill) !important; color: #3a3a40 !important; border: 0 !important; }
+
+html:root:root:root body.shell .rv-section { padding: 20px 22px !important; margin-bottom: var(--b-gap) !important; }
+html:root:root:root body.shell .rv-title { font-size: 16px !important; font-weight: 400 !important; letter-spacing: -.01em !important; }
+
+/* section tab strips (Channels / Settings groups): in flow, pill group */
+html:root:root:root body.shell .lc-tabs[data-group] { position: relative !important; inset: auto !important; transform: none !important; display: inline-flex; max-width: 100%; flex: none; }
+html:root:root:root body.shell .lc-tabs[hidden] { display: none !important; }
+html:root:root:root body.shell .lc-tab { white-space: nowrap; }
+
+/* Settings: "On this page" list + full-width cards */
+html:root:root:root body.shell #view-settings > * { max-width: none !important; }
+html:root:root:root body.shell #view-settings.active { column-gap: 20px !important; }
+html:root:root:root body.shell #view-settings > .lc-settings-section { margin-left: 0 !important; margin-right: 0 !important; width: auto !important; }
+html:root:root:root body.shell .set-nav-label { color: var(--b-mute) !important; font-size: 10px !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 500 !important; margin-left: 14px !important; }
+html:root:root:root body.shell .set-nav button { border-radius: 99px !important; font-size: 12px !important; color: #55555b !important; padding: 9px 14px !important; }
+html:root:root:root body.shell .set-nav button:hover { background: rgba(255,255,255,.7) !important; color: var(--b-ink) !important; }
+html:root:root:root body.shell .set-nav button.on { background: #fff !important; color: var(--b-ink) !important; font-weight: 500 !important; box-shadow: 0 4px 14px -8px rgba(0,0,0,.3) !important; }
+html:root:root:root body.shell .lc-settings-section hr, html:root:root:root body.shell .lc-settings-section .lc-divider { border-color: var(--b-line) !important; }
+
+/* page header (title + one-line description) */
+html:root:root:root body.shell .cl-page-head, html:root:root:root body.shell .cl-head, html:root:root:root body.shell .cl-desc { color: var(--b-mute) !important; }
+html:root:root:root body.shell .lc-view.active { padding-bottom: 8px; }
+html:root:root:root body.shell .lc-leads-header { margin: 8px 0 14px !important; }
+html:root:root:root body.shell .lc-section-title { margin: 18px 4px 10px !important; }
+
+@media (max-width: 900px) {
+  html:root:root:root body.shell .wai { grid-template-columns: 1fr; }
+  html:root:root:root body.shell .perf-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Pass 3 */
+html:root:root:root body.shell .lc-tabs[data-group] { margin: 0 0 var(--b-gap) 0 !important; padding: 4px !important; overflow: visible !important; border: 0 !important; }
+html:root:root:root body.shell #view-settings.active { grid-template-columns: 188px minmax(0, 1fr) !important; column-gap: 20px !important; }
+
+/* Pass 4 */
+html:root:root:root body.shell .lc-icon-btn.lc-nav-item-pro, html:root:root:root body.shell .lc-icon-btn.lc-nav-item-plus, html:root:root:root body.shell .lc-icon-btn.lc-nav-item-max { background: none !important; color: #55555b !important; }
+html:root:root:root body.shell .lc-icon-btn.lc-nav-item-pro.active, html:root:root:root body.shell .lc-icon-btn.lc-nav-item-plus.active, html:root:root:root body.shell .lc-icon-btn.lc-nav-item-max.active { background: #fff !important; color: var(--b-ink) !important; box-shadow: 0 4px 14px -6px rgba(0,0,0,.25) !important; }
+html:root:root:root body.shell .wai { min-height: calc(100vh - 240px) !important; }
+
+
+/* ═══ Unified shell additions ═══ */
+html:root:root:root body.shell .rail .nav { width: 36px !important; height: 36px !important; border-radius: 11px !important; display: grid !important; place-items: center !important; color: #55555b !important; background: none !important; padding: 0 !important; opacity: 1 !important; box-shadow: none !important; }
+html:root:root:root body.shell .rail .nav svg { width: 16px !important; height: 16px !important; opacity: 1 !important; }
+html:root:root:root body.shell .rail .nav:hover { background: rgba(255,255,255,.7) !important; color: var(--b-ink) !important; }
+html:root:root:root body.shell .rail .nav.active { background: #fff !important; color: var(--b-ink) !important; box-shadow: 0 4px 14px -6px rgba(0,0,0,.25) !important; }
+html:root:root:root body.shell .rail .me { width: 36px !important; height: 36px !important; border-radius: 50% !important; background: linear-gradient(135deg, #f5c9a3, #e58a5b) !important; color: #fff !important; font-size: 13px !important; font-weight: 600 !important; display: grid !important; place-items: center !important; border: 0 !important; margin-top: auto !important; }
+
+/* the page title now lives in the shared header, so the in-page duplicates go */
+html:root:root:root body.shell .perf-head > h2, html:root:root:root body.shell .wf-toolbar-title { display: none !important; }
+html:root:root:root body.shell .perf-head { justify-content: flex-end !important; }
+
+/* lead list: status and urgency labels in Today's colours */
+html:root:root:root body.shell .lc-status { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 10px; border-radius: 99px; font-size: 10px; font-weight: 500; background: var(--b-fill); color: #3a3a40; border: 0; line-height: 1; }
+html:root:root:root body.shell .lc-status::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+html:root:root:root body.shell .lc-status.new { background: #dbe8fb; color: #3563b8; }
+html:root:root:root body.shell .lc-status.replied { background: #dff3dc; color: #2f7a3b; }
+html:root:root:root body.shell .lc-status:is(.pending_followup, .followup, .pending) { background: #fdecc6; color: #8a6212; }
+html:root:root:root body.shell .lc-status.closed { background: #eddcf8; color: #7b3fb0; }
+html:root:root:root body.shell .lc-urgency { font-size: 11px; font-weight: 500; color: var(--b-mute); }
+html:root:root:root body.shell .lc-urgency.high { color: #c0392b; }
+html:root:root:root body.shell .lc-urgency.medium { color: #8a6212; }
+html:root:root:root body.shell .lc-urgency.low { color: var(--b-mute); }
+html:root:root:root body.shell .lc-lead-row .lc-btn { height: 28px; }
+html:root:root:root body.shell .lc-content > .lc-view { padding-bottom: 6px; }
+
+/* mobile: the rail is a bottom pill (shell.css); keep page content clear of it */
+@media (max-width: 900px) { html:root:root:root body.shell .lc-leads-header { margin-top: 0 !important; } }
+@media (max-width: 900px) {
+  html:root:root:root body.shell #btnNewLead { width: auto !important; min-width: 0 !important; padding: 0 16px !important; }
+  html:root:root:root body.shell #btnNewLead .lc-btn-label { display: inline !important; }
+}
+
+/* pricing: all three plan cards look the same (white); the badge alone marks the recommended one */
+html:root:root:root body.shell :is(.lc-plan-card, .lc-plan-card--featured, .lc-plan-card.current) { background: var(--b-card) !important; box-shadow: var(--b-shadow-card) !important; border: 0 !important; color: var(--b-ink) !important; }
+html:root:root:root body.shell .lc-plan-badge { background: var(--b-ink) !important; color: #fff !important; border-radius: 99px !important; font-weight: 500 !important; }
