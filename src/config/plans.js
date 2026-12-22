@@ -60,7 +60,6 @@ const PLANS = {
     key: 'starter',
     name: 'Starter',
     price: 99,
-    annualPrice: 990,   // billed once a year, equal to 10 months (two months free)
     leadSendsLimit: 100,
     workflowsLimit: 0,
     workflowAdvancedSteps: false,
@@ -79,7 +78,6 @@ const PLANS = {
     key: 'growth',
     name: 'Growth',
     price: 249,
-    annualPrice: 2490,   // billed once a year, equal to 10 months (two months free)
     leadSendsLimit: 500,
     // Growth is capped on purpose: the gap to Pro is volume (no caps) plus the
     // AI sales-intelligence suite (lead scoring + deal insights), which is Pro-only.
@@ -99,7 +97,6 @@ const PLANS = {
     key: 'business',
     name: 'Pro',
     price: 449,
-    annualPrice: 4490,   // billed once a year, equal to 10 months (two months free)
     // Merged tier: this used to be two plans (Business $1,999 / Enterprise
     // $3,999). Pro is the highest tier and has no tier above it.
     // Pro used to be "unlimited". It now has a published fair-use volume (2,000 AI replies and 2,000 WhatsApp
