@@ -941,28 +941,21 @@ billingRouter.use(requireAuth);
 // (STRIPE_BUSINESS_PRICE_ID now maps to the merged $449 "Pro" tier — update
 // the actual Stripe Price object's amount/product to match. STRIPE_ENTERPRISE_PRICE_ID
 // is no longer read; it's fine to leave the old Stripe price archived, not deleted.)
-function stripePriceIdFor(plan, isAnnual) {
+function stripePriceIdFor(plan) {
   const envKey = plan.toUpperCase();
-  if (isAnnual) {
-    // No fallback to the monthly price: someone who chose Yearly must never be charged monthly by mistake.
-    return process.env[`STRIPE_${envKey}_ANNUAL_PRICE_ID`];
-  }
   return process.env[`STRIPE_${envKey}_PRICE_ID`];
 }
 
 billingRouter.post('/create-checkout-session', strictLimiter, verifyCsrfToken, async (req, res) => {
   if (!Stripe) return res.status(503).json({ success: false, message: 'Stripe not configured.' });
   if (!dbReady) return res.status(503).json({ success: false, message: 'Database not available.' });
-  const { plan, billing } = req.body;
+  const { plan } = req.body;
   if (!PAID_PLAN_KEYS.includes(plan)) {
     return res.status(400).json({ success: false, message: `Invalid plan. Choose one of: ${PAID_PLAN_KEYS.join(', ')}.` });
   }
-  const isAnnual = billing === 'annual';
-  const priceId = stripePriceIdFor(plan, isAnnual);
+  const priceId = stripePriceIdFor(plan);
   if (!priceId) {
-    return res.status(503).json({ success: false, message: isAnnual
-      ? 'Yearly billing is not available for this plan yet. Please choose monthly billing.'
-      : `Stripe price not configured for the ${plan} plan.` });
+    return res.status(503).json({ success: false, message: `Stripe price not configured for the ${plan} plan.` });
   }
   const origin = isDev ? ('http://localhost:' + PORT) : (process.env.APP_URL || process.env.ALLOWED_ORIGIN);
   try {
@@ -973,7 +966,7 @@ billingRouter.post('/create-checkout-session', strictLimiter, verifyCsrfToken, a
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: origin + '/console.html?upgraded=1',
       cancel_url:  origin + '/console.html?upgrade_cancelled=1',
-      metadata: { userId: req.user.id, plan, billing: isAnnual ? 'annual' : 'monthly' },
+      metadata: { userId: req.user.id, plan, billing: 'monthly' },
     };
     if (user && user.stripe_customer_id) {
       sessionParams.customer = user.stripe_customer_id;
