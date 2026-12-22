@@ -1,0 +1,11 @@
+.lc-tabs{ padding-left: 29px; margin-bottom: 12px; }
+.lc-leads-header{ margin-top: 8px; margin-bottom: 16px; gap: 16px; }
+.lc-filter-row{ gap: 4px; padding: 4px; }
+.lc-filter-btn{ padding-left: 16px; padding-right: 16px; }
+.lc-stats-bar{ margin-bottom: 4px; }
+.wf-editor-desc{ min-height: 0 !important; height: auto; field-sizing: content; resize: none; padding: 6px 2px !important; margin: 4px 0 18px; line-height: 1.5; }
+.wf-name-input{ padding-top: 8px; padding-bottom: 8px; }
+.wf-toolbar-sub{ margin-top: 24px; }
+.wf-templates-row{ margin-bottom: 28px; }
+.wf-slideover-overlay,
+.wf-slideover{ z-index: 100001; }

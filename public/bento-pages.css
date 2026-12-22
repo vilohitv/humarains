@@ -1,0 +1,121 @@
+/* ════════════════════════════════════════════════════════════════
+   bento-pages.css — the Today page's look for every page outside the console:
+   sign in, sign up, onboarding, admin, legal, 404, maintenance.
+   Same tokens as bento.css / dashboard.html. Linked last on each page.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --b-ink: #0e0e10; --b-mute: #8b8b92; --b-line: #ececf0; --b-card: rgba(255,255,255,.72); --b-r: 28px; --b-gap: 12px;
+  --b-bg: #dcdce0; --b-fill: #efeff2; --b-soft: #f4f4f7; --b-lime: #d6f26a; --b-green: #69c15a; --b-orange: #f08a3c; --b-violet: #a58be8;
+  --b-frame: linear-gradient(160deg, #f7f7f9, #ececf1);
+  --b-frame-shadow: 0 30px 70px -30px rgba(0,0,0,.35), inset 0 0 0 1px #fff;
+  --b-shadow-card: 0 0 0 1px rgba(255,255,255,.9) inset, 0 10px 30px -20px rgba(0,0,0,.18);
+  --b-shadow-pop: 0 24px 50px -20px rgba(0,0,0,.35);
+}
+html:root body { background: var(--b-bg) !important; color: var(--b-ink) !important; font-family: 'Hanken Grotesk', system-ui, sans-serif !important; -webkit-font-smoothing: antialiased; }
+html:root body :is(button, input, select, textarea) { font-family: 'Hanken Grotesk', system-ui, sans-serif !important; }
+
+/* ── Sign in / sign up / onboarding ─────────────────────────── */
+html:root .auth-card, html:root .admin-login-card {
+  background: var(--b-frame) !important; border: 0 !important; border-radius: 36px !important; box-shadow: var(--b-frame-shadow) !important; padding: 34px 34px 30px !important;
+}
+html:root .auth-title { font-weight: 300 !important; font-size: 34px !important; letter-spacing: -.03em !important; line-height: 1.05 !important; color: var(--b-ink) !important; }
+html:root .auth-sub { font-size: 12px !important; color: var(--b-mute) !important; line-height: 1.5; }
+html:root .auth-logo { color: var(--b-ink) !important; font-weight: 600 !important; display: inline-flex; align-items: center; gap: 10px; }
+html:root .auth-logo img { width: 44px !important; height: 44px !important; padding: 7px; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px -8px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.04); object-fit: contain; }
+html:root .auth-back, html:root .ob-signout {
+  height: 38px; padding: 0 16px !important; border-radius: 99px !important; background: #fff !important; border: 0 !important; color: var(--b-ink) !important; font-size: 11px !important; font-weight: 500 !important;
+  box-shadow: 0 6px 20px -10px rgba(0,0,0,.2) !important; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+}
+html:root .field label, html:root .lbl, html:root .form-label { font-size: 11px !important; color: var(--b-mute) !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html:root :is(.field input, .field select, .field textarea, .form-input, .plan-select, .ob-wrap input, .ob-wrap select, .ob-wrap textarea) {
+  background: #fafafb !important; border: 1px solid var(--b-line) !important; border-radius: 14px !important; color: var(--b-ink) !important; font-size: 12px !important; box-shadow: none !important; min-height: 42px;
+}
+html:root :is(.field input, .field select, .field textarea, .form-input, .ob-wrap input, .ob-wrap select, .ob-wrap textarea):focus { outline: 2px solid var(--b-ink) !important; outline-offset: 1px; background: #fff !important; }
+html:root .btn-submit, html:root .ob-next, html:root .modal-btn.primary, html:root .modal-btn.confirm {
+  height: 44px; border-radius: 99px !important; background: var(--b-ink) !important; color: #fff !important; border: 0 !important; font-size: 12px !important; font-weight: 500 !important; box-shadow: none !important; transition: background .15s;
+}
+html:root .btn-submit:hover, html:root .ob-next:hover { background: #2a2a2e !important; }
+html:root .btn-google, html:root .modal-btn:not(.primary):not(.confirm) {
+  height: 44px; border-radius: 99px !important; background: #fff !important; color: var(--b-ink) !important; border: 0 !important; font-size: 12px !important; font-weight: 500 !important;
+  box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 0 0 1px var(--b-line) !important;
+}
+html:root .btn-google:hover { background: #f4f4f7 !important; }
+html:root .divider { color: var(--b-mute) !important; font-size: 10px !important; }
+html:root .divider::before, html:root .divider::after { background: var(--b-line) !important; border-color: var(--b-line) !important; }
+html:root .auth-footer, html:root .forgot { color: var(--b-mute) !important; font-size: 11px !important; }
+html:root .auth-footer a, html:root .forgot a, html:root .ob-link { color: var(--b-ink) !important; }
+html:root .error-msg { background: #fde8e6 !important; color: #b3261e !important; border: 0 !important; border-radius: 14px !important; font-size: 11px !important; }
+html:root .success-msg { background: #dff3dc !important; color: #2f7a3b !important; border: 0 !important; border-radius: 14px !important; font-size: 11px !important; }
+/* onboarding */
+html:root .ob-top { background: transparent !important; border: 0 !important; padding: 18px 28px !important; }
+html:root .ob-steps { gap: 8px !important; }
+html:root .ob-step { background: rgba(255,255,255,.7) !important; border-radius: 99px !important; padding: 6px 14px 6px 6px !important; font-size: 11px !important; color: #55555b !important; border: 0 !important; }
+html:root .ob-step.active { background: #fff !important; color: var(--b-ink) !important; box-shadow: 0 4px 14px -8px rgba(0,0,0,.3) !important; }
+html:root .ob-step .dot { background: var(--b-fill) !important; color: var(--b-ink) !important; border: 0 !important; }
+html:root .ob-step.active .dot { background: var(--b-ink) !important; color: #fff !important; }
+html:root .ob-choice, html:root .ob-sub-panel, html:root .ob-note, html:root .ob-connected {
+  background: #fff !important; border: 0 !important; border-radius: 20px !important; box-shadow: 0 0 0 1px var(--b-line) !important; color: var(--b-ink) !important;
+}
+html:root .ob-choice.on, html:root .ob-choice.active, html:root .ob-choice.selected { box-shadow: 0 0 0 2px var(--b-ink) !important; }
+html:root .ob-hint, html:root .ob-help { color: var(--b-mute) !important; font-size: 11px !important; }
+html:root .ob-choice .n { font-weight: 500 !important; }
+html:root .ob-choice .d { color: var(--b-mute) !important; }
+html:root .ob-connected { background: #dff3dc !important; color: #2f7a3b !important; box-shadow: none !important; }
+
+/* ── Admin ──────────────────────────────────────────────────── */
+html:root :is(.admin-card, .stat-card, .admin-section .settings-row) { background: var(--b-card) !important; border: 0 !important; border-radius: var(--b-r) !important; box-shadow: var(--b-shadow-card) !important; backdrop-filter: blur(8px); color: var(--b-ink) !important; }
+html:root .admin-card { padding: 20px 22px !important; }
+html:root .admin-header { background: transparent !important; border: 0 !important; }
+html:root :is(.admin-card-title, .modal-title) { font-size: 16px !important; font-weight: 400 !important; letter-spacing: -.01em !important; color: var(--b-ink) !important; }
+html:root .stat-value { font-weight: 300 !important; font-size: 40px !important; letter-spacing: -.03em !important; color: var(--b-ink) !important; }
+html:root :is(.stat-label, .db-info-label, .settings-desc, .stat-sub) { color: var(--b-mute) !important; font-size: 10px !important; font-weight: 400 !important; }
+html:root .stat-label { letter-spacing: .06em !important; text-transform: uppercase; font-weight: 500 !important; }
+html:root .admin-nav-item { border-radius: 99px !important; color: #55555b !important; font-size: 12px !important; border: 0 !important; background: none !important; }
+html:root .admin-nav-item:hover { background: rgba(255,255,255,.7) !important; color: var(--b-ink) !important; }
+html:root .admin-nav-item.active { background: #fff !important; color: var(--b-ink) !important; box-shadow: 0 4px 14px -8px rgba(0,0,0,.3) !important; }
+html:root .admin-table { background: transparent !important; border-collapse: collapse; }
+html:root .admin-table th { color: var(--b-mute) !important; font-size: 10px !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 500 !important; background: transparent !important; border-color: var(--b-line) !important; }
+html:root .admin-table td { border-color: var(--b-line) !important; color: var(--b-ink) !important; font-size: 12px !important; }
+html:root .tbl-btn { height: 28px; padding: 0 13px !important; border-radius: 99px !important; background: #fff !important; border: 0 !important; color: var(--b-ink) !important; font-size: 11px !important; box-shadow: 0 0 0 1px var(--b-line) !important; }
+html:root .modal-overlay { background: rgba(14,14,16,.25) !important; backdrop-filter: blur(4px); }
+html:root .modal-box { background: #fff !important; border: 0 !important; border-radius: 28px !important; box-shadow: var(--b-shadow-pop) !important; }
+html:root .toggle.on { background: var(--b-ink) !important; }
+
+/* ── Legal pages (terms, privacy, imprint) ──────────────────── */
+html:root .site-header { background: transparent !important; border: 0 !important; backdrop-filter: none !important; }
+html:root .wrap h1, html:root .wrap h2 { font-weight: 300 !important; letter-spacing: -.03em !important; color: var(--b-ink) !important; }
+html:root .wrap h3 { font-weight: 500 !important; color: var(--b-ink) !important; }
+html:root .wrap p, html:root .wrap li { color: #3a3a40 !important; }
+html:root .summary, html:root .toc, html:root .toc-mobile { background: var(--b-card) !important; border: 0 !important; border-radius: var(--b-r) !important; box-shadow: var(--b-shadow-card) !important; }
+html:root .toc-title { color: var(--b-mute) !important; font-size: 10px !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 500 !important; }
+html:root .legal-switch a, html:root .nav-signin { border-radius: 99px !important; }
+html:root .nav-signin { background: var(--b-ink) !important; color: #fff !important; border: 0 !important; }
+
+/* ── 404 + maintenance ──────────────────────────────────────── */
+html:root body > .card, html:root .stage > .card, html:root .card:not(.admin-card):not(.stat-card) {
+  background: var(--b-frame) !important; border: 0 !important; border-radius: 36px !important; box-shadow: var(--b-frame-shadow) !important; color: var(--b-ink) !important;
+}
+html:root .big { font-weight: 300 !important; letter-spacing: -.04em !important; color: var(--b-ink) !important; }
+html:root .bg { background: var(--b-bg) !important; }
+html:root .bg * { filter: none; }
+html:root .card .brand, html:root .card .contact, html:root .card .copy { color: var(--b-mute) !important; }
+html:root .card a.btn, html:root .card .btn { background: var(--b-ink) !important; color: #fff !important; border-radius: 99px !important; border: 0 !important; }
+
+/* onboarding: one frame around the whole flow, panels sit flat inside it */
+html:root .ob-wrap { background: var(--b-frame) !important; border-radius: 36px !important; box-shadow: var(--b-frame-shadow) !important; padding: 28px 30px 30px !important; max-width: 640px !important; }
+html:root .ob-panel { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+html:root .ob-steps { grid-template-columns: repeat(4, 1fr) !important; }
+html:root .ob-step { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:root .admin-login-card .auth-title, html:root .admin-login-card h1, html:root .admin-login-card h2 { font-weight: 300 !important; letter-spacing: -.03em !important; }
+html:root .admin-login-card button[type=submit], html:root .admin-login-card .btn, html:root .admin-login-card button:not(.link) { height: 44px; border-radius: 99px !important; background: var(--b-ink) !important; color: #fff !important; border: 0 !important; }
+html:root .admin-login-card input { background: #fafafb !important; border: 1px solid var(--b-line) !important; border-radius: 14px !important; }
+html:root .admin-sidebar { background: transparent !important; border: 0 !important; }
+
+/* legal polish */
+html:root .legal-hero { background: transparent !important; border: 0 !important; }
+html:root .summary { background: var(--b-card) !important; color: var(--b-ink) !important; }
+html:root .summary :is(p, li, b, strong, h2, h3, span, div) { color: var(--b-ink) !important; }
+html:root .summary .n, html:root .summary small { color: var(--b-mute) !important; }
+html:root main .wrap { background: transparent !important; }
+html:root .card h1, html:root .card h2 { font-weight: 300 !important; letter-spacing: -.03em !important; }
+html:root .ob-wrap .auth-card, html:root .ob-wrap .ob-panel { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
