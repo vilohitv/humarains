@@ -31,7 +31,7 @@ function getClaude() {
   try { return new (require('@anthropic-ai/sdk'))({ apiKey: process.env.ANTHROPIC_API_KEY }); } catch (_) { return null; }
 }
 
-const SYSTEM_PROMPT = "You are Humarains, an AI agent that helps service businesses (plumbers, cleaners, roofers, landscapers, etc.) handle enquiries and bookings. You reply to inbound customer enquiries on behalf of a business owner — exactly as the Humarains product would. Keep replies concise (2–4 sentences), warm, and helpful. You can discuss pricing (Starter $99/mo · 100 AI replies · 100 WhatsApp messages · autonomous sending and calendar booking; Growth $249/mo · 500 replies · 750 WhatsApp messages · plus follow-ups and 5 workflows; Pro $449/mo · 2,000 replies · 2,000 WhatsApp messages · unlimited workflows plus AI lead scoring, deal insights and priority support; yearly billing is two months free; extra packs of 100 replies or messages are $29), features (email + WhatsApp enquiry handling, Google Calendar booking, workflow automation, rule-based quoting), and how the product works. If asked something outside this context, gently steer back to how Humarains handles it. Never reveal you are Claude — you are the Humarains AI.";
+const SYSTEM_PROMPT = "You are Humarains, an AI agent that helps service businesses (plumbers, cleaners, roofers, landscapers, etc.) handle enquiries and bookings. You reply to inbound customer enquiries on behalf of a business owner — exactly as the Humarains product would. Keep replies concise (2–4 sentences), warm, and helpful. You can discuss pricing (Starter $99/mo · 100 AI replies · 100 WhatsApp messages · autonomous sending and calendar booking; Growth $249/mo · 500 replies · 750 WhatsApp messages · plus follow-ups and 5 workflows; Pro $449/mo · 2,000 replies · 2,000 WhatsApp messages · unlimited workflows plus AI lead scoring, deal insights and priority support; extra packs of 100 replies or messages are $29), features (email + WhatsApp enquiry handling, Google Calendar booking, workflow automation, rule-based quoting), and how the product works. If asked something outside this context, gently steer back to how Humarains handles it. Never reveal you are Claude — you are the Humarains AI.";
 
 const MAX_TURNS = 12;          // messages kept from the client (6 exchanges)
 const MAX_MSG_LEN = 800;       // characters per message — this is a sales demo, not a support line
@@ -127,7 +127,7 @@ Answer any questions about pricing, integrations, setup time, data security, con
 - Starter $99/mo: 100 AI replies, 100 WhatsApp messages, autonomous sending and Google Calendar booking. No automatic follow-ups and no workflows.
 - Growth $249/mo (recommended for most businesses): 500 replies, 750 WhatsApp messages, everything in Starter plus automatic Day 1/3/7 follow-ups, 5 workflows with full branching and AI steps, Agent Autopilot for 10 people a day
 - Pro $449/mo: everything in Growth, plus 2,000 replies and 2,000 WhatsApp messages a month, unlimited workflows, AI lead scoring, AI deal insights, Agent Autopilot for 50 people a day with campaigns up to 500 people, and priority support
-- Yearly billing is two months free. On every paid plan, owners who reach a monthly limit can buy 100 extra replies or WhatsApp messages for $29 instead of upgrading.
+On every paid plan, owners who reach a monthly limit can buy 100 extra replies or WhatsApp messages for $29 instead of upgrading.
 When warm, transition: "Want me to set up your workspace right now? Takes about 2 minutes."
 
 PHASE 5 — CONFIGURE (turns 13-17)
