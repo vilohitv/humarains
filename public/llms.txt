@@ -11,7 +11,7 @@
 - Not included: invoicing, job costing, SMS, voice calls.
 - Limits count messages Humarains sends, not messages customers send.
 
-## Plans (US dollars; yearly billing is two months free)
+## Plans (US dollars; billed monthly)
 - Free $0: 10 AI replies a month
 - Starter $99 a month ($990 a year): 100 AI replies, 100 WhatsApp messages, automatic replies, Google Calendar booking; no automatic follow-ups or workflows
 - Growth $249 a month ($2,490 a year): 500 AI replies, 750 WhatsApp messages, automatic Day 1/3/7 follow-ups, 5 workflows, Autopilot
