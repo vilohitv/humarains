@@ -119,14 +119,7 @@ html:root:root:root #billingToggle .bt-opt{position:relative;z-index:1;display:f
 html:root:root:root #billingToggle .bt-opt:hover{color:var(--b-ink,#0e0e10)}
 html:root:root:root #billingToggle .bt-opt[aria-pressed="true"]{color:#fff}
 #billingToggle .bt-opt:focus-visible{outline:2px solid var(--b-ink,#0e0e10);outline-offset:2px}
-#billingToggle small{font-size:11px;font-weight:600;color:var(--b-orange,#f08a3c)}
-#billingToggle .bt-opt[aria-pressed="true"] small{color:var(--b-lime,#d6f26a)}
-html:root:root:root body.shell .lc-plan-price-amount{font-size:40px!important;line-height:1}
-html:root:root:root body.shell .lc-plan-price{margin-bottom:0!important}
-.lc-plan-bill{min-height:34px;margin:8px 0 14px;font-size:12px;line-height:1.5;color:var(--b-mute,#8b8b92)}
-.lc-plan-bill b{font-weight:600;color:var(--b-ink,#0e0e10)}
-.lc-plan-bill em{font-style:normal;display:block;font-weight:600;color:var(--b-orange,#f08a3c)}
-@media (prefers-reduced-motion:reduce){#billingToggle .bt-thumb,#billingToggle .bt-opt{transition:none}}
+}
 </style>
 <link rel="stylesheet" href="shell.css?v=1">
 <link rel="stylesheet" href="bento.css?v=2">
@@ -1235,20 +1228,12 @@ html body.shell #view-home .chips .pill{box-shadow:0 0 0 1px var(--line)}
         <div style="font-size:14px;color:var(--text2);line-height:1.7">You're on the Free plan (10 AI replies/month). Upgrade to unlock more AI replies, WhatsApp Business, Google Calendar booking, autonomous AI mode, and workflow automation.</div>
       </div>
 
-      <div id="billingToggle" class="bt-toggle" role="group" aria-label="Billing period" data-mode="monthly">
-        <span class="bt-thumb" aria-hidden="true"></span>
-        <button type="button" class="bt-opt" data-bill="monthly" aria-pressed="true">Monthly</button>
-        <button type="button" class="bt-opt" data-bill="annual" aria-pressed="false">Yearly<small>2 months free</small></button>
-      </div>
-
-      <div id="yearlyNote" style="display:none;margin:-6px 0 16px;max-width:880px;font-size:12px;color:var(--text3)">Yearly plans are paid once for 12 months and renew each year until you cancel; we email you before each renewal. Unused months are not refunded. You can ask for a full refund of your first yearly payment within 14 days if you have used the Service lightly. <a href="/terms.html#plans" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Terms</a></div>
-
-      <div class="lc-plan-cards-grid" id="planCardsGrid">
+            <div class="lc-plan-cards-grid" id="planCardsGrid">
 
         <div class="lc-plan-card" id="planCard-starter">
           <div class="lc-plan-tier">Starter</div>
           <div class="lc-plan-price">
-            <span class="lc-plan-price-amount" data-m="99" data-y="990">$99</span>
+            <span class="lc-plan-price-amount" data-m="99">$99</span>
             <span class="lc-plan-price-period">/mo</span>
           </div>
           <div class="lc-plan-bill" aria-live="polite">Billed monthly</div>
@@ -1270,7 +1255,7 @@ html body.shell #view-home .chips .pill{box-shadow:0 0 0 1px var(--line)}
           <div class="lc-plan-badge">Recommended</div>
           <div class="lc-plan-tier">Growth</div>
           <div class="lc-plan-price">
-            <span class="lc-plan-price-amount" data-m="249" data-y="2490">$249</span>
+            <span class="lc-plan-price-amount" data-m="249">$249</span>
             <span class="lc-plan-price-period">/mo</span>
           </div>
           <div class="lc-plan-bill" aria-live="polite">Billed monthly</div>
@@ -1290,7 +1275,7 @@ html body.shell #view-home .chips .pill{box-shadow:0 0 0 1px var(--line)}
           <div class="lc-plan-badge">Highest volume</div>
           <div class="lc-plan-tier">Pro</div>
           <div class="lc-plan-price">
-            <span class="lc-plan-price-amount" data-m="449" data-y="4490">$449</span>
+            <span class="lc-plan-price-amount" data-m="449">$449</span>
             <span class="lc-plan-price-period">/mo</span>
           </div>
           <div class="lc-plan-bill" aria-live="polite">Billed monthly</div>
@@ -2250,9 +2235,6 @@ html body.shell #view-home .chips .pill{box-shadow:0 0 0 1px var(--line)}
 // Billing checkout buttons
 (function () {
   var PLAN_PRICES = { starter: '99', growth: '249', business: '449' };
-  var PLAN_YEARLY = { starter: '990', growth: '2,490', business: '4,490' };
-  var billingMode = 'monthly';
-  try { if (localStorage.getItem('hmBilling') === 'annual') billingMode = 'annual'; } catch (e) {}
   var PLAN_NAMES  = { starter: 'Starter', growth: 'Growth', business: 'Pro' };
   function csrf() {
     try {
@@ -2260,76 +2242,36 @@ html body.shell #view-home .chips .pill{box-shadow:0 0 0 1px var(--line)}
       return m ? decodeURIComponent(m.split('=')[1]) : '';
     } catch(e) { return ''; }
   }
-
   Object.keys(PLAN_PRICES).forEach(function(plan) {
     var btn = document.getElementById('checkoutBtn-' + plan);
     if (!btn) return;
-    function labelNow() { return 'Get ' + (PLAN_NAMES[plan] || (plan.charAt(0).toUpperCase() + plan.slice(1))) + ' — $' + (billingMode === 'annual' ? PLAN_YEARLY[plan] + '/yr' : PLAN_PRICES[plan] + '/mo'); }
-    var label = labelNow();
+    function labelNow() { return 'Get ' + PLAN_NAMES[plan] + ' — $' + PLAN_PRICES[plan] + '/mo'; }
     btn.addEventListener('click', function() {
       if (btn.disabled) return;
       if (btn.dataset.portal === '1') {
         btn.disabled = true; btn.textContent = 'Loading...';
-        fetch('/api/billing/create-portal-session', {
-          method:'POST', credentials:'include',
-          headers:{'Content-Type':'application/json','x-csrf-token':csrf()}
-        }).then(function(r){ return r.json(); }).then(function(d) {
-          if (d.url) window.location.href = d.url;
-          else { btn.disabled = false; btn.textContent = 'Change in billing'; }
-        }).catch(function() { btn.disabled = false; btn.textContent = 'Change in billing'; });
+        fetch('/api/billing/create-portal-session', { method:'POST', credentials:'include', headers:{'Content-Type':'application/json','x-csrf-token':csrf()} })
+          .then(function(r){ return r.json(); }).then(function(d) {
+            if (d.url) window.location.href = d.url;
+            else { btn.disabled = false; btn.textContent = 'Change in billing'; }
+          }).catch(function() { btn.disabled = false; btn.textContent = 'Change in billing'; });
         return;
       }
       btn.disabled = true; btn.textContent = 'Loading...';
       fetch('/api/billing/create-checkout-session', {
         method:'POST', credentials:'include',
         headers:{'Content-Type':'application/json','x-csrf-token':csrf()},
-        body: JSON.stringify({ plan: plan, billing: billingMode })
+        body: JSON.stringify({ plan: plan, billing: 'monthly' })
       }).then(function(r){ return r.json(); }).then(function(d) {
         if (d.url) { window.location.href = d.url; }
         else {
           var e = document.getElementById('payError-' + plan);
           if (e) { e.textContent = d.message || 'Error starting checkout.'; e.style.display = ''; }
-          btn.disabled = false;
-          btn.textContent = labelNow();
+          btn.disabled = false; btn.textContent = labelNow();
         }
-      }).catch(function() {
-        btn.disabled = false;
-        btn.textContent = labelNow();
-      });
+      }).catch(function() { btn.disabled = false; btn.textContent = labelNow(); });
     });
   });
-
-  // Monthly / yearly toggle: swaps the shown price and the button text; checkout reads billingMode.
-  function money(n) { return '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); }
-  var toggleEl = document.getElementById('billingToggle');
-  function applyBilling() {
-    var yearly = billingMode === 'annual';
-    if (toggleEl) toggleEl.setAttribute('data-mode', billingMode);
-    var yn = document.getElementById('yearlyNote'); if (yn) yn.style.display = yearly ? '' : 'none';
-    document.querySelectorAll('#billingToggle [data-bill]').forEach(function (o) { o.setAttribute('aria-pressed', String(o.getAttribute('data-bill') === billingMode)); });
-    document.querySelectorAll('.lc-plan-price-amount[data-m]').forEach(function (a) {
-      var m = Number(a.dataset.m), y = Number(a.dataset.y.replace(/,/g, ''));
-      a.textContent = money(yearly ? y / 12 : m);
-      var per = a.parentNode.querySelector('.lc-plan-price-period'); if (per) per.textContent = '/mo';
-      var bill = a.parentNode.parentNode.querySelector('.lc-plan-bill');
-      if (bill) bill.innerHTML = yearly
-        ? 'Billed <b>' + money(y) + '</b> per year<em>Save ' + money(m * 12 - y) + ' a year</em>'
-        : 'Billed monthly';
-    });
-    Object.keys(PLAN_PRICES).forEach(function (pl) {
-      var b = document.getElementById('checkoutBtn-' + pl);
-      if (b && !b.disabled && b.dataset.portal !== '1') b.textContent = 'Get ' + PLAN_NAMES[pl] + ' — $' + (yearly ? PLAN_YEARLY[pl] + '/yr' : PLAN_PRICES[pl] + '/mo');
-    });
-  }
-  document.querySelectorAll('#billingToggle [data-bill]').forEach(function (t) {
-    t.addEventListener('click', function () {
-      billingMode = t.getAttribute('data-bill');
-      try { localStorage.setItem('hmBilling', billingMode); } catch (e) {}
-      applyBilling();
-    });
-  });
-
-  if (billingMode === 'annual') applyBilling();
 
   // Extra reply packs (Starter and Growth): show balance, start a one-time checkout.
   (function () {
