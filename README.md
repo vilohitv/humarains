@@ -66,7 +66,7 @@ This file is the single reference for the project: what it does, how it is built
 | **Knowledge base** | Pricing, FAQs, processes and competitor notes the AI may draw on. |
 | **Photos** | A small library the Agent can attach to messages. |
 | **Analytics** | Performance, outcomes (won / lost, deal value), lead scoring and AI deal insights (plan-gated). |
-| **Billing** | Stripe subscriptions with an annual option. Plans have fixed monthly limits; there is no overage billing. |
+| **Billing** | Stripe subscriptions billed monthly. Plans have fixed monthly limits; there is no overage billing. |
 | **Admin** | Maintenance mode, signup switch, user management and bans, demo and support requests. |
 
 ---
@@ -77,7 +77,7 @@ Defined once in `src/config/plans.js`; nothing else hard-codes a limit. The inte
 
 | | Free | Starter | Growth | Pro (`business`) |
 |---|---|---|---|---|
-| Price / month (yearly = 10 months) | $0 | $99 ($990) | $249 ($2,490) | $449 ($4,490) |
+| Price / month | $0 | $99 | $249 | $449 |
 | AI lead replies / month | 10 | 100 | 500 | 2,000 |
 | WhatsApp messages / month | – | 100 | 750 | 2,000 |
 | Active workflows | 0 | 0 | 5 | unlimited |
@@ -91,7 +91,7 @@ Defined once in `src/config/plans.js`; nothing else hard-codes a limit. The inte
 | Agent campaign size (recipients) | – | 25 | 100 | 500 |
 | Extra packs (100 sends for $29) | – | yes | yes | yes |
 
-**Extra packs (overage).** Owners on any paid plan who reach a monthly cap can buy packs of 100 extra AI replies or WhatsApp messages ($29 each, one-time, up to 10 per purchase). Packs add to one shared balance (`lead_business_settings.overage_balance`), are spent one per send only after the plan's monthly allowance is used up, and do not expire. Purchases are recorded in `overage_purchases`; the Stripe checkout session id is its primary key, so a retried webhook credits only once. Needs the env var `STRIPE_OVERAGE_PRICE_ID`: a one-time $29 Stripe price (quantity = packs). Yearly billing uses `STRIPE_<PLAN>_ANNUAL_PRICE_ID` ($990, $2,490, $4,490); there is no fallback to the monthly price, so choosing Yearly without that variable shows an error instead of charging monthly. Every Stripe plan price, monthly and yearly, needs the metadata key `plan` = `starter`, `growth` or `business` (the webhook reads it when an owner changes plan or period in the billing portal). The landing page and the dashboard both have a Monthly / Yearly toggle and remember the choice in the browser.
+**Extra packs (overage).** Owners on any paid plan who reach a monthly cap can buy packs of 100 extra AI replies or WhatsApp messages ($29 each, one-time, up to 10 per purchase). Packs add to one shared balance (`lead_business_settings.overage_balance`), are spent one per send only after the plan's monthly allowance is used up, and do not expire. Purchases are recorded in `overage_purchases`; the Stripe checkout session id is its primary key, so a retried webhook credits only once. Needs the env var `STRIPE_OVERAGE_PRICE_ID`: a one-time $29 Stripe price (quantity = packs). The landing page and dashboard show monthly pricing.
 
 Growth is the recommended plan (badge on the pricing cards): it holds the features owners care about most. Starter does the core job (automatic replies and calendar booking) at low volume with no follow-ups or workflows, and Pro is a step up on volume, sales intelligence, Agent pace and support. `test/plans-tiers.test.js` guards this ladder, including that no plan ever drops something a cheaper plan has.
 
