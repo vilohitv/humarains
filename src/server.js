@@ -933,9 +933,8 @@ app.use('/api/account', accountRouter);
 const billingRouter = express.Router();
 billingRouter.use(requireAuth);
 
-// Env var naming convention: STRIPE_<PLAN>_PRICE_ID and STRIPE_<PLAN>_ANNUAL_PRICE_ID
-// Every plan Price object in Stripe, monthly and yearly, needs the metadata key plan = starter | growth | business:
-// the webhook reads it when an owner switches plan or billing period in the billing portal.
+// Env var naming convention: STRIPE_<PLAN>_PRICE_ID.
+// Monthly Stripe prices are the only sellable subscription prices.
 // Overage packs use one more price: STRIPE_OVERAGE_PRICE_ID, a one-time $29 price (quantity = number of 100-send packs).
 // e.g. STRIPE_STARTER_PRICE_ID, STRIPE_GROWTH_PRICE_ID, STRIPE_BUSINESS_PRICE_ID
 // (STRIPE_BUSINESS_PRICE_ID now maps to the merged $449 "Pro" tier — update
