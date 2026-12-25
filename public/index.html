@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<title>Humarains: replies, quotes and bookings for local service businesses</title>
+<meta name="description" content="Humarains is an AI agent that handles your business enquiries and bookings. It answers new enquiries in seconds by email and WhatsApp, quotes with your own prices, and books jobs on Google Calendar. When a conversation needs a person, it stops and waits for you." id="metaDesc">
+<meta name="keywords" content="AI agent, AI booking agent, enquiry management software, WhatsApp enquiries, automated booking, appointment booking, Google Calendar booking, automated follow-up, AI assistant for service businesses">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Humarains">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://humarains.com/">
+
+
+<link rel="icon" type="image/png" href="logo.png">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Humarains">
+<meta property="og:title" content="Humarains — The AI Agent for Business Enquiries & Bookings">
+<meta property="og:description" content="Meet Humarains, the AI agent that handles your business enquiries and bookings: it replies by email and WhatsApp, quotes with your prices, and books jobs on Google Calendar, around the clock.">
+<meta property="og:url" content="https://humarains.com/">
+<meta property="og:image" content="https://humarains.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A customer asks for a tap repair and Humarains replies with a price range and two times, then books the job.">
+<meta name="twitter:image" content="https://humarains.com/og-image.png">
+<meta property="og:locale" content="en_US">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Humarains — The AI Agent for Business Enquiries & Bookings">
+<meta name="twitter:description" content="Meet Humarains, the AI agent that handles your business enquiries and bookings: it replies by email and WhatsApp, quotes with your prices, and books jobs on Google Calendar, around the clock.">
+<meta name="twitter:image" content="https://humarains.com/logo.png">
+
+<!-- Structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Humarains",
+  "alternateName": "Humarains AI Agent",
+  "url": "https://humarains.com/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "description": "Humarains is an AI agent that handles enquiries and bookings for service businesses. It answers enquiries by email and WhatsApp, quotes with the owner's prices, and books jobs in Google Calendar, around the clock.",
+  "offers": {
+    "@type": "AggregateOffer",
+    "priceCurrency": "USD",
+    "lowPrice": "99",
+    "highPrice": "449",
+    "offerCount": "3",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Humarains",
+    "url": "https://humarains.com/",
+    "logo": "https://humarains.com/logo.png"
+  }
+}
+</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will it send things I have not seen?", "acceptedAnswer": {"@type": "Answer", "text": "Routine replies go out on their own, so customers are not left waiting. When something needs a person, such as a complaint, an unusual request or a job above your size limit, Humarains stops, holds the conversation in Review, and waits for you. You can also pause the AI on any chat and reply yourself from the Inbox."}}, {"@type": "Question", "name": "How does it know my prices?", "acceptedAnswer": {"@type": "Answer", "text": "You enter your services, rates and quoting rules in Business Settings. It quotes only from those. If a request does not fit them, it hands the lead to you instead of guessing."}}, {"@type": "Question", "name": "Where do my enquiries come from?", "acceptedAnswer": {"@type": "Answer", "text": "You connect your email inbox and your WhatsApp Business number, and you can send in enquiries from your website form. They all land in one place."}}, {"@type": "Question", "name": "What happens when the AI is not sure?", "acceptedAnswer": {"@type": "Answer", "text": "It stops and flags the enquiry for you, with the reason, for example a complaint, a very large job, or missing details. Nothing is sent until a person has looked."}}, {"@type": "Question", "name": "How much does Humarains cost?", "acceptedAnswer": {"@type": "Answer", "text": "There is a free plan with 10 AI replies a month, then Starter at $99, Growth at $249 and Pro at $449 per month, with two months free on yearly billing. Google Calendar booking is on every paid plan; automatic follow-ups start on Growth; Pro includes 2,000 AI replies and 2,000 WhatsApp messages a month."}}, {"@type": "Question", "name": "Do messages my customers send count toward the limits?", "acceptedAnswer": {"@type": "Answer", "text": "No. The limits count the messages Humarains sends for you in a month, not the messages customers send to you."}}, {"@type": "Question", "name": "How is Humarains different from GoHighLevel?", "acceptedAnswer": {"@type": "Answer", "text": "Humarains is a focused agent for email and WhatsApp enquiries, quoting from your own prices and booking into Google Calendar, with little setup. GoHighLevel is a larger all-in-one platform with more channels and invoicing that you build and maintain yourself. Humarains does not do invoicing, SMS or voice."}}, {"@type": "Question", "name": "What happens when I reach my monthly limit?", "acceptedAnswer": {"@type": "Answer", "text": "On any paid plan you can buy a pack of 100 extra AI replies or WhatsApp messages for $29, or move up a plan. Packs are used after your monthly allowance and do not expire. On the Free plan, replies pause until next month."}}, {"@type": "Question", "name": "Can I cancel?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, at any time from your billing page. You keep access until the end of the period you paid for, and your enquiries and settings are kept if you come back. Yearly plans renew automatically, with an email reminder first; unused months are not refunded, but you can get a full refund of your first yearly payment within 14 days if you have used the Service lightly."}}]}</script>
+<style>
+:root{--ink:#10241d;--ink-2:#4c5f57;--ink-3:#71827b;--paper:#fbfcfb;--mist:#edf2ee;--line:#d9e2dc;--lime:#d9f36b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid #3f8f5f;outline-offset:3px}
+.w{max-width:1160px;margin:0 auto;padding:0 28px}
+header .w{display:flex;align-items:center;justify-content:space-between;height:84px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:19px;text-decoration:none}
+.brand img{width:26px;height:26px}
+nav{display:flex;gap:32px;align-items:center;font-size:15px}
+nav a{text-decoration:none}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:13px 22px;border-radius:4px;font-weight:600;font-size:15px}
+.btn-quiet{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
+.btn-block{display:block;text-align:center}
+h1,h2{font-weight:300;letter-spacing:-.045em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(46px,7.4vw,104px);max-width:11em;padding:56px 0 40px}
+h2{font-size:clamp(34px,4.6vw,60px)}
+.intro{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end;padding-bottom:56px}
+.intro p{font-size:19px;color:var(--ink-2);max-width:31em}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.night{background:var(--ink);color:#fff;border-radius:8px;padding:clamp(28px,6vw,80px)}
+.night ol{list-style:none;max-width:860px;margin:0 auto}
+.night li{display:grid;grid-template-columns:110px 1fr;gap:24px;padding:22px 0;border-top:1px solid rgba(255,255,255,.14)}
+.night time{color:#9db3a9;font-size:14px;font-variant-numeric:tabular-nums;padding-top:5px}
+.night p{font-size:clamp(19px,2.4vw,30px);font-weight:300;letter-spacing:-.02em;line-height:1.3}
+.night b{display:block;font-size:13px;font-weight:600;color:#9db3a9;margin-bottom:4px}
+.night .hm b,.night .end p{color:var(--lime)}
+.night small{display:block;text-align:center;color:#9db3a9;margin-top:24px}
+section{padding:128px 0 0}
+.split{display:grid;grid-template-columns:1fr 1.35fr;gap:64px;align-items:start}
+.split>div>p{color:var(--ink-2);margin-top:20px;max-width:24em}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:72px 1fr;padding:28px 0;border-top:1px solid var(--line)}
+.steps li:before{content:counter(s);font-size:40px;font-weight:200;line-height:1}
+.steps h3,.grid h3{font-size:21px;font-weight:600;letter-spacing:-.02em;grid-column:2}
+.steps p{grid-column:2;color:var(--ink-2);margin-top:6px}
+.band{background:var(--mist);margin-top:128px;padding:112px 0}
+.grid{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);column-gap:48px;margin-top:56px}
+.grid li{border-top:1px solid var(--ink);padding:22px 0 44px}
+.grid p{color:var(--ink-2);margin-top:8px}
+.price-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:48px}
+.bill-toggle{display:flex;gap:24px}
+.bill-toggle button{background:none;border:0;border-bottom:2px solid transparent;font:inherit;font-weight:600;color:var(--ink-3);padding:6px 0;cursor:pointer}
+.bill-toggle button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.bill-toggle small{margin-left:8px;font-weight:400}
+.bill-thumb{display:none}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.plan{padding:40px 32px;display:flex;flex-direction:column}
+.plan+.plan{border-left:1px solid var(--line)}
+.plan-rec{background:var(--ink);color:#fff}
+.plan-rec .btn{background:var(--lime);color:var(--ink)}
+.plan-name{font-size:22px}
+.plan-price{margin-top:24px}
+.plan-price strong{font-size:64px;font-weight:200;letter-spacing:-.05em;margin-right:10px}
+.plan-bill{font-size:13px;opacity:.7}.plan-bill em{display:block;font-style:normal}
+.plan-limit{font-weight:600;margin-top:24px}
+.plan ul{list-style:none;margin:16px 0 32px;flex:1}
+.plan li{padding:11px 0;border-top:1px solid rgba(125,150,140,.3);font-size:15px}
+.plan li svg{width:15px;height:15px;vertical-align:-2px;margin-right:10px}
+.plan li.off{opacity:.5}
+.fine{font-size:13px;color:var(--ink-3);max-width:70em;margin-top:20px}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:24px 40px 24px 0;font-size:19px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:0;font-weight:200;font-size:28px;top:17px}
+details[open] summary:after{content:"\2212"}
+details p{color:var(--ink-2);padding:0 40px 26px 0}
+.close{text-align:center;background:var(--lime);border-radius:8px;padding:96px 28px}
+.close h2{margin-bottom:32px}
+footer .w{display:flex;flex-wrap:wrap;gap:16px 32px;padding-top:56px;padding-bottom:48px;font-size:14px;color:var(--ink-2)}
+footer a:last-child{margin-left:auto}
+@media(max-width:860px){
+nav a:not(.btn):not([href="login.html"]){display:none}
+nav{gap:18px}
+.intro,.split,.plans{grid-template-columns:1fr}
+.grid{grid-template-columns:1fr 1fr;column-gap:24px}
+.plan+.plan{border-left:0;border-top:1px solid var(--line)}
+section{padding-top:88px}.band{margin-top:88px;padding:72px 0}
+}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.night li{grid-template-columns:1fr;gap:4px}footer a:last-child{margin-left:0}}
+</style>
+<style>
+.dark{background:#000;color:#fff}
+.hero{min-height:100svh;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.hero header,.hero .copy,.hero svg{position:relative;z-index:1}
+header .btn{background:#fff;color:#000}
+.hero .brand img{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+.hero header{z-index:2}
+.arc{position:absolute!important;z-index:0!important;left:0;bottom:0;width:100%;height:62%;overflow:visible}
+.arc path{fill:none;stroke:url(#g);stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s .5s cubic-bezier(.6,0,.2,1) forwards}
+.arc .core{stroke-width:3}
+@keyframes draw{to{stroke-dashoffset:0}}
+.copy{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 24px 18vh}
+.copy h1{padding:0;max-width:13em;font-size:clamp(42px,6.6vw,96px);opacity:0;animation:up 1.4s 1.3s forwards}
+.copy h1 span{display:block;background:linear-gradient(90deg,#b8f58a,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+.copy p,.copy .actions{margin-top:28px;opacity:0;animation:up 1.2s 2s forwards}
+.copy p{color:#a9b5ad;max-width:32em;font-size:18px}
+.copy .btn{background:#d9f7b0;color:#000}.copy .btn-quiet{background:none;color:#fff}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.story{height:560vh;padding:0;position:relative}
+.stage{position:sticky;top:0;height:100svh;display:flex;align-items:center;overflow:hidden}
+.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 110%,#d9f7b0,#3d6b4a 40%,transparent 72%);opacity:var(--dawn,0)}
+.stage .w{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;width:100%}
+.beats{display:grid}.beat{grid-area:1/1;opacity:0;transform:translateY(30px);transition:.6s}
+.beat.on{opacity:1;transform:none}
+.beat strong{display:block;font-size:clamp(56px,8vw,120px);font-weight:200;letter-spacing:-.05em;line-height:1}
+.beat h2{font-size:clamp(28px,3.4vw,44px);margin:18px 0 12px}.beat p{color:#c3cfc7;max-width:26em}
+.chat{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;min-height:380px}
+.chat div{max-width:85%;padding:14px 18px;border-radius:14px 14px 14px 3px;background:#1a1f1c;display:none;animation:up .6s both}
+.chat div.me{align-self:flex-end;background:#d9f7b0;color:#08130b;border-radius:14px 14px 3px 14px}
+.chat div.on{display:block}
+.chat div.later{animation-delay:.7s}
+.try{padding:128px 0}.try h2{max-width:12em}
+.asks{display:flex;flex-wrap:wrap;gap:0 32px;margin:40px 0 32px}
+.asks button{background:none;border:0;border-bottom:1px solid #3a443e;color:#a9b5ad;font:inherit;font-size:18px;padding:12px 0;cursor:pointer}
+.asks button[aria-pressed=true]{color:#d9f7b0;border-color:#d9f7b0}
+#answer{font-size:clamp(24px,3.2vw,40px);font-weight:300;letter-spacing:-.02em;line-height:1.3;max-width:22em;min-height:4em}
+.try small{color:#71827b}
+.lit{background:radial-gradient(420px at var(--x,-500px) var(--y,-500px),#d9f36b55,transparent 70%),var(--mist)}
+@media(max-width:860px){.arc{height:28%}.stage .w{grid-template-columns:1fr;gap:28px}.chat{min-height:270px;font-size:15px}.try{padding:88px 0}}
+@media(prefers-reduced-motion:reduce){.arc path,.copy h1,.copy p,.copy .actions{animation:none;opacity:1;stroke-dashoffset:0}}
+</style>
+<style>
+.feat-night,#pricing{position:relative}
+.cards{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+.card,.plan{position:relative;background:radial-gradient(320px at var(--x,-400px) var(--y,-400px),#b8f58a26,transparent 70%),#0b0f0d;border:1px solid #1f2a24;border-radius:14px;transition:border-color .25s,transform .25s}
+.card{padding:28px;display:flex;flex-direction:column}
+.card.wide{grid-column:span 2}
+.card:hover,.plan:hover{border-color:#b8f58a80;transform:translateY(-4px)}
+.card b{display:block;min-height:110px;font-size:clamp(22px,2.2vw,32px);font-weight:200;letter-spacing:-.03em;line-height:1.15;background:linear-gradient(90deg,#b8f58a,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card s{color:#5d6b62}
+.card h3{font-size:20px;font-weight:600}.card p{color:#a9b5ad;margin-top:6px;font-size:15px}
+#pricing{padding-bottom:128px}
+#pricing .bill-toggle button{color:#7f8d84}
+#pricing .bill-toggle button[aria-pressed=true]{color:#d9f7b0;border-color:#d9f7b0}
+#pricing .plans{border:0;overflow:visible;gap:16px}
+#pricing .plan+.plan{border:1px solid #1f2a24}
+#pricing .plan+.plan:hover{border-color:#b8f58a80}
+#pricing .plan-rec,#pricing .plan-rec:hover{border-color:#b8f58a;background:radial-gradient(130% 60% at 50% 0,#b8f58a38,transparent 70%),#0b0f0d;box-shadow:0 -12px 60px -20px #b8f58a80}
+#pricing .btn{color:#fff}
+#pricing .plan-rec .btn{background:#d9f7b0;color:#000}
+#pricing .fine{color:#7f8d84}
+@media(max-width:860px){.cards{grid-template-columns:1fr 1fr}#pricing{padding-bottom:88px}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.card.wide{grid-column:auto}.card b{min-height:72px}}
+@media(prefers-reduced-motion:reduce){.card,.plan{transition:none}}
+</style>
+<link rel="stylesheet" href="/site.css?v=2">
+<style>
+/* Rounded (pill) buttons on the landing page */
+html:root body:not(#_a):not(#_b) :is(.btn,.asks button,.bill-toggle button){border-radius:999px}
+html:root body:not(#_a):not(#_b) :is(.asks,.bill-toggle){gap:12px}
+html:root body:not(#_a):not(#_b) :is(.asks button,.bill-toggle button){padding:10px 20px}
+/* Dark text on the green chat bubbles; site.css forces white on all divs */
+html:root body:not(#_a):not(#_b):not(#_c) .chat div.me{color:#08130b!important}
+</style>
+<style>
+/* Lift-off footer: the page slides up to uncover the footer underneath */
+html:root body:not(#_a):not(#_b):not(#_c) >.hero,html:root body:not(#_a):not(#_b):not(#_c) >main{position:relative;z-index:1;background-color:#000!important}
+html:root body:not(#_a):not(#_b):not(#_c) >main{padding-bottom:96px;border-radius:0 0 40px 40px;box-shadow:0 24px 60px -12px rgba(184,245,138,.28)!important}
+html:root body:not(#_a):not(#_b):not(#_c) >footer{position:sticky;bottom:0;z-index:0;margin-top:-40px;padding-top:40px;background-color:#0b1710!important}
+footer .big{display:block;max-width:1160px;margin:0 auto;padding:0 28px 24px;font-size:clamp(56px,15vw,190px);font-weight:200;letter-spacing:-.05em;line-height:1}
+@media(max-height:480px){html:root body:not(#_a):not(#_b):not(#_c) >footer{position:relative}}
+</style>
+<style>
+/* Screen-size fixes */
+nav a{white-space:nowrap}
+.copy .actions{justify-content:center}
+@media(max-width:420px){
+header .w{padding:0 18px}
+nav{gap:14px;font-size:14px}
+header .btn{padding:10px 16px;font-size:14px}
+.brand{font-size:17px}
+}
+/* short, narrow phones */
+@media(max-width:560px) and (max-height:700px){
+header .w{height:68px}
+.copy{padding:12px 20px 48px}
+.copy h1{font-size:36px}
+.copy p{font-size:16px;margin-top:18px}
+.copy .actions{margin-top:20px}
+.stage .w{gap:16px}
+.beat strong{font-size:42px}
+.beat h2{font-size:22px;margin:8px 0 6px}
+.beat p{font-size:14px}
+.chat{min-height:0;gap:8px;font-size:13px}
+.chat div{padding:9px 13px}
+}
+/* phones held sideways: keep the story side by side so it fits */
+@media(max-height:500px) and (orientation:landscape){
+header .w{height:64px}
+.copy{padding:8px 24px 40px}
+.copy h1{font-size:38px}
+.copy p{font-size:15px;margin-top:14px}
+.copy .actions{margin-top:16px}
+.stage .w{grid-template-columns:1fr 1fr;gap:28px}
+.beat strong{font-size:40px}
+.beat h2{font-size:22px;margin:8px 0 6px}
+.beat p{font-size:14px}
+.chat{min-height:0;gap:8px;font-size:13px}
+.chat div{padding:8px 12px}
+.arc{height:22%}
+}
+/* tablets: no holes in the feature grid */
+@media(min-width:561px) and (max-width:860px){.card.wide{grid-column:auto}.card.wide:last-child{grid-column:span 2}}
+/* keep price and billing labels from breaking on the smallest phones */
+@media(max-width:380px){
+.plan-price{white-space:nowrap}
+.plan-price strong{font-size:52px}
+html:root body:not(#_a):not(#_b) .bill-toggle button{padding:10px 14px;font-size:14px;white-space:nowrap}
+}
+/* large monitors */
+@media(min-width:1800px) and (min-height:900px){
+.w{max-width:1440px}
+nav{font-size:18px}
+.brand{font-size:23px}
+.copy h1{font-size:128px}
+.copy p{font-size:23px}
+.copy .btn{font-size:18px;padding:16px 30px}
+.beat p,.chat{font-size:20px}
+.beat strong{font-size:150px}
+.beat h2{font-size:56px}
+}
+</style>
+<style>
+/* footer: pill buttons, heavier brand name */
+footer .w{align-items:center;gap:12px}
+footer .w>span{font-weight:700;margin-right:20px}
+html:root body:not(#_a):not(#_b):not(#_c) footer .w a{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border:1px solid rgba(255,255,255,.3);border-radius:999px;color:#fff!important;font-weight:600;text-decoration:none!important;transition:background .15s,border-color .15s}
+html:root body:not(#_a):not(#_b):not(#_c) footer .w a:hover{border-color:#b8f58a;background:rgba(255,255,255,.08)}
+html:root body:not(#_a):not(#_b):not(#_c) footer .w a:focus-visible{outline:2px solid #b8f58a;outline-offset:3px}
+html:root body:not(#_a):not(#_b):not(#_c) footer .w a[href^="mailto:"]{background:#fff!important;border-color:#fff;color:#000!important}
+html:root body:not(#_a):not(#_b):not(#_c) footer .w a[href^="mailto:"]:hover{background:#b8f58a!important;border-color:#b8f58a}
+html:root body:not(#_a):not(#_b):not(#_c) footer .big{font-weight:600}
+@media(max-width:640px){footer .w>span{width:100%}}
+</style>
+</head>
+<body>
+<div class="dark hero">
+<header><div class="w"><a class="brand" href="/"><img src="logo.png" alt="">Humarains</a>
+<nav aria-label="Main"><a href="#how">How it works</a><a href="#features">Product</a><a href="#pricing">Pricing</a><a href="login.html">Sign in</a><a class="btn" href="signup.html">Get started</a></nav></div></header>
+<svg class="arc" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g"><stop stop-color="#3f9a4d" stop-opacity=".45"/><stop offset=".2" stop-color="#5cbf58"/><stop offset=".5" stop-color="#fff"/><stop offset=".8" stop-color="#5cbf58"/><stop offset="1" stop-color="#3f9a4d" stop-opacity=".45"/></linearGradient></defs>
+<path class="core" pathLength="1" d="M-10 470C280 263 920 263 1210 470"/></svg>
+<div class="copy"><h1>Your enquiry arrives at night.<span>We answer in seconds.</span></h1>
+<p>An AI agent for local service businesses that replies <span data-wa-text data-wa-text-hide="by email">by email and WhatsApp</span>, quotes your prices and books the job.</p>
+<div class="actions"><a class="btn" href="signup.html">Start free</a><a class="btn btn-quiet" href="#how">Watch the night unfold</a></div></div></div>
+<main>
+<section class="dark story" id="how"><div class="stage"><div class="w"><div class="beats"><div class="beat on"><strong>9:42 PM</strong><h2>A message lands.</h2><p>You’re off the clock. The customer wants an answer now.</p></div><div class="beat"><strong>Seconds later</strong><h2>Humarains replies.</h2><p>It quotes from your price list and offers times.</p></div><div class="beat"><strong>10:02 AM</strong><h2>It follows up.</h2><p>They went quiet. On Growth and Pro, it checks in so you don’t have to.</p></div><div class="beat"><strong>10:15 AM</strong><h2>The job is booked.</h2><p>It goes into your Google Calendar. If plans change, they can reply with a new time.</p></div></div><div><div class="chat"><div class=" on" data-n="0">How much to service a gas water heater? Ours is about 9 years old.</div><div class="me" data-n="1">Hi Luca, a full service is $890 including parts. Friday 10:00 am or Monday 8:00 am?</div><div class="" data-n="1">Let me check with my partner first.</div><div class="me" data-n="2">Did you get a chance to talk it over? Happy to hold Friday at 10:00 am.</div><div class="" data-n="3">Yes please, Friday works!</div><div class="me" data-n="3">Booked for Friday, 10:00 am.</div></div><small>Example with illustrative prices.</small></div></div></div></section>
+<section class="dark try"><div class="w"><h2>Now you be the customer.</h2><div class="asks"><button type="button" aria-pressed="false" data-a="Hi! A full service is $890 including parts. Would Friday at 10:00 am or Monday at 8:00 am suit you?">Ask a price</button><button type="button" aria-pressed="false" data-a="Done. Your booking is now on Monday at 3:00 pm.">Move a booking</button><button type="button" aria-pressed="false" data-a="Nothing is sent. This one goes to the owner’s Review list, with the reason attached.">Make a complaint</button></div><p id="answer" aria-live="polite">Pick a message and see what happens.</p><small>A scripted example of paid plans with automatic replies.</small></div></section>
+<section class="dark feat-night" id="features"><div class="w"><h2>Everything it does while you sleep.</h2>
+<ul class="cards">
+<li class="card"><b aria-hidden="true">Re: Water heater service</b><h3>Email</h3><p>Connects to your own inbox and answers from your own address.</p></li>
+<li class="card wide" data-whatsapp-feature><b aria-hidden="true">9:42 PM, replied</b><h3>WhatsApp</h3><p>Replies through your own number within seconds, day or night.</p></li>
+<li class="card"><b aria-hidden="true">$80 to $110</b><h3>Quotes</h3><p>Price ranges come from your own price list, never from a guess.</p></li>
+<li class="card"><b aria-hidden="true">Fri 10:00 am</b><h3>Booking</h3><p>On paid plans, offers free times and puts the job into Google Calendar.</p></li>
+<li class="card wide"><b aria-hidden="true"><s>Fri 10:00</s> Mon 3:00</b><h3>Rescheduling</h3><p>A customer replies with a new time. If it’s free, the booking moves.</p></li>
+<li class="card"><b aria-hidden="true">Day 1, 3, 7</b><h3>Follow-ups</h3><p>Checks in on day 1, 3 and 7, and stops the moment they reply.</p></li>
+<li class="card"><b aria-hidden="true">Waiting for you</b><h3>Handover</h3><p>Large or unusual jobs wait for you, with the reason attached.</p></li>
+<li class="card"><b aria-hidden="true">“What happened today?”</b><h3>Owner updates</h3><p>See what the agent did and give it tasks from your phone.</p></li>
+<li class="card wide"><b aria-hidden="true">Quiet lead, back</b><h3>Recovery</h3><p>Wins back quiet leads, only with the actions and limits you set.</p></li>
+</ul></div></section>
+<section id="pricing" class="dark"><div class="w"><div class="price-head"><h2>Simple pricing</h2><div class="bill-wrap"><div class="bill-toggle" role="group" aria-label="Billing period" data-mode="monthly"><span class="bill-thumb" aria-hidden="true"></span><button type="button" data-bill="monthly" aria-pressed="true">Monthly</button><button type="button" data-bill="annual" aria-pressed="false">Yearly<small>2 months free</small></button></div></div></div>
+<div class="plans">
+      <article class="plan">
+        <div class="plan-top"><h3 class="plan-name">Starter</h3></div>
+        <div class="plan-price" data-m="99" data-y="990"><strong>$99</strong><span>per month</span></div>
+        <p class="plan-bill" aria-live="polite">Billed monthly</p>
+        <p class="plan-limit">100 AI replies a month</p>
+        <ul>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replies go out automatically; risky chats are held for you</li>
+          <li data-whatsapp-feature><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>WhatsApp, 100 messages a month</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Google Calendar booking</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Campaigns to up to 25 people</li>
+          <li class="off"><svg viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>No automatic follow-ups</li>
+          <li class="off"><svg viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>No workflows</li>
+        </ul>
+        <a class="btn btn-quiet btn-block" href="signup.html">Get started</a>
+      </article>
+
+      <article class="plan plan-rec">
+        <div class="plan-top"><h3 class="plan-name">Growth</h3></div>
+        <div class="plan-price" data-m="249" data-y="2490"><strong>$249</strong><span>per month</span></div>
+        <p class="plan-bill" aria-live="polite">Billed monthly</p>
+        <p class="plan-limit">500 AI replies a month</p>
+        <ul>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Autopilot campaigns to past customers</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Automatic follow-ups until they reply</li>
+          <li data-whatsapp-feature><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>WhatsApp, 750 messages a month</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Starter</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>5 workflows with branching and AI steps</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Campaigns to up to 100 people</li>
+        </ul>
+        <a class="btn btn-block" href="signup.html">Get started</a>
+      </article>
+
+      <article class="plan">
+        <div class="plan-top"><h3 class="plan-name">Pro</h3></div>
+        <div class="plan-price" data-m="449" data-y="4490"><strong>$449</strong><span>per month</span></div>
+        <p class="plan-bill" aria-live="polite">Billed monthly</p>
+        <p class="plan-limit">2,000 AI replies a month</p>
+        <ul>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Growth</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>2,000 WhatsApp messages and unlimited workflows</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lead scoring on every enquiry</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Deal insights: stalled deals, objections, next step</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Campaigns to up to 500 people</li>
+          <li><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority support</li>
+        </ul>
+        <a class="btn btn-quiet btn-block" href="signup.html">Get started</a>
+      </article>
+    </div>
+<p class="fine">Prices are in US dollars. Yearly billing is paid once a year, gives two months free (Starter $990, Growth $2,490, Pro $4,490) and renews each year until you cancel; unused months are not refunded, with a 14-day money-back window on your first yearly payment. See the <a href="terms.html#plans">Terms</a>. If you reach your monthly limit on any paid plan, buy 100 extra replies or WhatsApp messages for $29, no upgrade needed. There is also a free plan with 10 AI replies a month.</p></div></section>
+<section id="faq"><div class="w split"><div><h2>Questions owners ask</h2></div><div>
+<details>
+        <summary>Can customers change their booking?</summary>
+        <p>Yes, with automatic replies on. They reply with a new day and time. If it fits your hours, notice period and calendar, the booking moves. If not, it comes to you.</p>
+      </details>
+<details>
+        <summary>Will it send things I have not seen?</summary>
+        <p>On paid plans you can let routine replies go out on their own, so customers are not left waiting. When something needs a person, such as a complaint, an unusual request or a job above your size limit, Humarains stops, holds the conversation in Review, and waits for you. You can also pause the AI on any chat and reply yourself from the Inbox.</p>
+      </details>
+<details>
+        <summary>How does it know my prices?</summary>
+        <p>You enter your services, rates and quoting rules in Business Settings. It quotes only from those. If a request does not fit them, it hands the lead to you instead of guessing.</p>
+      </details>
+<details>
+        <summary>Where do my enquiries come from?</summary>
+        <p>You connect your email inbox<span data-whatsapp-feature> and your WhatsApp Business number</span>, and you can send in enquiries from your website form. They all land in one place.</p>
+      </details>
+<details>
+        <summary>What happens when the AI is not sure?</summary>
+        <p>It stops and flags the enquiry for you, with the reason, for example a complaint, a very large job, or missing details. Nothing is sent until a person has looked.</p>
+      </details>
+<details>
+        <summary>How much does Humarains cost?</summary>
+        <p>There is a free plan with 10 AI replies a month, then Starter at $99, Growth at $249 and Pro at $449 per month, with two months free on yearly billing. Google Calendar booking is on every paid plan; automatic follow-ups start on Growth; Pro includes 2,000 AI replies and 2,000 WhatsApp messages a month.</p>
+      </details>
+<details>
+        <summary>Do messages my customers send count toward the limits?</summary>
+        <p>No. The limits count the messages Humarains sends for you in a month, not the messages customers send to you.</p>
+      </details>
+<details>
+        <summary>How is Humarains different from GoHighLevel?</summary>
+        <p>Humarains is a focused agent for email and WhatsApp enquiries, quoting from your own prices and booking into Google Calendar, with little setup. GoHighLevel is a larger all-in-one platform with more channels and invoicing that you build and maintain yourself. Humarains does not do invoicing, SMS or voice.</p>
+      </details>
+<details>
+        <summary>What happens when I reach my monthly limit?</summary>
+        <p>On any paid plan you can buy a pack of 100 extra AI replies or WhatsApp messages for $29, or move up a plan. Packs are used after your monthly allowance and do not expire. On the Free plan, replies pause until next month.</p>
+      </details>
+<details>
+        <summary>Can I cancel?</summary>
+        <p>Yes, at any time from your billing page. You keep access until the end of the period you paid for, and your enquiries and settings are kept if you come back. Yearly plans renew automatically, with an email reminder first; unused months are not refunded, but you can get a full refund of your first yearly payment within 14 days if you have used the Service lightly.</p>
+      </details>
+</div></div></section>
+<section><div class="w"><div class="close"><h2>Your next enquiry could arrive tonight.</h2><a class="btn" href="signup.html">Start free</a></div></div></section>
+</main>
+<footer><div class="w"><span>&copy; 2026 Humarains</span><a href="blog.html">Blog</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:hello@humarains.com">hello@humarains.com</a></div><span class="big" aria-hidden="true">Humarains</span></footer>
+<script>
+(function () {
+  var group = document.querySelector('.bill-toggle'); if (!group) return;
+  var btns = group.querySelectorAll('button');
+  function money(n) { return '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); }
+  function show(mode) {
+    var yearly = mode === 'annual';
+    group.setAttribute('data-mode', mode);
+    document.querySelectorAll('.plan-price[data-m]').forEach(function (p) {
+      var m = Number(p.dataset.m), y = Number(p.dataset.y);
+      p.querySelector('strong').textContent = money(yearly ? Math.ceil(y / 12) : m);
+      p.querySelector('span').textContent = 'per month';
+      var bill = p.parentNode.querySelector('.plan-bill');
+      if (bill) bill.innerHTML = yearly
+        ? 'Billed <b>' + money(y) + '</b> per year<em>Save ' + money(m * 12 - y) + ' a year</em>'
+        : 'Billed monthly';
+    });
+    btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-bill') === mode)); });
+    try { localStorage.setItem('hmBilling', mode); } catch (e) {}
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-bill')); }); });
+  var saved = null; try { saved = localStorage.getItem('hmBilling'); } catch (e) {}
+  if (saved === 'annual') show('annual');
+})();
+</script>
+<script>
+/* WhatsApp feature flag: hides WhatsApp copy everywhere if the server has WhatsApp switched off */
+(function () {
+  function applyWhatsAppHide() {
+    document.querySelectorAll('[data-whatsapp-feature]').forEach(function (el) { el.style.display = 'none'; });
+    document.querySelectorAll('[data-wa-text]').forEach(function (el) {
+      var alt = el.getAttribute('data-wa-text-hide');
+      if (alt) el.textContent = alt;
+    });
+    var meta = document.getElementById('metaDesc');
+    if (meta) meta.content = meta.content.replace(', replies via email and WhatsApp,', ', replies via email,').replace('email and WhatsApp', 'email');
+  }
+  fetch('/api/settings/public')
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (d && d.features && d.features.whatsapp === false) applyWhatsAppHide(); })
+    .catch(function () { /* fail open: show everything */ });
+})();
+</script>
+<script src="vendor/lenis.min.js"></script>
+<script>
+(function(){
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!calm&&window.Lenis){var l=new Lenis({anchors:true,virtualScroll:function(d){
+/* limit wheel and trackpad speed while the story is pinned */
+var s=document.querySelector('.story').getBoundingClientRect();
+if(d.event.type==='wheel'&&s.top<=0&&s.bottom>=innerHeight)d.deltaY=Math.max(-50,Math.min(50,d.deltaY));
+return true}});requestAnimationFrame(function r(t){l.raf(t);requestAnimationFrame(r)})}
+var story=document.querySelector('.story'),beats=story.querySelectorAll('.beat'),msgs=story.querySelectorAll('.chat div'),cur=-1;
+var want=0,wait;
+/* move one step at a time and hold each one long enough to read */
+function step(){if(wait||want===cur)return;
+var n=cur<0||calm?want:cur+(want>cur?1:-1),back=n<cur;cur=n;
+beats.forEach(function(b,i){b.classList.toggle('on',i===n)});
+msgs.forEach(function(m){var k=+m.dataset.n,on=k<=n&&k>=n-1;
+m.classList.toggle('later',!back&&k===n&&m.previousElementSibling!==null&&+m.previousElementSibling.dataset.n===n);
+m.classList.toggle('on',on)});
+if(!calm)wait=setTimeout(function(){wait=0;step()},1400)}
+function tick(){var box=story.getBoundingClientRect(),p=Math.min(1,Math.max(0,-box.top/(box.height-innerHeight)));
+want=Math.min(3,Math.floor(p*4));
+story.firstElementChild.style.setProperty('--dawn',Math.max(0,p-.4)*1.3);step()}
+addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);tick();
+/* keyboard users: uncover the footer when one of its links gets focus */
+document.querySelector('footer').addEventListener('focusin',function(){scrollTo(0,document.documentElement.scrollHeight)});
+var out=document.getElementById('answer'),asks=document.querySelectorAll('.asks button'),timer;
+asks.forEach(function(b){b.onclick=function(){asks.forEach(function(x){x.setAttribute('aria-pressed',x===b)});clearInterval(timer);
+var t=b.dataset.a,i=0;if(calm){out.textContent=t;return}timer=setInterval(function(){out.textContent=t.slice(0,i+=2);if(i>=t.length)clearInterval(timer)},24)}});
+document.querySelectorAll('.card,.plan').forEach(function(c){c.onpointermove=function(e){var r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}});
+})();
+</script>
+</body>
+</html>

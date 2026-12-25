@@ -1,0 +1,21 @@
+/* Review page: one readable column, a short intro beside Refresh, compact empty state, tidy message cards */
+html:root:root:root:root:root:root:root body.shell #view-humanreview.active{max-width:920px;width:100%;margin:0 auto}
+html:root:root:root:root:root:root:root body.shell #view-humanreview .lc-consent-header{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:12px;border:0!important;padding:0!important;margin:0 0 14px!important}
+#view-humanreview .lc-consent-header>div:first-child::before{content:"Messages your Agent has passed to you.";font-size:14px}
+html:root:root:root:root:root:root:root body.shell #view-humanreview .rv-section{flex:none!important;min-height:0!important;height:auto!important;padding:22px!important;margin:0 0 16px!important;border-radius:20px!important}
+html:root:root:root:root:root:root:root body.shell #view-humanreview .rv-head{margin:0 0 16px}
+html:root:root:root:root:root:root:root body.shell #view-humanreview .lc-empty{margin:0!important;padding:40px 20px 48px!important;min-height:0!important;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+html:root:root:root:root:root:root:root body.shell #view-humanreview .lc-empty-icon{width:56px;height:56px;padding:10px;margin:0 0 8px;border-radius:50%;border:1px solid #b8f58a!important;color:inherit;opacity:1}
+html:root:root:root:root:root:root:root body.shell #view-humanreview .lc-empty-title{font-size:18px;font-weight:600;margin:0}
+html:root:root:root:root:root:root:root body.shell #view-humanreview :is(.lc-human-card,.lc-consent-card){border:1px solid #363636;border-radius:16px!important;overflow:hidden;margin:0 0 14px!important}
+html:root:root:root:root:root:root:root body.shell #view-humanreview :is(.lc-human-card-head,.lc-consent-card-head){display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px 18px!important;border-bottom:1px solid #363636}
+html:root:root:root:root:root:root:root body.shell #view-humanreview :is(.lc-human-compose,.lc-consent-body){padding:16px 18px 18px!important}
+html:root:root:root:root:root:root:root body.shell #view-humanreview .rv-msg{border:1px solid #363636}
+html:root:root:root:root:root:root:root body.shell #view-humanreview .lc-human-compose-label{font-size:13px;font-weight:600;margin:0 0 8px;text-transform:none;letter-spacing:0}
+html:root:root:root:root:root:root:root body.shell #view-humanreview :is(.lc-human-subject-input,.lc-human-reply-textarea){display:block;width:100%;box-sizing:border-box;padding:11px 14px!important;border-radius:12px!important;font:inherit;font-size:14px;margin:0 0 8px}
+html:root:root:root:root:root:root:root body.shell #view-humanreview .lc-human-reply-textarea{min-height:130px;line-height:1.55;resize:vertical}
+html:root:root:root:root:root:root:root body.shell #view-humanreview :is(.lc-consent-header,.lc-empty){background:transparent!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root body.shell #view-humanreview .lc-empty{border:0!important}
+html:root:root:root:root:root:root:root body.shell #view-humanreview :is(.lc-human-card,.lc-consent-card){width:100%!important;max-width:none!important;box-sizing:border-box;border:1px solid #363636!important}
+/* one full-width card per row */
+html:root:root:root:root:root:root:root body.shell #view-humanreview :is(#humanReviewBody,#consentQueueBody){display:block!important;width:100%!important;max-width:none!important;columns:auto!important}

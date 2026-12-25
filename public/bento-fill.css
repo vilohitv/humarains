@@ -1,0 +1,66 @@
+/* Desktop: every tab's cards cover the screen, with no blank area beside or below them */
+@media(min-width:901px){
+  html body.shell .lc-view.active:where(:not(#view-home):not(#view-inbox)){display:flex;flex-direction:column;min-height:100%;max-width:none}
+  html body.shell .lc-view.active:where(:not(#view-home)) > *{flex-shrink:0}
+
+  html body.shell #view-new.active > #view-new-content,
+  html body.shell #view-pending.active > div,
+  html body.shell #view-closed.active > div,
+  html body.shell #view-workflows.active > #view-workflows-content,
+  html body.shell #view-knowledge.active > #view-knowledge-content{flex:1 0 auto;display:flex;flex-direction:column}
+  html body.shell .lc-view.active .lc-leads-table,
+  html body.shell #view-humanreview.active > .rv-section,
+  html body.shell #view-workflows-content > :last-child,
+  html body.shell #view-knowledge-content > #kbList{flex:1 0 auto}
+  html body.shell #humanReviewBody,
+  html body.shell #kbList{display:flex;flex-direction:column}
+  html body.shell #view-humanreview .rv-section{display:flex;flex-direction:column}
+  html body.shell #humanReviewBody,
+  html body.shell #view-humanreview .lc-empty,
+  html body.shell #view-workflows .lc-empty,
+  html body.shell #view-knowledge .lc-empty{flex:1;justify-content:center}
+
+
+  html body.shell #view-support.active > #supportRoot{flex:1 0 auto;display:flex;flex-direction:column}
+  html body.shell #supportRoot .sp{flex:1;display:flex;flex-direction:column}
+  html body.shell #view-support .sp-cols{flex:1 0 auto;align-items:stretch}
+
+  html body.shell #view-ingest.active .lc-ingest-form{flex:1 0 auto;display:flex;flex-direction:column;width:100%;max-width:none;margin:0}
+  html body.shell #view-ingest .lc-field:has(textarea){flex:1;display:flex;flex-direction:column}
+  html body.shell #view-ingest textarea{flex:1}
+
+
+  html body.shell #view-account.active{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;align-content:stretch;gap:12px}
+  html body.shell #view-account.active > *{margin:0;max-width:none;width:auto}
+}
+@media(min-width:901px){
+  html body.shell #view-account.active,
+  html body.shell #view-ingest.active,
+  html body.shell #view-performance.active{max-width:none !important;width:100% !important}
+  html body.shell #view-ingest .lc-ingest-form,
+  html body.shell #view-performance.active > *,
+  html body.shell #view-performance.active > * > :last-child{max-width:none !important;width:100% !important}
+}
+@media(min-width:901px){ html body.shell #view-payment.active > :not(.lc-pricing-grid):first-child{align-self:flex-start} }
+@media(min-width:901px){
+  html body.shell #view-performance .perf-note{max-width:none !important;width:100% !important;box-sizing:border-box}
+  html body.shell #view-payment.active > *{align-self:stretch}
+  html body.shell #view-payment.active > :first-child{align-self:flex-start}
+}
+@media(min-width:901px){ html body.shell #view-payment.active > :has(> .bt-opt){align-self:flex-start} }
+
+/* Review: one card per waiting chat, with the conversation above the reply box */
+#humanReviewBody .rv-thread{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;margin-bottom:14px}
+#humanReviewBody .rv-msg{max-width:85%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;flex-shrink:0}
+#humanReviewBody .rv-msg.in{align-self:flex-start;background:#f0f0f3}
+#humanReviewBody .rv-msg.out{align-self:flex-end;background:#0e0e10;color:#fff}
+@media(min-width:1100px){ html body.shell #humanReviewBody:has(.lc-human-card){display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;align-items:start} }
+/* Chats waiting for you come first; the drafts card only shows when it has something in it */
+html body.shell #view-humanreview .rv-section:has(#humanReviewBody){order:1}
+html body.shell #view-humanreview .rv-section:not(:has(#humanReviewBody)){order:2}
+html body.shell #view-humanreview .rv-section:not(:has(#humanReviewBody)):has(.lc-empty){display:none}
+/* The layout rules above set display, which would otherwise override the hidden attribute while drafts load */
+html body.shell #view-humanreview #reviewApprovals[hidden]{display:none}
+
+/* Leads: the table is only as tall as its rows. */
+html body.shell #view-leads.active > .lc-leads-table{flex:0 0 auto !important}

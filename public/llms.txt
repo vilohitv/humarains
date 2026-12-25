@@ -1,0 +1,29 @@
+# Humarains
+
+> Humarains is an AI agent that handles enquiries and bookings for local service businesses (electricians, plumbers, HVAC, cleaners and similar trades). It replies to new enquiries by email and WhatsApp within seconds, quotes from the owner's own price list, follows up automatically, and books jobs into Google Calendar. Unusual, large or risky enquiries are held for the owner to review before anything is sent.
+
+## Key facts
+- Channels: email and WhatsApp. Owners can also manage the agent from Telegram.
+- Quoting: only from services and rules the owner enters; it does not invent prices.
+- Handover: complaints, very large jobs and missing details are held in Review.
+- Follow-ups: Day 1, 3 and 7, stopping when the customer replies (Growth and Pro).
+- Booking: Google Calendar with reschedule (all paid plans).
+- Not included: invoicing, job costing, SMS, voice calls.
+- Limits count messages Humarains sends, not messages customers send.
+
+## Plans (US dollars; yearly billing is two months free)
+- Free $0: 10 AI replies a month
+- Starter $99 a month ($990 a year): 100 AI replies, 100 WhatsApp messages, automatic replies, Google Calendar booking; no automatic follow-ups or workflows
+- Growth $249 a month ($2,490 a year): 500 AI replies, 750 WhatsApp messages, automatic Day 1/3/7 follow-ups, 5 workflows, Autopilot
+- Pro $449 a month ($4,490 a year): 2,000 AI replies, 2,000 WhatsApp messages, unlimited workflows, lead scoring, deal insights, priority support
+- Extra packs: on any paid plan, 100 extra AI replies or WhatsApp messages for $29; packs do not expire
+
+## Pages
+- [Pricing, plans and limits](https://humarains.com/humarains-pricing-and-limits.html)
+- [Humarains vs GoHighLevel](https://humarains.com/humarains-vs-gohighlevel.html)
+- [AI agent for electricians](https://humarains.com/ai-agent-for-electricians.html)
+- [AI sales agent vs chatbot](https://humarains.com/ai-sales-agent-vs-chatbot.html)
+- [Home](https://humarains.com/)
+- [Blog](https://humarains.com/blog.html)
+
+Last updated: 2026-12-14

@@ -1,0 +1,32 @@
+/* Site-wide theme: black, white text and borders, landing-page green. Loaded last on every public page. */
+:root{color-scheme:dark;--ink:#fff!important;--ink-2:rgba(255,255,255,.82)!important;--ink-3:rgba(255,255,255,.66)!important;--paper:#000!important;--mist:#0b0f0d!important;--line:rgba(255,255,255,.28)!important;--line-strong:rgba(255,255,255,.45)!important;--canvas:#000!important;--card:#0b0f0d!important;--bg:#000!important;--text:#fff!important;--accent:#b8f58a!important;--accent-ink:#b8f58a!important;--green:#b8f58a!important;--lime:#d9f7b0!important;--muted:rgba(255,255,255,.68)!important;--mute:rgba(255,255,255,.68)!important}
+html:root,html:root body:not(#_a):not(#_b){background:#000!important;color:#fff!important}
+html:root body:not(#_a):not(#_b) :is(h1,h2,h3,h4,h5,h6,p,li,td,th,dt,dd,label,small,strong,b,em,span,summary,blockquote,div,a,caption){color:#fff!important;-webkit-text-fill-color:currentColor!important}
+html:root body:not(#_a):not(#_b) :is(div,section,article,main,header,footer,nav,aside,table,thead,tbody,tr,th,td,ul,ol,li,form,details,summary,pre,blockquote,h1,h2,h3):not([id^=cc-]):not([class*=cc-]):not(.toggle,.toggle *,.pw-bar,.pw-bars *,.spinner-ring,.stage,.stage *,.chat *,.dot,.bar,.bar *,.modal-overlay,.sidebar-overlay){background-color:transparent!important;background-image:none!important;border-color:rgba(255,255,255,.28)!important;box-shadow:none!important}
+html:root body:not(#_a):not(#_b) :is(.answer,.card,.blog-card,.ob-card,.ob-choice,.ob-adv,.tile,.info-block,.callout,.toc,.toc-mobile,.note,.cta,.stat-card,.admin-card,.modal-box,.plan,#_x){background-color:#0b0f0d!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:20px!important}
+html:root body:not(#_a):not(#_b) :is(.site-header,.admin-header,.mobile-topbar,.ob-top,body>nav,#_x){background-color:#000!important}
+html:root body:not(#_a):not(#_b) :is(.admin-sidebar,.sidebar,#sidebar){background-color:#000!important}
+html:root body:not(#_a):not(#_b) .modal-overlay{background-color:rgba(0,0,0,.8)!important}
+html:root body:not(#_a):not(#_b) :is(.aside-chat,.ob-chat){background-color:#0b0f0d!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:20px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.bubble,.ob-bubble){background-color:#121915!important;border-radius:14px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.bubble.us,.ob-bubble.us){background-color:#d9f7b0!important;color:#08130b!important}
+html:root body:not(#_a):not(#_b) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea,#_x){background:#121915!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important}
+html:root body:not(#_a):not(#_b) input::placeholder,html:root body:not(#_a):not(#_b) textarea::placeholder{color:rgba(255,255,255,.55)!important}
+html:root body:not(#_a):not(#_b) :is(button,.btn,#_x):not([id^=cc-],.toggle,.pw-toggle,.forgot){background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.btn-submit,.btn-primary,.btn-nav-cta,.nav-actions .btn,.cta a,a.cta,.btn:not(.btn-quiet,.btn-google,.btn-nav-ghost),#_x){background:#d9f7b0!important;color:#08130b!important;border-color:#d9f7b0!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d) :is(.btn-submit,.btn-primary,.btn-nav-cta,.btn:not(.btn-quiet),a.cta,#_x) *{color:#08130b!important}
+html:root body:not(#_a):not(#_b) :is(article a,.legal-body a,.auth-footer a,.read-more,.forgot,.back-link,#_x):not(.btn,.cta){color:#b8f58a!important}
+html:root body:not(#_a):not(#_b) :is(a,button,input,select,textarea):focus-visible{outline:2px solid #b8f58a!important;outline-offset:2px}
+html:root body:not(#_a):not(#_b) :is(.noise-overlay,.grid-overlay,.hero-orb,.orb-1){display:none!important}
+html:root body:not(#_a):not(#_b) img[src*="logo.png"]{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+html:root body:not(#_a):not(#_b) :is([id^=cc-],[class*=cc-banner]){background-color:#0b0f0d!important;color:#fff!important;border-color:rgba(255,255,255,.28)!important}
+html:root body:not(#_a):not(#_b) :is(button[id^=cc-],.cc-btn){background:#d9f7b0!important;color:#08130b!important}
+html:root body:not(#_a):not(#_b) .legal-switch [aria-current]{background:#d9f7b0!important;color:#08130b!important}
+html:root body:not(#_a):not(#_b) :is(main.stage .card):has(.tiles){background:#0b0f0d!important;border:1px solid rgba(255,255,255,.28)!important}
+/* keep the landing page's gradient lettering */
+html:root body:not(#_a):not(#_b):not(#_c) .copy h1 span:not(#_d){background:linear-gradient(90deg,#b8f58a,#fff)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+html:root body:not(#_a):not(#_b):not(#_c) #features .card b:not(#_d),html:root body:not(#_a):not(#_b):not(#_c) .card>b:not(#_d){background:linear-gradient(90deg,#b8f58a,#fff)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+/* dark hover: older sheets turn these white, hiding the white label */
+html:root body:not(#_a):not(#_b):not(#_c) :is(.btn-google,.btn-nav-ghost):hover{background:#121915!important;border-color:#b8f58a!important}
+/* Back link on sign in / sign up: auth.css hover is near-white, which hid the white label */
+html:root body:not(#_a):not(#_b):not(#_c) .auth-back:hover{background:#1a1a1a!important;color:#fff!important}

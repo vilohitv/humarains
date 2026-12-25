@@ -1,0 +1,32 @@
+/* One theme for every dashboard page, taken from Home. Loaded last.
+   Type: 12 meta, 14 text and controls, 16 card titles, 20 section titles, 40 figures, 44 page title.
+   Space: 8 / 16 / 24. Radius: 24 cards, 14 fields, pill buttons. */
+:root{--t-gap:16px;--t-pad:24px;--t-r:24px;--t-field:14px;--t-ink:#0e0e10;--t-mute:#6f6f77;--t-line:#e8e8ed;--t-card:rgba(255,255,255,.82);--t-shadow:0 10px 30px -22px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.035)}
+html:root:root:root:root:root body.shell h1{font-size:44px;font-weight:300;letter-spacing:-.03em}
+html:root:root:root:root:root body.shell .date{font-size:12px}
+html:root:root:root:root:root body.shell .lc-main{font-size:14px;line-height:1.5}
+
+/* one card */
+html:root:root:root:root:root body.shell :is(.card:not(.c-g):not(.c-o),.lc-settings-section,.lc-stat,.perf-card,.perf-kpi,.wf-card,.wf-template,.rv-section,.sp-card,.lc-table-wrap,.wai-list-pane,.wai-pane){background:var(--t-card)!important;border:0!important;border-radius:var(--t-r)!important;box-shadow:var(--t-shadow)!important}
+html:root:root:root:root:root body.shell :is(.lc-settings-section,.perf-card,.perf-kpi,.wf-card,.wf-template,.rv-section,.sp-card){padding:var(--t-pad)!important}
+html:root:root:root:root:root body.shell :is(.lc-settings-section,.rv-section){margin:0 0 var(--t-gap)!important}
+html:root:root:root:root:root body.shell .lc-main :is(h2,h3,.lc-section-title,.lc-settings-title,.rv-title){font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+html:root:root:root:root:root body.shell .lc-main label{font-size:12px;font-weight:500;color:var(--t-mute)}
+
+/* fields and buttons */
+html:root:root:root:root:root body.shell .lc-main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){font-size:14px!important;border:1px solid var(--t-line)!important;border-radius:var(--t-field)!important;background:#fff!important}
+html:root:root:root:root:root body.shell .lc-main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select){min-height:44px}
+html:root:root:root:root:root body.shell :is(.lc-btn,.lc-btn-sm,.btn,.wai-send,.wai-ai,.wai-filter){font-size:14px!important;border-radius:99px!important}
+html:root:root:root:root:root body.shell :is(.lc-tab,.lc-tabs button){font-size:14px!important}
+html:root:root:root:root:root body.shell .lc-main :is(table th){font-size:12px;font-weight:500;color:var(--t-mute)}
+html:root:root:root:root:root body.shell .lc-main :is(table td){font-size:14px}
+
+
+/* plan cards sit on one line */
+html:root:root:root:root:root body.shell #view-payment :is([class*=plan-card],.lc-plan){transform:none!important}
+
+@media(max-width:900px){
+  :root{--t-pad:16px;--t-gap:12px;--t-r:20px}
+  html:root:root:root:root:root body.shell h1{font-size:28px}
+  html:root:root:root:root:root body.shell .lc-main :is(input,select,textarea){font-size:16px!important}
+}

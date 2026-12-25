@@ -1,0 +1,134 @@
+@media (hover: none) and (pointer: coarse){html{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button,
+a,
+[role="button"],
+.lc-lead-row,
+.wai-item{ -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.lc-filter-btn:hover,
+.lc-lead-row:hover,
+.wai-item:hover{ transform: none; }
+.wai-list,
+.lc-slideover-body{ -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }}
+@media (max-width: 760px){.lc-main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.lc-main select,
+.lc-main textarea,
+.lc-slideover input,
+.lc-slideover select,
+.lc-slideover textarea,
+.wf-slideover input,
+.wf-slideover select,
+.wf-slideover textarea,
+.wf-modal input,
+.wf-modal select,
+.wf-modal textarea,
+.lc-modal input,
+.lc-modal select,
+.lc-modal textarea,
+.rs-modal input,
+.rs-modal select,
+.rs-modal textarea,
+.wai-search,
+.wai-input{ font-size: 16px !important; }
+.lc-main .lc-btn,
+.lc-main .lc-btn-sm,
+.lc-slideover .lc-btn,
+.wf-modal .lc-btn,
+.lc-modal .lc-btn,
+.rs-modal .lc-btn{ min-height: 44px; }
+.lc-main .lc-input,
+.lc-main select.lc-input{ min-height: 44px; }
+.lc-filter-btn{ min-height: 38px; padding-left: 14px !important; padding-right: 14px !important; font-size: 14px !important; }
+.wai-filter{ height: 34px; padding: 0 14px; font-size: 14px; }
+.wai-search{ height: 44px; }
+.wai-back{ width: 44px; height: 44px; }
+.lc-tabs{ flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; padding-left: 12px !important; padding-right: 12px; }
+.lc-tabs::-webkit-scrollbar{ display: none; }
+.lc-tab{ flex: none; height: 44px; scroll-snap-align: start; white-space: nowrap; }
+.lc-table-wrap,
+#view-settings .lc-settings-section table{ display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+@media (max-width: 600px){.lc-bottom-nav{
+    height: calc(60px + env(safe-area-inset-bottom)) !important; padding: 0 4px env(safe-area-inset-bottom) !important;
+    background: rgba(255, 255, 255, .88) !important; -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
+    border-top: 1px solid rgba(11, 37, 42, .10) !important; box-shadow: none !important; gap: 2px;
+  }
+.lc-bottom-nav-item{ min-height: 56px; margin: 4px 0; border-radius: 14px; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .01em; transition: background .15s, color .15s; }
+.lc-bottom-nav-item svg{ width: 22px !important; height: 22px !important; }
+.lc-bottom-nav-item.active{ background: rgba(11, 37, 42, .07); color: #0B252A; }
+.lc-bottom-nav-item:not(.active) svg{ opacity: .5 !important; }
+.lc-bottom-nav-item:active{ background: rgba(11, 37, 42, .10); }
+.lc-bottom-nav-badge{ top: 4px !important; right: calc(50% - 22px) !important; background: #0B252A !important; color: #fff !important; }
+#lcToast{ bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+#cc-banner{ bottom: calc(60px + env(safe-area-inset-bottom)) !important; }
+body.shell .lc-stats-bar{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; margin-bottom: 10px; }
+body.shell .lc-stat-card{ padding: 11px 13px 10px !important; border-radius: 14px !important; }
+.lc-stat-label{ margin-bottom: 4px !important; font-size: 12px !important; letter-spacing: .1em !important; }
+body.shell .lc-stat-value,
+.lc-stat-value{ font-size: 28px !important; line-height: 1.1; }
+.lc-charts-row{ display: flex !important; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -12px 12px; padding: 0 12px 2px; }
+.lc-charts-row::-webkit-scrollbar{ display: none; }
+.lc-charts-row > .lc-chart-card{ flex: 0 0 88%; scroll-snap-align: center; min-width: 0; padding: 14px 16px !important; border-radius: 16px !important; }
+.lc-charts-row .lc-bars{ height: 96px; }
+.lc-charts-row .lc-chart-title{ font-size: 14px !important; }
+.lc-charts-row .lc-donut-row{ gap: 14px; }
+.lc-lead-row{ padding: 13px 14px !important; min-height: 64px; border-radius: 0; }
+.lc-leads-header{ margin-top: 2px !important; margin-bottom: 10px !important; gap: 8px !important; }
+.lc-filter-row{ margin: 0 -12px; padding: 2px 12px 4px !important; scrollbar-width: none; }
+.lc-filter-row::-webkit-scrollbar{ display: none; }
+.lc-leads-table .lc-lead-row,
+.lc-leads-table .lc-lead-row:hover{
+    display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 4px;
+    text-align: left; padding: 12px 14px !important; min-height: 0; cursor: pointer;
+  }
+body.shell .lc-leads-table .lc-lead-row{ grid-template-columns: minmax(0, 1fr) auto !important; column-gap: 12px !important; }
+.lc-leads-table .lc-lead-row > :nth-child(1){ grid-column: 1; grid-row: 1; min-width: 0; text-align: left; }
+.lc-leads-table .lc-lead-row > :nth-child(1) .lc-lead-name{ font-size: 14px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-leads-table .lc-lead-row > :nth-child(1) > span:not(.lc-lead-name){ display: block; margin-top: 1px; }
+.lc-leads-table .lc-lead-row > .lc-td:nth-child(5){ grid-column: 2; grid-row: 1; margin: 0 !important; justify-self: end; }
+.lc-leads-table .lc-lead-row > .lc-td:nth-child(2){ grid-column: 1; grid-row: 2; margin: 0 !important; font-size: 12px; }
+.lc-leads-table .lc-lead-row > .lc-td:nth-child(4){ display: block !important; grid-column: 2; grid-row: 2; margin: 0 !important; justify-self: end; font-size: 12px !important; color: var(--text3); }
+.lc-leads-table .lc-lead-row > .lc-td:nth-child(3){ display: none !important; }
+.lc-leads-table .lc-lead-row > .lc-table-actions{ display: none !important; }
+.lc-leads-table .lc-lead-row:active{ background: rgba(11, 37, 42, .05) !important; }
+.lc-slideover{ width: 100% !important; max-width: 100% !important; height: 100dvh; border-radius: 0 !important; }
+.lc-slideover-header{ padding-top: calc(14px + env(safe-area-inset-top)) !important; }
+.lc-slideover-footer{ padding-bottom: max(14px, env(safe-area-inset-bottom)) !important; }
+.wf-slideover{ width: 100% !important; max-width: 100% !important; }
+.wf-modal-overlay,
+.rs-overlay,
+.lc-modal-overlay{ align-items: flex-end !important; padding: 0 !important; }
+.wf-modal,
+.rs-modal,
+.lc-modal,
+body.shell #wfNewModal .wf-modal,
+body.shell #kbModalOverlay .wf-modal{
+    width: 100% !important; max-width: 100% !important; max-height: 92dvh !important; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    border-radius: 22px 22px 0 0 !important; padding-bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px)) !important;
+    animation: mbSheetUp .28s cubic-bezier(.22, .72, .2, 1);
+  }
+.wf-modal-actions,
+.rs-actions{ flex-direction: column-reverse; gap: 8px; }
+.wf-modal-actions .lc-btn,
+.rs-actions .lc-btn{ width: 100%; justify-content: center; }
+.rs-grid{ grid-template-columns: 1fr; }
+@keyframes mbSheetUp{ from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.wai{ height: calc(100dvh - 54px - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px) !important; min-height: 0 !important; border-radius: 16px; }
+.wai-item{ padding: 14px; min-height: 68px; }
+.wai-head{ padding: 10px 12px; gap: 10px; }
+.wai-msg{ max-width: 86%; }
+#view-settings .lc-settings-section{ padding: 18px 16px 20px !important; margin-bottom: 14px !important; border-radius: 16px !important; }
+#view-settings #btnSaveSettings,
+#view-settings #btnSavePricing,
+#view-settings #hoSave{ width: 100%; justify-content: center; margin-top: 20px !important; }
+#view-settings #settSaveStatus{ display: block; margin: 10px 0 0 !important; }
+#view-settings #addServiceForm > div{ padding: 18px !important; }
+#view-settings .lc-service-item{ padding: 14px !important; gap: 10px !important; }
+.perf-grid,
+.intel-grid,
+.wf-grid,
+.wf-templates-row{ grid-template-columns: minmax(0, 1fr) !important; }
+.wf-templates-row{ overflow-x: auto; scroll-snap-type: x proximity; }}
+@media (max-width: 380px){.lc-bottom-nav-item{ font-size: 12px !important; }
+body.shell .lc-stat-value,
+.lc-stat-value{ font-size: 20px !important; }}
+@media (max-width: 900px) and (max-height: 480px) and (orientation: landscape){.lc-bottom-nav{ height: calc(48px + env(safe-area-inset-bottom)) !important; }
+.lc-bottom-nav-item{ min-height: 44px; flex-direction: row !important; gap: 6px !important; }}
