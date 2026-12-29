@@ -1,0 +1,1325 @@
+
+//@@file src/lib/ai-cache.js
+/**
+ * lib/ai-cache.js: prompt caching for Claude calls.
+ *
+ * Claude re-reads the whole prompt on every call. Anything marked cacheable and repeated within about five
+ * minutes is billed at a tenth of the normal input price on later calls (the first call pays a 25% premium to
+ * write it). A prompt prefix is only cached once it passes a minimum length (4,096 tokens on Haiku 4.5), so a
+ * short block is simply sent as usual: marking it never costs extra and never changes the answer.
+ *
+ *   cachedSystem(stable, dynamic?)   system blocks: the stable text is cached, the dynamic text (changes per call) is not
+ *   cacheTools(tools)                the tool list, with the last tool marked (tools come first in the prompt)
+ *   cacheTail(messages)              marks the end of a growing conversation so the next tool round reads it from cache
+ *   logUsage(label, res)             with AI_USAGE_LOG=1, one line per call: tokens in/out and cache writes/reads
+ *
+ * Order matters: Claude builds the prompt as tools, then system, then messages, and a cache hit needs an identical
+ * prefix. Keep what is the same across calls first and what changes last.
+ */
+'use strict';
+
+const EPHEMERAL = { type: 'ephemeral' };
+
+function cachedSystem(stable, dynamic) {
+  const blocks = [];
+  if (stable && String(stable).trim()) blocks.push({ type: 'text', text: String(stable), cache_control: EPHEMERAL });
+  if (dynamic && String(dynamic).trim()) blocks.push({ type: 'text', text: String(dynamic) });
+  return blocks.length ? blocks : undefined;
+}
+
+function cacheTools(tools) {
+  if (!Array.isArray(tools) || !tools.length) return tools;
+  return tools.map((t, i) => (i === tools.length - 1 ? { ...t, cache_control: EPHEMERAL } : t));
+}
+
+/** A copy of the messages with the last block marked. Never mutates the originals, so marks cannot pile up past the limit of four. */
+function cacheTail(messages) {
+  if (!Array.isArray(messages) || !messages.length) return messages;
+  const out = messages.slice();
+  const last = out[out.length - 1];
+  const blocks = typeof last.content === 'string'
+    ? (last.content ? [{ type: 'text', text: last.content }] : [])
+    : (last.content || []).map(b => ({ ...b }));
+  if (!blocks.length) return messages;
+  blocks[blocks.length - 1] = { ...blocks[blocks.length - 1], cache_control: EPHEMERAL };
+  out[out.length - 1] = { ...last, content: blocks };
+  return out;
+}
+
+function logUsage(label, res) {
+  if (process.env.AI_USAGE_LOG !== '1' || !res || !res.usage) return;
+  const u = res.usage;
+  console.log(`[AI usage] ${label} ${res.model || ''} in=${u.input_tokens || 0} out=${u.output_tokens || 0} ` +
+    `cache_write=${u.cache_creation_input_tokens || 0} cache_read=${u.cache_read_input_tokens || 0}`);
+}
+
+module.exports = { cachedSystem, cacheTools, cacheTail, logUsage };
+
+//@@file src/lib/ai-style.js
+/**
+ * ai-style.js — shared output-style rules for every AI-written text.
+ *
+ *   const { STYLE_RULES, withStyle, cleanAiText } = require('./ai-style');
+ *
+ *   system: withStyle(yourSystemPrompt)   // tell the AI how to write
+ *   text  = cleanAiText(modelOutput)      // safety net on what comes back
+ */
+
+const STYLE_RULES = `OUTPUT STYLE (applies to every word you write):
+- Never use bold. No asterisks or underscores for emphasis, no **double asterisks**, no __double underscores__. Emphasise with word choice and sentence structure instead.
+- Format the text so it is neat and pleasant to read: short paragraphs of one to three sentences with a blank line between them, natural sentence case, consistent punctuation, and no stray symbols, repeated punctuation or all-caps shouting.
+- Keep line breaks tidy. Put a greeting on its own line, then the body, then the sign-off on its own line. Use a plain hyphen list only when the content is truly a list, and keep every item parallel and brief.
+- No markdown headings, no tables and no code fences unless the owner explicitly asked for them.
+- Sound warm, clear and professional. Do not pad, do not repeat yourself.`;
+
+function withStyle(systemPrompt) {
+  return `${systemPrompt || ''}\n\n${STYLE_RULES}`.trim();
+}
+
+/**
+ * Safety net: strip bold/emphasis markers and tidy whitespace, in case the
+ * model slips. Leaves single-asterisk bullets and normal text alone.
+ */
+function cleanAiText(text) {
+  if (typeof text !== 'string') return text;
+  return text
+    .replace(/\*\*\*(.+?)\*\*\*/gs, '$1')
+    .replace(/\*\*(.+?)\*\*/gs, '$1')
+    .replace(/(^|[^\w])__(.+?)__(?=[^\w]|$)/gs, '$1$2')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/[ \t]+$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+
+// ── The owner's Agent chat ─────────────────────────────────────────────────────────────────────────────────────────────────
+// Replies to the OWNER in the dashboard chat are shown formatted (headings, bullets, bold). Everything written to CUSTOMERS keeps the
+// plain rules above, because email and WhatsApp clients do not render markdown.
+const AGENT_STYLE_RULES = `OUTPUT STYLE for the owner chat (the app renders this formatting):
+- A simple answer or confirmation is one to three plain sentences with no formatting at all.
+- When the answer has several parts, make it easy to scan. Use "## Heading" for a short section title (never "#"), "- " bullets for three or more parallel items, "1. " numbers for steps in order, and **bold** for the one or two key words, names or figures a reader should not miss.
+- Leave a blank line between a heading, a paragraph and a list. Keep paragraphs to one to three sentences and bullets to one line each.
+- Never use tables, code fences, emojis, horizontal rules or HTML. Do not put a heading on a short answer. Do not bold whole sentences.`;
+
+function withAgentStyle(systemPrompt) {
+  return `${systemPrompt || ''}\n\n${AGENT_STYLE_RULES}`.trim();
+}
+
+/**
+ * Safety net for the owner chat. Keeps headings, bullets, numbers and **bold**; removes what the chat cannot show (code fences, tables,
+ * rules, HTML), normalises bullet characters and heading levels, and tidies spacing so lists and headings sit on their own lines.
+ */
+function cleanAgentText(text) {
+  if (typeof text !== 'string') return text;
+  let t = text.replace(/\r\n?/g, '\n')
+    .replace(/```[a-z]*\n?/gi, '')                                   // code fences
+    .replace(/<\/?[a-z][^>]*>/gi, '')                                // HTML
+    .replace(/^\s*(?:[-*_]\s*){3,}$/gm, '')                          // horizontal rules
+    .replace(/^\s*\|.*\|\s*$/gm, line => line.replace(/^\s*\||\|\s*$/g, '').split('|').map(c => c.trim()).filter(c => c && !/^:?-{2,}:?$/.test(c)).join(' - '))   // tables become plain lines
+    .replace(/\*\*\*(.+?)\*\*\*/gs, '**$1**')                        // bold-italic -> bold
+    .replace(/(^|[^\w])__(.+?)__(?=[^\w]|$)/gs, '$1**$2**')          // __bold__ -> **bold**
+    .replace(/^#{1}\s+/gm, '## ')                                    // "#" -> "##"
+    .replace(/^#{4,6}\s+/gm, '### ')                                 // deeper headings -> "###"
+    .replace(/^[ \t]*[*\u2022\u2013]\s+/gm, '- ')                    // * and bullet characters -> "- "
+    .replace(/^[ \t]+(?=[-\d])/gm, '')                               // no indentation
+    .replace(/[ \t]+$/gm, '');
+  // Headings, and the start and end of a list, sit in their own paragraph; items of one list stay together.
+  const kind = l => !l.trim() ? 'blank' : /^#{2,3} /.test(l) ? 'head' : /^- /.test(l) ? 'bullet' : /^\d+[.)] /.test(l) ? 'number' : 'text';
+  const out = []; let prev = 'blank';
+  for (let line of t.split('\n')) {
+    const k = kind(line);
+    if (k === 'number') line = line.replace(/^(\d+)\) /, '$1. ');
+    const listy = x => x === 'bullet' || x === 'number';
+    const needGap = k !== 'blank' && prev !== 'blank' && (k === 'head' || prev === 'head' || (listy(k) && !listy(prev)) || (listy(prev) && !listy(k)));
+    if (needGap) out.push('');
+    out.push(line);
+    prev = k;
+  }
+  t = out.join('\n');
+  return t.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
+ * Text that goes to a CUSTOMER (email or WhatsApp reply, follow-up, workflow message). No bold and no emphasis of any kind:
+ * strips **bold**, __bold__, *italic*, _italic_ markers and <b>/<strong>/<i>/<em>/<u> tags, plus markdown headings,
+ * and tidies spacing. The words are kept. Plain hyphen lists and normal punctuation are left alone.
+ */
+function cleanCustomerText(text) {
+  if (typeof text !== 'string') return text;
+  return cleanAiText(text)
+    .replace(/<\/?(?:b|strong|i|em|u)\b[^>]*>/gi, '')
+    .replace(/(^|[\s(\["'])\*([^\s*][^*\n]*?)\*(?=[\s).,;:!?\]"']|$)/g, '$1$2')     // *italic*
+    .replace(/(^|[\s(\["'])_([^\s_][^_\n]*?)_(?=[\s).,;:!?\]"']|$)/g, '$1$2')     // _italic_
+    .replace(/\*{2,}/g, '')                                                         // any stray ** left over
+    .replace(/[ \t]+$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+// One sentence for every customer-facing prompt, so the model is told, and cleanCustomerText catches any slip.
+const NO_EMPHASIS_RULE = 'Never use bold or any emphasis: no asterisks or underscores around words, no HTML tags. Plain words only.';
+
+module.exports = { STYLE_RULES, withStyle, cleanAiText, cleanCustomerText, NO_EMPHASIS_RULE, AGENT_STYLE_RULES, withAgentStyle, cleanAgentText };
+
+//@@file src/lib/backup.js
+/**
+ * lib/backup.js — logical database backups (pg_dump) you can actually restore from.
+ *
+ * createBackup():
+ *   1. pg_dump --format=custom into BACKUP_DIR (credentials go through PG* environment
+ *      variables, never on the command line where other users could see them)
+ *   2. pg_restore --list on the result: a truncated or corrupt dump fails here, not
+ *      during an emergency
+ *   3. SHA-256 written next to the file
+ *   4. optional AES-256-GCM encryption (BACKUP_PASSPHRASE): dumps contain customer data
+ *      and the encrypted integration tokens, so they should never sit around in clear
+ *   5. optional upload with the AWS CLI to any S3-compatible bucket (BACKUP_S3_URI)
+ *   6. keep only the newest BACKUP_KEEP local files
+ *
+ * Local disk on most hosts is wiped on every deploy: set BACKUP_S3_URI, or the backup
+ * only protects you against a bad query, not against losing the host or the database.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { spawn } = require('child_process');
+
+const MAGIC = Buffer.from('HMRBK1');      // file header for encrypted backups
+
+// ── Child process helper (no shell, output captured) ────────────
+function run(cmd, args, env = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '', err = '';
+    child.stdout.on('data', d => { out += d; });
+    child.stderr.on('data', d => { err += d; if (err.length > 20000) err = err.slice(-20000); });
+    child.on('error', e => reject(e.code === 'ENOENT' ? new Error(`${cmd} is not installed on this machine (install the PostgreSQL client tools)`) : e));
+    child.on('close', code => code === 0 ? resolve({ out, err }) : reject(new Error(`${cmd} exited with ${code}: ${err.trim().split('\n').slice(-3).join(' | ')}`)));
+  });
+}
+
+// postgres://user:pass@host:port/db  ->  PG* variables
+function pgEnv(connectionString) {
+  const u = new URL(connectionString);
+  const isLocal = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(u.hostname);
+  const env = {
+    PGHOST: u.hostname, PGPORT: u.port || '5432', PGUSER: decodeURIComponent(u.username), PGDATABASE: decodeURIComponent(u.pathname.replace(/^\//, '')),
+  };
+  if (u.password) env.PGPASSWORD = decodeURIComponent(u.password);
+  const ssl = u.searchParams.get('sslmode');
+  env.PGSSLMODE = ssl || (process.env.DATABASE_SSL === 'false' || isLocal ? 'disable' : 'require');
+  return env;
+}
+const describeTarget = cs => { const u = new URL(cs); return `${u.hostname}:${u.port || 5432}/${u.pathname.replace(/^\//, '')}`; };
+
+// ── Hash and (de)crypt files ────────────────────────────────────
+function sha256File(file) {
+  return new Promise((resolve, reject) => {
+    const h = crypto.createHash('sha256');
+    fs.createReadStream(file).on('data', d => h.update(d)).on('end', () => resolve(h.digest('hex'))).on('error', reject);
+  });
+}
+
+// file layout: MAGIC | salt(16) | iv(12) | ciphertext | authTag(16)
+function encryptFile(inFile, outFile, passphrase) {
+  return new Promise((resolve, reject) => {
+    const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+    const key = crypto.scryptSync(passphrase, salt, 32);
+    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    const out = fs.createWriteStream(outFile);
+    out.write(Buffer.concat([MAGIC, salt, iv]));
+    const input = fs.createReadStream(inFile);
+    input.on('error', reject); out.on('error', reject);
+    input.pipe(cipher, { end: true });
+    cipher.on('data', d => out.write(d));
+    cipher.on('end', () => { out.end(cipher.getAuthTag(), () => resolve(outFile)); });
+    cipher.on('error', reject);
+  });
+}
+
+async function decryptFile(inFile, outFile, passphrase) {
+  const fd = fs.openSync(inFile, 'r');
+  try {
+    const size = fs.fstatSync(fd).size;
+    const head = Buffer.alloc(MAGIC.length + 28);
+    fs.readSync(fd, head, 0, head.length, 0);
+    if (!head.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error('Not an encrypted Humarains backup (wrong header).');
+    const salt = head.subarray(MAGIC.length, MAGIC.length + 16), iv = head.subarray(MAGIC.length + 16);
+    const tag = Buffer.alloc(16);
+    fs.readSync(fd, tag, 0, 16, size - 16);
+    const decipher = crypto.createDecipheriv('aes-256-gcm', crypto.scryptSync(passphrase, salt, 32), iv);
+    decipher.setAuthTag(tag);
+    await new Promise((resolve, reject) => {
+      const input = fs.createReadStream(inFile, { start: head.length, end: size - 17 });
+      const out = fs.createWriteStream(outFile);
+      input.on('error', reject); out.on('error', reject); decipher.on('error', reject);
+      out.on('finish', resolve);
+      input.pipe(decipher).pipe(out);
+    });
+    return outFile;
+  } catch (e) {
+    try { fs.unlinkSync(outFile); } catch (_) {}
+    throw new Error(/Unsupported state|auth/i.test(e.message) ? 'Could not decrypt: wrong passphrase or damaged file.' : e.message);
+  } finally { fs.closeSync(fd); }
+}
+
+// ── Listing and rotation ────────────────────────────────────────
+const BACKUP_RE = /^humarains-\d{8}T\d{6}Z\.dump(\.enc)?$/;
+function listBackups(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter(f => BACKUP_RE.test(f)).sort().map(f => path.join(dir, f));
+}
+function rotate(dir, keep) {
+  const files = listBackups(dir);
+  const drop = files.slice(0, Math.max(0, files.length - Math.max(1, keep)));
+  drop.forEach(f => { try { fs.unlinkSync(f); fs.unlinkSync(f + '.sha256'); } catch (_) {} });
+  return drop.length;
+}
+
+// ── The backup ───────────────────────────────────────────────────
+async function createBackup(opts = {}) {
+  const databaseUrl = opts.databaseUrl || process.env.DATABASE_URL;
+  if (!databaseUrl) throw new Error('DATABASE_URL is not set.');
+  const dir        = opts.dir        || process.env.BACKUP_DIR || path.join(process.cwd(), 'backups');
+  const keep       = opts.keep       || parseInt(process.env.BACKUP_KEEP, 10) || 14;
+  const passphrase = opts.passphrase !== undefined ? opts.passphrase : process.env.BACKUP_PASSPHRASE;
+  const s3Uri      = opts.s3Uri      !== undefined ? opts.s3Uri      : process.env.BACKUP_S3_URI;
+  const endpoint   = opts.s3Endpoint !== undefined ? opts.s3Endpoint : process.env.BACKUP_S3_ENDPOINT;
+  const env = pgEnv(databaseUrl);
+  fs.mkdirSync(dir, { recursive: true });
+
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  let file = path.join(dir, `humarains-${stamp}.dump`);
+  const t0 = Date.now();
+
+  try {
+    await run('pg_dump', ['--format=custom', '--compress=6', '--no-owner', '--no-acl', `--file=${file}`], env);
+    const listing = await run('pg_restore', ['--list', file]);                        // proves the dump is readable
+    const entries = listing.out.split('\n').filter(l => l && !l.startsWith(';')).length;
+    if (entries < 10) throw new Error(`dump looks empty (${entries} objects)`);
+
+    if (passphrase) {
+      const enc = file + '.enc';
+      await encryptFile(file, enc, passphrase);
+      fs.unlinkSync(file);
+      file = enc;
+    }
+    const sha = await sha256File(file);
+    fs.writeFileSync(file + '.sha256', `${sha}  ${path.basename(file)}\n`);
+
+    let uploaded = false, uploadError = null;
+    if (s3Uri) {
+      try {
+        const base = s3Uri.replace(/\/+$/, '');
+        const args = ['s3', 'cp', file, `${base}/${path.basename(file)}`, '--only-show-errors'];
+        const args2 = ['s3', 'cp', file + '.sha256', `${base}/${path.basename(file)}.sha256`, '--only-show-errors'];
+        if (endpoint) { args.push('--endpoint-url', endpoint); args2.push('--endpoint-url', endpoint); }
+        await run('aws', args); await run('aws', args2);
+        uploaded = true;
+      } catch (e) { uploadError = e.message; }
+    }
+    const removed = rotate(dir, keep);
+    return { file, bytes: fs.statSync(file).size, sha256: sha, objects: entries, encrypted: !!passphrase,
+             uploaded, uploadError, offsite: !!s3Uri, rotatedOut: removed, seconds: Math.round((Date.now() - t0) / 100) / 10 };
+  } catch (e) {
+    try { fs.unlinkSync(file); } catch (_) {}
+    throw e;
+  }
+}
+
+module.exports = { createBackup, listBackups, rotate, encryptFile, decryptFile, sha256File, pgEnv, describeTarget, run };
+
+//@@file src/lib/business-hours.js
+/**
+ * lib/business-hours.js: the business's time zone and weekly opening hours.
+ *
+ * Opening hours are a schedule with one entry per weekday (0 = Sunday ... 6 = Saturday):
+ *   { open: boolean, start: 'HH:MM', end: 'HH:MM' }   24-hour clock, in the business's own time zone.
+ * Older accounts only have businessDays + businessHoursStart/End (one range for every open day);
+ * normalizeSchedule() reads either form and always returns all seven days. legacyFields() goes the other
+ * way, so code that still reads the old fields keeps working.
+ */
+'use strict';
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];            // shown Monday first
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DEFAULT_START = '09:00';
+const DEFAULT_END = '17:00';
+const DEFAULT_DAYS = [1, 2, 3, 4, 5];
+
+const toMinutes = hhmm => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+
+/** The zone name if it is a real IANA zone, otherwise null. */
+function validTimezone(tz) {
+  if (!tz || typeof tz !== 'string') return null;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return tz; } catch (_) { return null; }
+}
+
+function defaultSchedule() {
+  const s = {};
+  for (let d = 0; d < 7; d++) s[d] = { open: DEFAULT_DAYS.includes(d), start: DEFAULT_START, end: DEFAULT_END };
+  return s;
+}
+
+/** Full seven-day schedule from settings: the per-day schedule if there is one, else the old single range. */
+function normalizeSchedule(settings) {
+  const st = settings || {};
+  const out = {};
+  const src = st.businessHours && typeof st.businessHours === 'object' ? st.businessHours : null;
+  if (src) {
+    for (let d = 0; d < 7; d++) {
+      const e = src[d] || src[String(d)] || {};
+      const start = HHMM.test(e.start) ? e.start : DEFAULT_START;
+      const end = HHMM.test(e.end) && toMinutes(e.end) > toMinutes(start) ? e.end : DEFAULT_END;
+      out[d] = { open: e.open === true, start, end: toMinutes(end) > toMinutes(start) ? end : '23:59' };
+    }
+    return out;
+  }
+  const days = Array.isArray(st.businessDays)
+    ? st.businessDays.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6) : DEFAULT_DAYS;
+  const start = HHMM.test(st.businessHoursStart) ? st.businessHoursStart : DEFAULT_START;
+  let end = HHMM.test(st.businessHoursEnd) ? st.businessHoursEnd : DEFAULT_END;
+  if (toMinutes(end) <= toMinutes(start)) end = '23:59';
+  for (let d = 0; d < 7; d++) out[d] = { open: days.includes(d), start, end };
+  return out;
+}
+
+/**
+ * Check a schedule that came from a form or a tool. Returns { ok: true, schedule } or { ok: false, error }.
+ * Accepts an object keyed 0 to 6, or an array of seven entries starting with Sunday.
+ */
+function validateSchedule(input) {
+  if (!input || typeof input !== 'object') return { ok: false, error: 'Opening hours are missing.' };
+  const schedule = {};
+  let anyOpen = false;
+  for (let d = 0; d < 7; d++) {
+    const e = input[d] || input[String(d)];
+    if (!e || typeof e !== 'object') return { ok: false, error: `${DAY_NAMES[d]} is missing.` };
+    if (e.open !== true && e.open !== false) return { ok: false, error: `${DAY_NAMES[d]}: say whether the business is open.` };
+    const start = HHMM.test(e.start) ? e.start : null;
+    const end = HHMM.test(e.end) ? e.end : null;
+    if (e.open) {
+      if (!start || !end) return { ok: false, error: `${DAY_NAMES[d]}: opening and closing times must look like 09:00.` };
+      if (toMinutes(end) <= toMinutes(start)) return { ok: false, error: `${DAY_NAMES[d]}: closing time must be after opening time.` };
+      anyOpen = true;
+    }
+    schedule[d] = { open: e.open, start: start || DEFAULT_START, end: end && start && toMinutes(end) > toMinutes(start) ? end : DEFAULT_END };
+  }
+  if (!anyOpen) return { ok: false, error: 'Choose at least one day the business is open.' };
+  return { ok: true, schedule };
+}
+
+/** The old single-range fields, derived from a schedule: open days, earliest opening, latest closing. */
+function legacyFields(schedule) {
+  const open = Object.keys(schedule).map(Number).filter(d => schedule[d].open).sort((a, b) => a - b);
+  const starts = open.map(d => schedule[d].start).sort();
+  const ends = open.map(d => schedule[d].end).sort();
+  return {
+    businessDays: open,
+    businessHoursStart: starts[0] || DEFAULT_START,
+    businessHoursEnd: ends[ends.length - 1] || DEFAULT_END,
+  };
+}
+
+/** "Mon-Fri 09:00-17:00, Sat 10:00-14:00, Sun closed" */
+function describeHours(schedule) {
+  const days = WEEK_ORDER.map(d => ({ d, ...schedule[d] }));
+  const same = (a, b) => a.open === b.open && (!a.open || (a.start === b.start && a.end === b.end));
+  const groups = [];
+  for (const day of days) {
+    const last = groups[groups.length - 1];
+    if (last && same(last.items[last.items.length - 1], day)) last.items.push(day); else groups.push({ items: [day] });
+  }
+  return groups.map(g => {
+    const first = g.items[0], last = g.items[g.items.length - 1];
+    const label = g.items.length === 1 ? DAY_SHORT[first.d] : `${DAY_SHORT[first.d]}-${DAY_SHORT[last.d]}`;
+    return first.open ? `${label} ${first.start}-${first.end}` : `${label} closed`;
+  }).join(', ');
+}
+
+/** Weekday number and minutes since midnight in a zone, plus the date as YYYY-MM-DD. */
+function localParts(tz, now = new Date()) {
+  const zone = validTimezone(tz) || 'UTC';
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: zone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(now).map(x => [x.type, x.value]));
+  const day = DAY_SHORT.indexOf(p.weekday);
+  const hh = Number(p.hour) % 24, mm = Number(p.minute);
+  return { zone, day, minutes: hh * 60 + mm, label: `${p.weekday} ${String(hh).padStart(2, '0')}:${p.minute}` };
+}
+
+/** Is the business open right now, and when does it next open or close? */
+function openStatus(schedule, tz, now = new Date()) {
+  const lp = localParts(tz, now);
+  const today = schedule[lp.day];
+  if (today.open && lp.minutes >= toMinutes(today.start) && lp.minutes < toMinutes(today.end)) {
+    return { open: true, zone: lp.zone, localLabel: lp.label, closesAt: today.end };
+  }
+  if (today.open && lp.minutes < toMinutes(today.start)) {
+    return { open: false, zone: lp.zone, localLabel: lp.label, next: { day: lp.day, time: today.start, when: 'today' } };
+  }
+  for (let i = 1; i <= 7; i++) {
+    const d = (lp.day + i) % 7;
+    if (schedule[d].open) {
+      return { open: false, zone: lp.zone, localLabel: lp.label,
+        next: { day: d, time: schedule[d].start, when: i === 1 ? 'tomorrow' : `on ${DAY_NAMES[d]}` } };
+    }
+  }
+  return { open: false, zone: lp.zone, localLabel: lp.label, next: null };
+}
+
+/** One sentence for the AI: what time it is for the business and whether it is open. */
+function hoursNowLine(schedule, tz, now = new Date()) {
+  const s = openStatus(schedule, tz, now);
+  const state = s.open ? `OPEN (closes at ${s.closesAt})`
+    : s.next ? `CLOSED (opens ${s.next.when} at ${s.next.time})` : 'CLOSED';
+  return `It is ${s.localLabel} for the business (${s.zone}) and the business is ${state}.`;
+}
+
+/**
+ * Has the owner chosen their time zone? New accounts start on UTC as a placeholder and are not confirmed until they pick one.
+ * Accounts from before this setting existed count as confirmed when they already use a zone other than UTC.
+ */
+function isTimezoneConfirmed(settings) {
+  const st = settings || {};
+  if (typeof st.timezoneConfirmed === 'boolean') return st.timezoneConfirmed;
+  return !!validTimezone(st.timezone) && st.timezone !== 'UTC';
+}
+
+module.exports = {
+  isTimezoneConfirmed, DAY_NAMES, DAY_SHORT, defaultSchedule, normalizeSchedule, validateSchedule, legacyFields,
+  describeHours, localParts, openStatus, hoursNowLine, validTimezone,
+};
+
+//@@file src/lib/crypto-utils.js
+'use strict';
+/**
+ * crypto-utils.js — password-reset token helpers.
+ *
+ * Reset tokens are 32 random bytes (256 bits of entropy), so a plain SHA-256 is
+ * enough for storage: there is nothing to brute-force through the hash.
+ * (Customer mailbox passwords are encrypted separately in services/mailbox.js.)
+ */
+const crypto = require('crypto');
+
+/** Hash a raw reset token for safe storage. */
+function hashResetToken(rawToken) {
+  return crypto.createHash('sha256').update(rawToken).digest('hex');
+}
+
+/** Timing-safe check of a submitted token against the stored hash. */
+function verifyResetToken(rawToken, storedHash) {
+  if (!rawToken || !storedHash) return false;
+  const incoming = hashResetToken(rawToken);
+  try {
+    return crypto.timingSafeEqual(Buffer.from(incoming, 'hex'), Buffer.from(storedHash, 'hex'));
+  } catch {
+    return false;
+  }
+}
+
+module.exports = { hashResetToken, verifyResetToken };
+
+//@@file src/lib/deeplink.js
+/**
+ * lib/deeplink.js: links from emails to the exact place in the dashboard that needs the owner.
+ *
+ *   dashboardUrl(appUrl, { view, lead, ask })
+ *     view  one of VIEWS: the page to open (the Consent Queue, Human Review, Email Connection, ...)
+ *     lead  a lead id: that lead's detail panel opens on top of the page
+ *     ask   a ready-made request sent to the Agent (only the keys in ASKS), for things that are approved by chat
+ *
+ * The dashboard reads these in public/agent.js (openDeepLink). A link that is opened while logged out survives the login: the
+ * dashboard keeps the parameters for the rest of the browser tab. Unknown views, malformed ids and unknown asks are dropped, so
+ * a link can never open anything that is not a real page.
+ */
+'use strict';
+
+const VIEWS = ['leads', 'new', 'pending', 'closed', 'ingest', 'email', 'whatsapp', 'telegram', 'calendar', 'settings', 'payment',
+  'humanreview', 'inbox', 'performance', 'workflows', 'knowledge', 'account', 'support'];
+const ASKS = ['opportunities'];
+const LEAD_ID = /^[A-Za-z0-9_-]{3,80}$/;
+
+function dashboardUrl(appUrl, { view, lead, ask } = {}) {
+  const base = String(appUrl || 'https://humarains.com').replace(/\/+$/, '') + '/console.html';
+  const q = [];
+  if (view && VIEWS.includes(view)) q.push('view=' + encodeURIComponent(view));
+  if (lead && LEAD_ID.test(String(lead))) q.push('lead=' + encodeURIComponent(lead));
+  if (ask && ASKS.includes(ask)) q.push('ask=' + encodeURIComponent(ask));
+  return q.length ? base + '?' + q.join('&') : base;
+}
+
+module.exports = { dashboardUrl, VIEWS, ASKS, LEAD_ID };
+
+//@@file src/lib/email-templates.js
+/**
+ * Humarains — email templates.
+ *
+ * One look for every system email: a light grey page, a white card, plenty of space, Hanken Grotesk where the mail app
+ * supports web fonts (Apple Mail, iOS) and the system sans everywhere else. Black and white only, no emojis, no badges.
+ *
+ * Each template returns { subject, html }. The mailer adds the plain-text version (src/lib/html-to-text.js).
+ * Preview text: every template sets a `preheader`, the line most inboxes show beside the subject. It always adds
+ * something the subject does not say; test/email-templates.test.js enforces that.
+ *
+ * To look at them all in a browser: node scripts/email-preview.js, then open tmp/email-preview/index.html.
+ */
+'use strict';
+
+const { dashboardUrl } = require('./deeplink');
+
+const APP_NAME = 'Humarains';
+
+const INK    = '#0A0A0A';
+const PAGE   = '#F3F3F5';
+const CARD   = '#FFFFFF';
+const TEXT   = '#111113';
+const MUTED  = '#5F5F66';
+const FAINT  = '#8A8A92';
+const BORDER = '#E9E9EC';
+const SOFT   = '#F6F6F7';
+
+const FONT = "'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+
+const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const attrUrl = u => String(u).replace(/&(?!amp;)/g, '&amp;');
+const clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+// ── building blocks ────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Shared wrapper: hidden preview line, wordmark, white card, quiet footer. */
+function wrap({ preheader = '', body = '', appUrl = 'https://humarains.com' } = {}) {
+  // The hidden preview line, padded with invisible characters so the first words of the email body never leak into it.
+  const filler = '&#8204;&nbsp;'.repeat(90);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light">
+  <title>${APP_NAME}</title>
+  <style>
+    @font-face { font-family:'Hanken Grotesk'; font-style:normal; font-weight:100 900; src:url('${appUrl}/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2'); }
+    body { margin:0; padding:0; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+    table { border-collapse:collapse; }
+    a { color:inherit; }
+    @media only screen and (max-width:620px) {
+      .outer { padding:20px 12px 0 !important; }
+      .card-pad { padding:32px 22px 30px !important; }
+      .stat-cell { display:block !important; width:100% !important; box-sizing:border-box !important; border-left:0 !important; border-top:1px solid ${BORDER} !important; }
+      .stat-first { border-top:0 !important; }
+      h1 { font-size:24px !important; }
+      .btn-table { width:100% !important; }
+      .btn-cell { display:block !important; width:100% !important; }
+      .btn-cell a { display:block !important; box-sizing:border-box !important; width:100% !important; text-align:center !important; }
+    }
+  </style>
+  <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+</head>
+<body style="margin:0;padding:0;background:${PAGE};font-family:${FONT};color:${TEXT};-webkit-font-smoothing:antialiased;">
+  <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${PAGE};">${esc(preheader)}${filler}</div>
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" bgcolor="${PAGE}" style="background:${PAGE};min-width:100%;">
+    <tr>
+      <td class="outer" align="center" style="padding:40px 16px 0;">
+        <table cellpadding="0" cellspacing="0" border="0" role="presentation" width="560" style="width:100%;max-width:560px;">
+          <tr><td style="padding:0 4px 20px;text-align:left;">
+            <a href="${attrUrl(appUrl)}" style="text-decoration:none;font-size:19px;font-weight:700;letter-spacing:-0.02em;font-family:${FONT};color:${INK};">${APP_NAME}</a>
+          </td></tr>
+          <tr><td bgcolor="${CARD}" style="background:${CARD};border:1px solid ${BORDER};border-radius:16px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"><tr>
+              <td class="card-pad" style="padding:40px 40px 36px;font-family:${FONT};">
+                ${body}
+              </td>
+            </tr></table>
+          </td></tr>
+          <tr><td style="padding:28px 8px 48px;text-align:left;font-family:${FONT};">
+            <p style="margin:0 0 6px;font-size:12px;line-height:1.6;color:${FAINT};">
+              <a href="${attrUrl(appUrl)}/console.html" style="color:${FAINT};text-decoration:underline;">Dashboard</a>
+              &nbsp;&middot;&nbsp;
+              <a href="${attrUrl(appUrl)}/privacy.html" style="color:${FAINT};text-decoration:underline;">Privacy</a>
+              &nbsp;&middot;&nbsp;
+              <a href="${attrUrl(appUrl)}/terms.html" style="color:${FAINT};text-decoration:underline;">Terms</a>
+            </p>
+            <p style="margin:0;font-size:12px;line-height:1.6;color:${FAINT};">You are getting this because you have a ${APP_NAME} account. &copy; ${new Date().getFullYear()} ${APP_NAME}.</p>
+          </td></tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+const heading = text => `<h1 style="margin:0 0 14px;font-size:27px;font-weight:600;color:${TEXT};letter-spacing:-0.025em;line-height:1.22;font-family:${FONT};">${text}</h1>`;
+const intro   = text => `<p style="margin:0 0 28px;font-size:16px;color:${MUTED};line-height:1.65;">${text}</p>`;
+const fine    = text => `<p style="margin:0;font-size:12.5px;color:${FAINT};line-height:1.7;">${text}</p>`;
+
+/** Primary button: solid black, white text. Table-based so it also works in Outlook. */
+function ctaButton({ href, label }) {
+  return `
+  <table class="btn-table" cellpadding="0" cellspacing="0" border="0" role="presentation" style="margin:32px 0;">
+    <tr>
+      <td class="btn-cell" align="left" bgcolor="${INK}" style="border-radius:10px;background-color:${INK};">
+        <a href="${attrUrl(href)}" style="display:inline-block;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:600;padding:15px 30px;border-radius:10px;line-height:1;font-family:${FONT};">${label}</a>
+      </td>
+    </tr>
+  </table>`;
+}
+
+/** A quieter second link under the main button. */
+function textLink({ href, label }) {
+  return `<p style="margin:-16px 0 28px;font-size:14px;line-height:1.6;"><a href="${attrUrl(href)}" style="color:${TEXT};font-weight:600;text-decoration:underline;">${label}</a></p>`;
+}
+
+const divider = `<table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="margin:28px 0;"><tr><td style="border-top:1px solid ${BORDER};font-size:0;line-height:0;">&nbsp;</td></tr></table>`;
+
+/** Soft grey note box. */
+function callout({ html }) {
+  return `<table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="margin:0 0 20px;"><tr>
+    <td bgcolor="${SOFT}" style="background:${SOFT};border-radius:12px;padding:16px 18px;font-size:14px;color:${TEXT};line-height:1.65;">${html}</td>
+  </tr></table>`;
+}
+
+/** Label and value rows (lead details). Rows with no value are skipped. */
+function detailRows(rows) {
+  const body = rows.filter(([, v]) => v).map(([k, v], i, all) => {
+    const last = i === all.length - 1;
+    const b = last ? '' : `border-bottom:1px solid ${BORDER};`;
+    return `<tr><td valign="top" style="padding:12px 16px 12px 0;${b}font-size:13px;color:${FAINT};width:92px;">${esc(k)}</td><td valign="top" style="padding:12px 0;${b}font-size:14.5px;color:${TEXT};line-height:1.6;">${v}</td></tr>`;
+  }).join('');
+  return body ? `<table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-top:1px solid ${BORDER};border-bottom:1px solid ${BORDER};">${body}</table>` : '';
+}
+
+/** A message the customer or owner wrote, set apart from the rest. */
+const quote = text => `<table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="margin:0 0 8px;"><tr>
+    <td bgcolor="${SOFT}" style="background:${SOFT};border-radius:12px;padding:18px 20px;font-size:15px;color:${TEXT};line-height:1.7;white-space:pre-wrap;">${esc(text)}</td>
+  </tr></table>`;
+
+// ── templates ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+function passwordReset({ name = 'there', resetUrl, appUrl = 'https://humarains.com' }) {
+  const body = `
+    ${heading('Reset your password')}
+    ${intro(`Hi ${esc(name)}, we got a request to reset the password for your ${APP_NAME} account. Choose a new one with the button below. The link works for <strong style="color:${TEXT};">1&nbsp;hour</strong>.`)}
+    ${ctaButton({ href: resetUrl, label: 'Choose a new password' })}
+    ${divider}
+    <p style="margin:0 0 8px;font-size:13px;color:${MUTED};line-height:1.6;">If the button does not work, paste this link into your browser:</p>
+    <p style="margin:0 0 24px;font-size:12.5px;line-height:1.6;"><a href="${attrUrl(resetUrl)}" style="color:${TEXT};text-decoration:underline;word-break:break-all;">${esc(resetUrl)}</a></p>
+    ${fine('If you did not ask for this, you can ignore this email. Your password stays the same.')}
+  `;
+  return {
+    subject: `Reset your ${APP_NAME} password`,
+    html: wrap({ preheader: 'Choose a new password. The link works for 1 hour.', body, appUrl }),
+  };
+}
+
+/**
+ * Morning briefing, sent once a day by services/agent/proactive.js when there is something worth saying.
+ * data: { newLeads, replied, won, wonValue, waiting, opportunities: [{title,count,estValue,rationale}], recovered, agentDid }
+ */
+function dailyBriefing({ name = 'there', business = '', data = {}, currency = 'USD', appUrl = 'https://humarains.com', link = null, secondaryLink = null }) {
+  const sym = currency === 'USD' ? '$' : (currency ? currency + ' ' : '');
+  const money = n => sym + Math.round(n).toLocaleString('en-US');
+  const opps = Array.isArray(data.opportunities) ? data.opportunities.slice(0, 4) : [];
+  const potential = opps.reduce((s, o) => s + (o.estValue || 0), 0);
+
+  // One clean strip with three figures, divided by thin lines.
+  const stat = (n, label, first) => `<td class="stat-cell ${first ? 'stat-first' : ''}" width="33%" valign="top" style="width:33%;padding:20px 12px;text-align:center;${first ? '' : `border-left:1px solid ${BORDER};`}">
+      <div style="font-size:28px;font-weight:600;color:${TEXT};line-height:1.1;letter-spacing:-0.02em;">${esc(n)}</div>
+      <div style="font-size:12px;color:${FAINT};margin-top:6px;line-height:1.3;">${esc(label)}</div>
+    </td>`;
+  const wonLabel = data.won ? 'won' : 'jobs won';
+  const wonValue = data.won ? (data.wonValue ? money(data.wonValue) : data.won + ' won') : '0';
+
+  const oppRows = opps.map((o, i) => `
+    <tr><td style="padding:16px 0;${i < opps.length - 1 ? `border-bottom:1px solid ${BORDER};` : ''}">
+      <div style="font-size:15px;font-weight:600;color:${TEXT};line-height:1.45;">${esc(o.title)}</div>
+      <div style="font-size:13px;color:${FAINT};margin-top:2px;line-height:1.5;">${o.count} ${o.count === 1 ? 'person' : 'people'}${o.estValue ? ' &middot; about ' + esc(money(o.estValue)) : ''}</div>
+      <div style="font-size:14px;color:${MUTED};margin-top:8px;line-height:1.65;">${esc(o.rationale)}</div>
+    </td></tr>`).join('');
+
+  const recovered = data.recovered && data.recovered.count
+    ? callout({ html: `<b>${data.recovered.count} ${data.recovered.count === 1 ? 'job' : 'jobs'}${data.recovered.value ? ' worth about ' + esc(money(data.recovered.value)) : ''} won after a follow-up</b> from your Agent in the last ${data.recovered.days || 30} days.` })
+    : '';
+  const did = data.agentDid && data.agentDid.total ? data.agentDid : null;
+  const didParts = did ? [
+    did.reengage && plural(did.reengage, 'follow-up', 'follow-ups'), did.discount && plural(did.discount, 'discount offer', 'discount offers'),
+    did.missed_call && plural(did.missed_call, 'missed call texted back', 'missed calls texted back'),
+    did.review && plural(did.review, 'review request', 'review requests'), did.winback && plural(did.winback, 'win-back check-in', 'win-back check-ins')].filter(Boolean) : [];
+  const agentDid = did
+    ? callout({ html: `<b>Your Agent acted on its own:</b> ${esc(didParts.join(', '))}.${did.held ? ' ' + esc(plural(did.held, 'action was', 'actions were')) + ' held back by your limits or rules.' : ''}` })
+    : '';
+  const waiting = data.waiting
+    ? callout({ html: `<b>${data.waiting} ${data.waiting === 1 ? 'item needs' : 'items need'} you:</b> drafted replies or leads the Agent handed over for a personal answer.` })
+    : '';
+  const oppBlock = opps.length ? `
+    <h2 style="margin:32px 0 6px;font-size:18px;font-weight:600;color:${TEXT};letter-spacing:-0.015em;line-height:1.3;">Ready for your OK${potential ? ': about ' + esc(money(potential)) + ' in play' : ''}</h2>
+    <p style="margin:0 0 4px;font-size:14px;color:${MUTED};line-height:1.65;">I found these on my own and wrote the follow-ups. Nothing is sent until you approve.</p>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation">${oppRows}</table>` : '';
+
+  const body = `
+    ${heading('Good morning, ' + esc(name))}
+    ${intro('Here is what your Agent saw in the last 24 hours' + (business ? ' at ' + esc(business) : '') + '.')}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="margin:0 0 28px;border:1px solid ${BORDER};border-radius:12px;"><tr>
+      ${stat(data.newLeads || 0, 'new leads', true)}${stat(data.replied || 0, 'replies sent')}${stat(wonValue, wonLabel)}
+    </tr></table>
+    ${recovered}${agentDid}${waiting}
+    ${oppBlock}
+    ${ctaButton(link || { href: dashboardUrl(appUrl, opps.length ? { ask: 'opportunities' } : { view: 'leads' }), label: opps.length ? 'Review and approve' : 'Open my leads' })}
+    ${secondaryLink ? textLink(secondaryLink) : ''}
+    ${fine('Do not want this email? Open the Agent and say &ldquo;turn off my morning briefing&rdquo;.')}
+  `;
+  const bits = [];
+  if (data.newLeads) bits.push(`${data.newLeads} new lead${data.newLeads === 1 ? '' : 's'}`);
+  if (opps.length) bits.push(`${opps.length} follow-up${opps.length === 1 ? '' : 's'} ready`);
+  if (data.waiting) bits.push(`${data.waiting} need${data.waiting === 1 ? 's' : ''} you`);
+  // The subject already lists the counts, so the preview says what happened instead.
+  const pre = opps.length
+    ? (potential ? `Your Agent found about ${money(potential)} in follow-ups and wrote them for you.` : 'Your Agent found follow-ups and wrote them for you.') + ' Nothing sends until you approve.'
+    : data.replied ? `Your Agent replied to ${plural(data.replied, 'customer', 'customers')} overnight${data.won ? ' and won ' + plural(data.won, 'job', 'jobs') : ''}.`
+    : 'A quick look at what your Agent did while you were away.';
+  return {
+    subject: `Your morning briefing${bits.length ? ': ' + bits.join(', ') : ''}`,
+    html: wrap({ preheader: pre, body, appUrl }),
+  };
+}
+
+/** Owner alert: customers are waiting on the owner. Short, one action, no lead text. */
+function ownerAlert({ name = 'there', business = '', counts = {}, oldestHours = 0, names = [], appUrl = 'https://humarains.com', link = null }) {
+  const stuck = counts.stuckApprovals || 0, needs = counts.needsYou || 0, un = counts.unanswered || 0;
+  const total = stuck + needs + un;
+  const wait = oldestHours >= 24 ? Math.round(oldestHours / 24) + ' day' + (Math.round(oldestHours / 24) === 1 ? '' : 's') : oldestHours + ' hour' + (oldestHours === 1 ? '' : 's');
+
+  const row = (n, text, last) => `<tr><td style="padding:16px 0;${last ? '' : `border-bottom:1px solid ${BORDER};`}">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"><tr>
+        <td width="52" valign="middle" style="width:52px;"><div style="font-size:26px;font-weight:600;color:${TEXT};line-height:1;letter-spacing:-0.02em;">${n}</div></td>
+        <td valign="middle" style="font-size:15px;color:${TEXT};line-height:1.55;">${text}</td>
+      </tr></table></td></tr>`;
+  const items = [];
+  if (needs) items.push([needs, `${needs === 1 ? 'conversation needs' : 'conversations need'} a personal answer from you`]);
+  if (stuck) items.push([stuck, `drafted ${stuck === 1 ? 'reply is' : 'replies are'} waiting for your OK`]);
+  if (un)    items.push([un, `${un === 1 ? 'message has' : 'messages have'} not been answered yet`]);
+  const rows = items.map(([n, t], i) => row(n, t, i === items.length - 1)).join('');
+  const who = names.length
+    ? `<p style="margin:18px 0 0;font-size:14px;color:${MUTED};line-height:1.65;">Including ${names.map(esc).join(', ')}${total > names.length ? ' and ' + (total - names.length) + ' more' : ''}.</p>`
+    : '';
+
+  const body = `
+    ${heading((total === 1 ? 'A customer is' : total + ' customers are') + ' waiting, ' + esc(name))}
+    ${intro(`The longest wait so far is about ${esc(wait)}. Customers who hear back quickly are far more likely to book${business ? ' at ' + esc(business) : ''}.`)}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-top:1px solid ${BORDER};border-bottom:1px solid ${BORDER};">${rows}</table>
+    ${who}
+    ${ctaButton(link || { href: dashboardUrl(appUrl, { view: needs ? 'humanreview' : stuck ? 'consent' : 'leads' }), label: needs ? 'Open Human Review' : stuck ? 'Review the drafts' : 'Open my leads' })}
+    ${fine('At most two of these a day, never at night. Open the Agent and say &ldquo;turn off urgent alerts&rdquo; to stop them.')}
+  `;
+  const shown = names.slice(0, 2), rest = total - shown.length;
+  const pre = shown.length
+    ? `${shown.join(' and ')}${shown.length === 2 && rest > 0 ? ' and ' + rest + ' more' : (rest > 0 ? ' and ' + rest + ' more' : '')} would like an answer. One tap opens the right page.`
+    : 'One tap opens the right page. Customers who hear back fast are far more likely to book.';
+  return {
+    subject: total === 1 ? `A customer has been waiting ${wait} for a reply` : `${total} customers are waiting on you`,
+    html: wrap({ preheader: pre, body, appUrl }),
+  };
+}
+
+function paymentFailed({ name = 'there', appUrl = 'https://humarains.com' }) {
+  const body = `
+    ${heading('Your payment did not go through')}
+    ${intro(`Hi ${esc(name)}, we could not charge your card for ${APP_NAME}. It is usually an expired card or a bank block, and takes about a minute to fix.`)}
+    ${callout({ html: 'Your account is <strong>still active</strong> and your AI keeps replying to customers while we retry the payment. Update your card soon so nothing is interrupted.' })}
+    ${ctaButton({ href: `${appUrl}/console.html?billing=fix`, label: 'Update payment method' })}
+    ${fine('If you already updated your card, you can ignore this email.')}
+  `;
+  return { subject: `Action needed: your ${APP_NAME} payment did not go through`, html: wrap({ preheader: 'Your account is still active. Update your card to keep it that way.', body, appUrl }) };
+}
+
+/** A connected inbox has been failing for a while: without this the product goes quiet and nobody knows. */
+function channelDown({ name = 'there', channel = 'email', hint = '', appUrl = 'https://humarains.com' }) {
+  const label = channel === 'whatsapp' ? 'WhatsApp' : 'email inbox';
+  const body = `
+    ${heading(`Your ${esc(label)} stopped connecting`)}
+    ${intro(`Hi ${esc(name)}, ${APP_NAME} has not been able to reach your ${esc(label)} for a while. Until it is reconnected, <strong style="color:${TEXT};">new enquiries are not being read or answered</strong>.`)}
+    ${hint ? callout({ html: esc(hint) }) : ''}
+    ${ctaButton({ href: dashboardUrl(appUrl, { view: channel === 'whatsapp' ? 'whatsapp' : 'email' }), label: 'Reconnect now' })}
+    ${fine('It takes about a minute. Messages that arrived while it was disconnected are picked up again after you reconnect, as long as they came in after the account was first connected. We will remind you once a day until it is fixed.')}
+  `;
+  return { subject: `Action needed: your ${label} is not connected`, html: wrap({ preheader: 'New enquiries are not being answered until you reconnect. It takes about a minute.', body, appUrl }) };
+}
+
+function subscriptionEnded({ name = 'there', appUrl = 'https://humarains.com' }) {
+  const body = `
+    ${heading('Your plan has ended')}
+    ${intro(`Hi ${esc(name)}, your ${APP_NAME} subscription has ended and your account is now on the free plan (10 AI replies a month).`)}
+    ${callout({ html: 'Your leads, conversations and business settings are all still here. If you come back, everything picks up where you left off.' })}
+    ${ctaButton({ href: dashboardUrl(appUrl, { view: 'payment' }), label: 'Restart my plan' })}
+    ${fine('If something was missing or not working, reply to this email and tell us. We read every reply.')}
+  `;
+  return { subject: `Your ${APP_NAME} plan has ended, your data is safe`, html: wrap({ preheader: 'Your leads and settings are kept if you decide to come back.', body, appUrl }) };
+}
+
+/** First-week setup reminder. `gaps` lists plain-language things still missing; only real gaps are listed. */
+function setupNudge({ name = 'there', gaps = [], second = false, appUrl = 'https://humarains.com', link = null }) {
+  const rows = gaps.map((g, i) => `<tr><td style="padding:14px 0;${i === gaps.length - 1 ? '' : `border-bottom:1px solid ${BORDER};`}font-size:15px;color:${TEXT};line-height:1.6;">${esc(g)}</td></tr>`).join('');
+  const body = `
+    ${heading(second ? 'Your AI is still waiting to start' : 'Two minutes to get your AI working')}
+    ${intro(`Hi ${esc(name)}, ${APP_NAME} only starts winning you customers once it can see your enquiries. ${gaps.length === 1 ? 'One thing is' : 'A few things are'} still missing:`)}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-top:1px solid ${BORDER};border-bottom:1px solid ${BORDER};">${rows}</table>
+    ${ctaButton(link || { href: dashboardUrl(appUrl), label: 'Finish setup' })}
+    ${fine(second ? 'This is the last reminder we will send about setup.' : 'Stuck on something? Reply to this email.')}
+  `;
+  const first = gaps[0] ? `Still missing: ${clip(gaps[0], 70)}${gaps.length > 1 ? ` and ${gaps.length - 1} more` : ''}.` : 'A couple of quick steps and your AI starts replying to customers.';
+  return { subject: second ? `Your ${APP_NAME} AI is not running yet` : `Finish setting up ${APP_NAME}`, html: wrap({ preheader: first, body, appUrl }) };
+}
+
+/** Sent by the workflow step "Alert me". lead: { name, contact, service, summary }; note: the owner's own text. */
+function leadAlert({ subject = 'A lead needs your attention', note = '', lead = {}, link = null, appUrl = 'https://humarains.com' }) {
+  const body = `
+    ${heading(esc(subject))}
+    ${intro(esc(note || 'One of your automations flagged this lead for you.'))}
+    ${detailRows([['Customer', esc(lead.name || '')], ['Contact', esc(lead.contact || '')], ['Service', esc(lead.service || '')], ['Summary', esc(lead.summary || '')]])}
+    ${ctaButton(link || { href: dashboardUrl(appUrl, { view: 'leads' }), label: 'Open my leads' })}
+    ${fine('You are getting this because an automation has an &ldquo;Alert me&rdquo; step. Edit it in Workflows.')}
+  `;
+  const who = [lead.name, lead.service].filter(Boolean).join(', ');
+  return { subject, html: wrap({ preheader: clip(who ? `${who}: ${lead.summary || note || 'flagged for you'}` : (note || lead.summary || 'An automation flagged a lead for you.'), 110), body, appUrl }) };
+}
+
+/**
+ * Handover: the AI hands a conversation to a person on the team, with the lead's phone number and email so they can take
+ * it from here. Also used (kind 'message') when the customer writes again after the handover.
+ * lead: { name, phone, email, channel, service, urgency, summary, quote }; history: [{ who: 'Customer' | 'Us', text }]
+ */
+function handoverNotice({ kind = 'handover', toName = '', lead = {}, reason = '', history = [], message = '', copyNote = '', link = null, appUrl = 'https://humarains.com' }) {
+  const digits = String(lead.phone || '').replace(/[^\d+]/g, '');
+  const waDigits = digits.replace(/^\+/, '');
+  const phoneHtml = lead.phone
+    ? `<a href="tel:${esc(digits)}" style="color:${TEXT};font-weight:600;text-decoration:none;">${esc(lead.phone)}</a>`
+      + (lead.channel === 'whatsapp' && waDigits ? ` &nbsp;<a href="https://wa.me/${esc(waDigits)}" style="color:${MUTED};font-size:13px;">Open in WhatsApp</a>` : '')
+    : '';
+  const emailHtml = lead.email ? `<a href="mailto:${esc(lead.email)}" style="color:${TEXT};font-weight:600;text-decoration:none;">${esc(lead.email)}</a>` : '';
+  const isMsg = kind === 'message';
+  const who = lead.name || 'a customer';
+  const title = isMsg ? `${esc(who)} replied` : `${esc(who)} is ready for you`;
+  const lede = isMsg
+    ? `${esc(who)} wrote again on the conversation handed to you. The AI is no longer replying, so this one is yours.`
+    : `${toName ? 'Hi ' + esc(toName) + ', t' : 'T'}he AI has taken this conversation as far as it should and is handing it to you. They are close to booking, so please contact them yourself now.`;
+  const hist = (history || []).slice(-6).map(h => `<tr><td style="padding:6px 0;font-size:14px;line-height:1.65;color:${TEXT};"><strong style="color:${FAINT};font-weight:600;">${esc(h.who)}</strong>&nbsp; ${esc(h.text)}</td></tr>`).join('');
+  const body = `
+    ${heading(title)}
+    ${intro(lede)}
+    ${detailRows([['Phone', phoneHtml], ['Email', emailHtml], ['Customer', esc(lead.name || '')], ['Channel', esc(lead.channel === 'whatsapp' ? 'WhatsApp' : 'Email')],
+      ['Service', esc(lead.service || '')], ['Urgency', esc(lead.urgency || '')], ['Quote', esc(lead.quote || '')], ['Summary', esc(lead.summary || '')], ['Why now', esc(reason || '')]])}
+    ${isMsg && message ? `<p style="margin:28px 0 10px;font-size:13px;color:${FAINT};">Their message</p>${quote(message)}` : ''}
+    ${!isMsg && hist ? `<p style="margin:28px 0 8px;font-size:13px;color:${FAINT};">Latest in the conversation</p><table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation">${hist}</table>` : ''}
+    ${ctaButton(link || { href: dashboardUrl(appUrl, { view: 'leads' }), label: 'Open the full conversation' })}
+    ${fine(esc(copyNote || 'Reply to the customer yourself from here on. The AI will not send them any more messages unless the owner gives the conversation back to it.'))}
+  `;
+  const subject = isMsg ? `${who} replied: pick this up` : `Handover: ${who} is ready to book`;
+  const pre = isMsg ? clip(message || `${who} wrote again.`, 110)
+    : `Contact them now${lead.phone ? ': ' + lead.phone : lead.email ? ': ' + lead.email : ''}.${lead.service ? ' ' + clip(lead.service, 50) + '.' : ''}`;
+  return { subject, html: wrap({ preheader: pre, body, appUrl }) };
+}
+
+/** Support: supportReply is the admin answering an owner; supportAdminNotice is an owner writing to the admin. */
+function supportReply({ name = 'there', subject = '', message = '', appUrl = 'https://humarains.com' }) {
+  const body = `
+    ${heading('We replied to your message')}
+    ${intro(`Hi ${esc(name)}, here is our answer about &ldquo;${esc(subject)}&rdquo;.`)}
+    ${quote(message)}
+    ${ctaButton({ href: dashboardUrl(appUrl, { view: 'support' }), label: 'Open the conversation' })}
+    ${fine('Reply from the Support page in your dashboard and we will see it there. Replies to this email are not read.')}
+  `;
+  return { subject: `Re: ${String(subject).slice(0, 120)}`, html: wrap({ preheader: clip(message, 110) || 'We replied to your message.', body, appUrl }) };
+}
+
+function supportAdminNotice({ from = 'A user', email = '', subject = '', message = '', isNew = true, appUrl = 'https://humarains.com' }) {
+  const body = `
+    ${heading(isNew ? 'New support message' : 'New reply on a support message')}
+    ${intro(`${esc(from)}${email ? ' (' + esc(email) + ')' : ''} wrote about &ldquo;${esc(subject)}&rdquo;.`)}
+    ${quote(message)}
+    <p style="margin:24px 0 0;font-size:14px;color:${TEXT};line-height:1.7;">Answer it from the Support tab in the admin panel.</p>
+  `;
+  return { subject: `${isNew ? 'Support' : 'Support reply'}: ${String(subject).slice(0, 120)}`, html: wrap({ preheader: clip(message, 110) || 'Answer it from the Support tab in the admin panel.', body, appUrl }) };
+}
+
+module.exports = { channelDown, leadAlert, handoverNotice, passwordReset, dailyBriefing, ownerAlert, paymentFailed, subscriptionEnded, setupNudge, supportReply, supportAdminNotice };
+
+//@@file src/lib/html-to-text.js
+'use strict';
+/**
+ * A readable plain-text version of an HTML email. Sent beside the HTML so that clients and filters that want text
+ * (and some watch and notification previews) get a clean message, and spam filters see a normal multipart email.
+ */
+const ENT = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ', '&middot;': '·', '&mdash;': '-', '&ndash;': '-',
+  '&ldquo;': '"', '&rdquo;': '"', '&lsquo;': "'", '&rsquo;': "'", '&copy;': '(c)', '&hellip;': '...', '&zwnj;': '' };
+
+function htmlToText(html) {
+  let t = String(html || '');
+  t = t.replace(/<head[\s\S]*?<\/head>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<script[\s\S]*?<\/script>/gi, '');
+  t = t.replace(/<div[^>]*display:\s*none[^>]*>[\s\S]*?<\/div>/gi, '');            // the hidden preview line
+  t = t.replace(/<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (m, href, label) => {
+    const text = label.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const url = href.replace(/&amp;/g, '&');
+    if (!text) return '';
+    if (!/^https?:|^mailto:|^tel:/i.test(url) || text === url || url === 'mailto:' + text) return text;
+    return `${text} (${url.replace(/^mailto:|^tel:/i, '')})`;
+  });
+  t = t.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|h1|h2|h3|div|table)>/gi, '\n\n').replace(/<\/tr>/gi, '\n').replace(/<\/td>/gi, '  ');
+  t = t.replace(/<[^>]+>/g, '');
+  t = t.replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&[a-z]+;|&#39;/gi, m => (m in ENT ? ENT[m] : m));
+  t = t.replace(/\n·\n/g, ' · ');
+  return t.split('\n').map(l => l.replace(/[ \t\u00a0]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+module.exports = { htmlToText };
+
+//@@file src/lib/jobs.js
+/**
+ * lib/jobs.js — run a background job exactly once across all processes, and
+ * record that it ran.
+ *
+ *   runJob(db, 'inbox_cycle', async () => { ... })
+ *
+ * • Single owner: a Postgres advisory lock is held while the job runs, so web
+ *   instances and the worker can all be started and only one runs a given job.
+ *   The lock is transaction-level (pg_advisory_xact_lock family), which is safe
+ *   behind Supabase's transaction pooler; a session-level lock is not.
+ * • Heartbeat: every run updates job_runs (start, finish, success, error). The
+ *   /healthz/jobs endpoint and the admin ops view read it to spot a job that
+ *   stopped running.
+ * • Errors are logged, sent to Sentry when configured, recorded, and swallowed:
+ *   a failing job never takes the process down.
+ */
+'use strict';
+
+// How often each job should complete. A job is "stale" after 3x its interval.
+const EXPECTED_EVERY_MS = {
+  background_cycle: 60_000,
+  inbox_cycle:      Math.max(5_000, parseInt(process.env.INBOX_POLL_INTERVAL_MS || '10000', 10) || 10_000),
+  proactive_tick:   30 * 60_000,
+  missed_calls:     30_000,          // text-backs to missed WhatsApp calls
+  inbound_queue:    30_000,          // heartbeat written by the queue worker
+  whatsapp_sync:    5 * 60_000,      // WhatsApp connection health
+  retention:        60 * 60_000,     // first-week setup reminders
+  telegram_poll:    60_000,          // owner messages from Telegram (long poll; only when TELEGRAM_BOT_TOKEN is set)
+  telegram_notify:  60_000,          // Agent updates pushed to the owner's Telegram
+  db_backup:        24 * 3600_000,   // daily backup (only when BACKUP_ENABLED=true)
+  db_prune:         24 * 3600_000,   // daily retention cleanup
+};
+
+function captureError(err, name) {
+  try {
+    if (process.env.SENTRY_DSN) require('@sentry/node').captureException(err, { tags: { job: name } });
+  } catch (_) {}
+}
+
+// Run fn while holding the advisory lock `name`. Returns { skipped: true } when another
+// process already holds it, otherwise { skipped: false, value }.
+async function withLock(db, name, fn) {
+  const client = await db.pool.connect();
+  let began = false;
+  try {
+    await client.query('BEGIN');
+    began = true;
+    const r = await client.query('SELECT pg_try_advisory_xact_lock(hashtext($1)) AS ok', ['humarains:' + name]);
+    if (!r.rows[0].ok) { await client.query('ROLLBACK'); began = false; return { skipped: true }; }
+    const value = await fn();
+    await client.query('COMMIT'); began = false;
+    return { skipped: false, value };
+  } finally {
+    if (began) { try { await client.query('ROLLBACK'); } catch (_) {} }
+    client.release();
+  }
+}
+
+async function record(db, name, { ok, ms, err }) {
+  try {
+    await db.query(
+      `INSERT INTO job_runs (name, last_started_at, last_finished_at, last_success_at, last_error, last_error_at, last_duration_ms, run_count, fail_count)
+       VALUES ($1, now() - ($2::int * interval '1 millisecond'), now(), CASE WHEN $3 THEN now() END, $4, CASE WHEN $3 THEN NULL ELSE now() END, $2, 1, CASE WHEN $3 THEN 0 ELSE 1 END)
+       ON CONFLICT (name) DO UPDATE SET
+         last_started_at  = EXCLUDED.last_started_at,
+         last_finished_at = EXCLUDED.last_finished_at,
+         last_success_at  = CASE WHEN $3 THEN now() ELSE job_runs.last_success_at END,
+         last_error       = CASE WHEN $3 THEN job_runs.last_error ELSE EXCLUDED.last_error END,
+         last_error_at    = CASE WHEN $3 THEN job_runs.last_error_at ELSE now() END,
+         last_duration_ms = EXCLUDED.last_duration_ms,
+         run_count        = job_runs.run_count + 1,
+         fail_count       = job_runs.fail_count + CASE WHEN $3 THEN 0 ELSE 1 END,
+         updated_at       = now()`,
+      [name, Math.max(0, Math.round(ms)), !!ok, ok ? null : String(err && err.message || err).slice(0, 500)]
+    );
+  } catch (e) {
+    console.error(`[Jobs] could not record run of ${name}:`, e.message);
+  }
+}
+
+// opts.lock === false skips the advisory lock (for work that is already row-locked, like the inbound queue).
+async function runJob(db, name, fn, opts = {}) {
+  const t0 = Date.now();
+  try {
+    const res = opts.lock === false ? { skipped: false, value: await fn() } : await withLock(db, name, fn);
+    if (res.skipped) return { skipped: true };
+    if (!opts.quiet) await record(db, name, { ok: true, ms: Date.now() - t0 });
+    return res.value;
+  } catch (err) {
+    console.error(`[Jobs] ${name} failed:`, err.message);
+    captureError(err, name);
+    await record(db, name, { ok: false, ms: Date.now() - t0, err });
+    return undefined;
+  }
+}
+
+// Record a heartbeat without running anything (used by long-lived loops).
+async function heartbeat(db, name) { return record(db, name, { ok: true, ms: 0 }); }
+
+// Snapshot for health endpoints: every job, and which look stale.
+async function jobStatus(db) {
+  const rows = await db.queryAll('SELECT * FROM job_runs ORDER BY name', []);
+  const now = Date.now();
+  const jobs = rows.map(r => {
+    const every = EXPECTED_EVERY_MS[r.name];
+    const last = r.last_success_at ? new Date(r.last_success_at).getTime() : null;
+    const ageMs = last == null ? null : now - last;
+    // 3x the expected interval, with a 3 minute floor so a slow cycle does not flap the health check
+    const stale = every != null && (last == null || ageMs > Math.max(every * 3, 180_000));
+    return { name: r.name, lastSuccessAt: r.last_success_at, ageSeconds: ageMs == null ? null : Math.round(ageMs / 1000),
+             lastError: r.last_error, lastErrorAt: r.last_error_at, runs: Number(r.run_count), failures: Number(r.fail_count), stale };
+  });
+  return { jobs, stale: jobs.filter(j => j.stale).map(j => j.name) };
+}
+
+module.exports = { runJob, withLock, heartbeat, jobStatus, EXPECTED_EVERY_MS };
+
+//@@file src/lib/onboarding.js
+/**
+ * lib/onboarding.js — who has to go through channel setup, and how far along they are.
+ *
+ * New accounts (email sign-up or Google) are stamped with integrations.onboarding.required = true.
+ * The stamp is what makes the dashboard send them to /onboarding.html until a channel (email or
+ * WhatsApp) is connected. Accounts that existed before this shipped have no stamp, so nobody who is
+ * already live is pushed through it.
+ */
+'use strict';
+
+function stampRequired(intg, now = new Date()) {
+  const out = { ...(intg || {}) };
+  out.onboarding = { required: true, startedAt: now.toISOString() };
+  return out;
+}
+
+function channelState(intg) {
+  const i = intg || {};
+  const email = !!(i.pipeline_email || i.lead_email);
+  const whatsapp = !!(i.whatsapp && (i.whatsapp.phoneNumberId || i.whatsapp === true));
+  return { email_connected: email, whatsapp_connected: whatsapp, channel_connected: email || whatsapp };
+}
+
+// Required only while a stamped account has no channel. Connecting either one releases it for good.
+function onboardingRequired(intg) {
+  const i = intg || {};
+  if (!(i.onboarding && i.onboarding.required)) return false;
+  return !channelState(i).channel_connected;
+}
+
+// Which wizard step to open on: 1 connect, 2 business, 3 what the Agent may do on its own, 4 try it.
+function resumeStep({ channel_connected, profile_complete, autonomy_configured }) {
+  if (!channel_connected) return 1;
+  if (!profile_complete) return 2;
+  if (autonomy_configured !== true) return 3;
+  return 4;
+}
+
+module.exports = { stampRequired, channelState, onboardingRequired, resumeStep };
+
+//@@file src/lib/price-guard.js
+/**
+ * lib/price-guard.js — the last line of defence against a wrong price reaching a customer.
+ *
+ * The AI is told to quote only from the owner's price list, and the quote engine does the maths. But a language model
+ * can still slip: round a number, remember a price from an earlier turn, or make one up. A wrong price sent from the
+ * owner's own address is the most expensive mistake this product can make, so before a reply goes out on its own,
+ * every amount in it is checked against what is actually allowed:
+ *
+ *   • the owner's price list (services: prices, fees, surcharges, add-ons) and business-wide fees,
+ *   • this lead's quote (total, range, line items) and sensible derivatives (deposit, percent surcharges, tax, a unit
+ *     price times a quantity, an hourly rate times hours, a quote plus a stated fee),
+ *   • amounts written in the owner's knowledge base and in an active offer,
+ *   • numbers the customer wrote themselves (their budget, a competing quote).
+ *
+ * Anything else is "unverified". The caller then holds the reply for the owner instead of sending it.
+ * Pure and deterministic: no AI, no I/O. Over-blocking costs the owner a click; under-blocking costs a customer's trust,
+ * so when in doubt it blocks.
+ */
+'use strict';
+
+const CODES = 'USD|SGD|AUD|CAD|NZD|EUR|GBP|MYR|INR|HKD|AED|ZAR|CHF|JPY|PHP|THB|IDR';
+const NUM = String.raw`(\d{1,3}(?:[,\u202f]\d{3})+|\d+)(?:\.(\d{1,2}))?`;
+const SYMBOL = String.raw`(?:(?:US|S|A|C|NZ|HK)?\$|€|£|¥|₹|\bRM|\bRs\.?)`;
+
+// An amount with a currency marker before it ("$120", "S$1,250.50", "SGD 80") or after it ("120 dollars", "80 SGD").
+const MARKED = new RegExp(
+  String.raw`(?:${SYMBOL}|\b(?:${CODES})\b)\s?${NUM}(?:\s?(k)\b)?` +
+  String.raw`|${NUM}\s?(?:${CODES}|dollars?|bucks)\b`, 'gi');
+// A second figure in a range that has no currency marker of its own: "$150-200", "$150 to 200".
+// (A marked second figure is found by MARKED itself.) Refuses "to 3pm", "to 2 technicians" and similar.
+const RANGE_TAIL = new RegExp(String.raw`^\s*(?:-|–|—|to)\s*${NUM}(?!\s?(?:am|pm|a\.m|p\.m|:|st\b|nd\b|rd\b|th\b|%|hours?|hrs?|days?|weeks?|units?|mins?|minutes?|technicians?|people|bedrooms?|rooms?|sq))`, 'i');
+
+function toNumber(intPart, decPart, k) {
+  const n = Number(String(intPart).replace(/[,\u202f]/g, '') + (decPart ? '.' + decPart : ''));
+  return k ? n * 1000 : n;
+}
+
+/** Every currency amount written in a piece of text. Returns [number]. */
+function extractAmounts(text) {
+  const s = String(text == null ? '' : text);
+  const out = [];
+  MARKED.lastIndex = 0;
+  let m;
+  while ((m = MARKED.exec(s))) {
+    // groups: 1,2 = number after a marker (+3 = "k"); 4,5 = number before a code/word
+    const val = m[1] != null ? toNumber(m[1], m[2], m[3]) : toNumber(m[4], m[5], false);
+    if (Number.isFinite(val)) out.push(val);
+    const tail = RANGE_TAIL.exec(s.slice(MARKED.lastIndex, MARKED.lastIndex + 40));
+    if (tail) out.push(toNumber(tail[1], tail[2], false));
+  }
+  return out;
+}
+
+/** Every number in a piece of text, marked or not (used for what the customer wrote and for an active offer). */
+function extractAllNumbers(text) {
+  const out = [];
+  const re = new RegExp(NUM, 'g');
+  let m;
+  const s = String(text == null ? '' : text);
+  while ((m = re.exec(s))) out.push(toNumber(m[1], m[2], false));
+  return out;
+}
+
+const SURCHARGES_PCT_OR_FLAT = ['afterHoursSurcharge', 'weekendSurcharge', 'holidaySurcharge'];
+const FLAT_FEES = ['callOutFee', 'travelFee', 'emergencySurcharge', 'prioritySurcharge'];
+const PRICES = ['basePrice', 'priceMax', 'pricePerUnit', 'minCharge'];
+const PERCENTS = ['depositPercent', 'materialsMarkupPercent', 'taxRatePercent'];
+const SERVICE_TEXT = ['description', 'quoteNotes', 'exclusions', 'infoNeeded', 'warranty', 'travelNote', 'materialsNote'];
+const pos = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
+
+// Everything one service lets the AI say: its prices, its fees (the ones that can be ADDED to a quote), its percentages.
+function serviceFigures(sv) {
+  const prices = [], fees = [], percents = [];
+  if (!sv || typeof sv !== 'object') return { prices, fees, percents };
+  for (const k of PRICES) { const n = pos(sv[k]); if (n) prices.push(n); }
+  for (const k of FLAT_FEES) { const n = pos(sv[k]); if (n) { prices.push(n); fees.push(n); } }
+  for (const k of SURCHARGES_PCT_OR_FLAT) {
+    const n = pos(sv[k]); if (!n) continue;
+    if (sv.surchargeType === 'flat') { prices.push(n); fees.push(n); } else percents.push(n);
+  }
+  for (const k of PERCENTS) { const n = pos(sv[k]); if (n) percents.push(n); }
+  for (const a of Array.isArray(sv.addOns) ? sv.addOns : []) {
+    const n = pos(a && a.price); if (n) { prices.push(n); fees.push(n); }
+    if (a && a.note) prices.push(...extractAmounts(a.note));
+  }
+  for (const k of SERVICE_TEXT) if (sv[k]) prices.push(...extractAmounts(sv[k]));
+  return { prices, fees, percents };
+}
+
+function collectAllowed({ quote, businessContext, customerText, extraText }) {
+  const bc = businessContext || {};
+  const services = Array.isArray(bc.services) ? bc.services : [];
+  const base = [];
+
+  // Every price on the owner's list (the AI may mention another service's price) and the business-wide fees
+  for (const sv of services) base.push(...serviceFigures(sv).prices);
+  const bizFees = [];
+  for (const k of ['siteVisitFee', 'siteVisitAbove', 'cancellationFee', 'photoQuoteMaxValue']) { const n = pos(bc[k]); if (n) { base.push(n); if (k === 'siteVisitFee') bizFees.push(n); } }
+  const bizPercents = [pos(bc.standardDepositPercent), pos(bc.maxDiscountPercent)].filter(Boolean);
+
+  // Prices written in prose: knowledge base, policies, an active offer
+  const prose = [];
+  if (Array.isArray(bc.knowledge)) for (const e of bc.knowledge) prose.push(e && (e.content || e.answer || e.body || e.text || ''), e && (e.title || e.question || ''));
+  for (const k of ['paymentTerms', 'cancellationPolicy', 'warrantyPolicy', 'quoteInfoNeeded']) if (bc[k]) prose.push(bc[k]);
+  for (const t of prose) base.push(...extractAmounts(t));
+  if (bc.activeOfferNote) base.push(...extractAllNumbers(bc.activeOfferNote));
+
+  // This lead's quote, and the one service it matched
+  const qFigs = [];
+  let matched = null;
+  if (quote && typeof quote === 'object') {
+    for (const k of ['total', 'subtotal', 'siteVisitFee']) { const n = pos(quote[k]); if (n) base.push(n); }
+    for (const k of ['total', 'subtotal']) { const n = pos(quote[k]); if (n) qFigs.push(n); }
+    if (quote.range) for (const k of ['low', 'high']) { const n = pos(quote.range[k]); if (n) { base.push(n); qFigs.push(n); } }
+    for (const li of quote.lineItems || []) { const n = pos(li && li.amount); if (n) base.push(n); }
+    for (const a of quote.addOns || []) { const n = pos(a && a.price); if (n) base.push(n); }
+    if (quote.notes) base.push(...extractAllNumbers(quote.notes));
+    matched = services.find(sv => sv && sv.name && sv.name === quote.serviceMatched) || null;
+  }
+
+  // What the customer wrote (their budget, a competing quote). Tiny bare numbers ("2 taps") are not prices.
+  for (const n of extractAllNumbers(customerText)) if (n >= 10) base.push(n);
+  base.push(...extractAmounts(customerText), ...extractAmounts(extraText));
+
+  // Derived amounts, deliberately narrow: only what can be computed from THIS quote and THIS service.
+  const derived = [];
+  const m = serviceFigures(matched);
+  const pcts = [...m.percents, ...bizPercents].filter(p => p > 0 && p <= 100);
+  for (const q of qFigs) for (const p of pcts) derived.push(q * p / 100, q * (1 + p / 100), q * (1 - p / 100));
+  for (const q of qFigs) for (const f of [...m.fees, ...bizFees]) derived.push(q + f);
+  if (matched) {
+    if (pos(matched.pricePerUnit)) for (let k = 1; k <= 100; k++) derived.push(matched.pricePerUnit * k);
+    if (matched.pricingType === 'hourly' && pos(matched.basePrice)) for (let k = 0.5; k <= 12; k += 0.5) derived.push(matched.basePrice * k);
+  }
+  return base.concat(derived).filter(n => Number.isFinite(n) && n >= 0);
+}
+
+function isAllowed(amount, allowed) {
+  if (amount === 0) return true;
+  return allowed.some(a => Math.abs(a - amount) <= 0.51 || Math.abs(a - amount) <= a * 0.002);
+}
+
+/**
+ * @returns {{ ok: boolean, unverified: number[], mentioned: number[] }}
+ */
+function checkReplyPrices(replyText, ctx = {}) {
+  const mentioned = extractAmounts(replyText);
+  if (!mentioned.length) return { ok: true, unverified: [], mentioned };
+  const allowed = collectAllowed(ctx);
+  const unverified = [...new Set(mentioned.filter(n => !isAllowed(n, allowed)))];
+  return { ok: unverified.length === 0, unverified, mentioned };
+}
+
+function describe(unverified, currency) {
+  const list = unverified.map(n => `${currency ? currency + ' ' : ''}${Number.isInteger(n) ? n : n.toFixed(2)}`).join(', ');
+  return `The drafted reply mentions ${list}, which is not in your price list or this quote. Please check it before it goes out.`;
+}
+
+module.exports = { checkReplyPrices, extractAmounts, extractAllNumbers, describe };
+
+//@@file src/lib/redact.js
+/**
+ * lib/redact.js — a copy of an object with every secret-looking field removed, at any depth.
+ * Used for anything sent to the browser: integration settings hold WhatsApp access tokens, mailbox
+ * passwords and OAuth tokens that the page never needs, and that a cross-site-scripting bug would leak.
+ */
+'use strict';
+const SECRET_KEY = /token|secret|pass(word|wd|code)?$|^pass|api[_-]?key|private[_-]?key|credential|cookie|authorization|pin$/i;
+
+function redactSecrets(value, depth = 0) {
+  if (Array.isArray(value)) return depth > 8 ? [] : value.map(v => redactSecrets(v, depth + 1));
+  if (value && typeof value === 'object') {
+    if (depth > 8) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (SECRET_KEY.test(k)) continue;
+      out[k] = redactSecrets(v, depth + 1);
+    }
+    return out;
+  }
+  return value;
+}
+
+module.exports = { redactSecrets };

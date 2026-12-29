@@ -1,0 +1,578 @@
+
+//@@file scripts/backup.js
+/**
+ * Take a database backup now.
+ *
+ *   node scripts/backup.js
+ *
+ * Env: DATABASE_URL (required), BACKUP_DIR (default ./backups), BACKUP_KEEP (default 14),
+ *      BACKUP_PASSPHRASE (encrypt the file), BACKUP_S3_URI + BACKUP_S3_ENDPOINT (upload with the AWS CLI).
+ * Needs the PostgreSQL client tools (pg_dump, pg_restore) on the machine. See docs/DISASTER_RECOVERY.md.
+ */
+'use strict';
+try { require('dotenv').config(); } catch (_) { /* optional */ }
+const { createBackup } = require('../src/lib/backup');
+
+createBackup().then(r => {
+  console.log(`Backup written: ${r.file}`);
+  console.log(`  size ${(r.bytes / 1048576).toFixed(2)} MB, ${r.objects} objects, sha256 ${r.sha256.slice(0, 16)}…, ${r.encrypted ? 'encrypted' : 'NOT encrypted (set BACKUP_PASSPHRASE)'}, ${r.seconds}s`);
+  if (r.offsite) console.log(r.uploaded ? '  uploaded off-site' : `  UPLOAD FAILED: ${r.uploadError}`);
+  else console.log('  not uploaded off-site (set BACKUP_S3_URI): a local copy does not survive losing the host');
+  if (r.rotatedOut) console.log(`  removed ${r.rotatedOut} old local backup(s)`);
+  if (r.offsite && !r.uploaded) process.exitCode = 2;
+}).catch(e => { console.error('Backup FAILED:', e.message); process.exit(1); });
+
+//@@file scripts/check.js
+/** Syntax-checks every JavaScript file in the project (no test run, no database needed). */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+
+const ROOT = path.join(__dirname, '..');
+let failed = 0, count = 0;
+
+(function walk(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) { if (entry.name !== 'public') walk(full); continue; }
+    if (!entry.name.endsWith('.js')) continue;
+    count++;
+    const r = spawnSync(process.execPath, ['--check', full], { encoding: 'utf8' });
+    if (r.status !== 0) { failed++; console.error(`✗ ${path.relative(ROOT, full)}\n${r.stderr}`); }
+  }
+})(ROOT);
+
+console.log(failed ? `${failed} of ${count} files have syntax errors.` : `✓ ${count} files OK`);
+process.exit(failed ? 1 : 0);
+
+//@@file scripts/email-preview.js
+#!/usr/bin/env node
+/**
+ * Writes every system email to tmp/email-preview/ with sample data, plus an index page and the plain-text versions,
+ * so you can look at them in a browser and read the inbox preview line. Usage: node scripts/email-preview.js
+ */
+'use strict';
+const fs = require('fs'), path = require('path');
+const T = require('../src/lib/email-templates');
+const { htmlToText } = require('../src/lib/html-to-text');
+
+const link = (label, view) => ({ href: 'https://humarains.com/console.html?view=' + view, label });
+const SAMPLES = {
+  'password-reset':     () => T.passwordReset({ name: 'Maya', resetUrl: 'https://humarains.com/login.html?reset=3f9a1c0d8b7e4a56&email=maya%40harborplumbing.com' }),
+  'morning-briefing':   () => T.dailyBriefing({ name: 'Maya', business: 'Harbor Plumbing', data: { newLeads: 6, replied: 5, won: 2, wonValue: 1840, waiting: 2,
+    opportunities: [{ title: 'Quotes that went quiet', count: 4, estValue: 2600, rationale: 'Sent a quote in the last two weeks and never replied. A short check-in usually wins about one in five.' },
+                    { title: 'Past customers due a service', count: 3, estValue: 900, rationale: 'Annual boiler service was last done about 11 months ago.' }],
+    recovered: { count: 2, value: 1200, days: 30 }, agentDid: { total: 3, reengage: 2, missed_call: 1 } } }),
+  'morning-briefing-quiet': () => T.dailyBriefing({ name: 'Maya', business: 'Harbor Plumbing', data: { newLeads: 2, replied: 2, won: 0 } }),
+  'customers-waiting':  () => T.ownerAlert({ name: 'Maya', business: 'Harbor Plumbing', counts: { needsYou: 1, stuckApprovals: 2, unanswered: 1 }, oldestHours: 7, names: ['Daniel Okafor', 'Priya Nair'] }),
+  'payment-failed':     () => T.paymentFailed({ name: 'Maya' }),
+  'channel-down':       () => T.channelDown({ name: 'Maya', channel: 'email', hint: 'The mail server rejected the saved password. Reconnect and enter it again.' }),
+  'subscription-ended': () => T.subscriptionEnded({ name: 'Maya' }),
+  'setup-nudge':        () => T.setupNudge({ name: 'Maya', gaps: ['Connect your email inbox or WhatsApp number', 'Add your services and prices in Business Settings', 'Connect Google Calendar so jobs can be booked'] }),
+  'lead-alert':         () => T.leadAlert({ subject: 'Urgent job: burst pipe', note: 'Marked urgent by your workflow.', lead: { name: 'Daniel Okafor', contact: '+65 9123 4567', service: 'Emergency plumbing', summary: 'Burst pipe under the kitchen sink, water on the floor, wants someone today.' } }),
+  'handover':           () => T.handoverNotice({ toName: 'Maya', lead: { name: 'Priya Nair', phone: '+65 8123 9876', email: 'priya@example.com', channel: 'whatsapp', service: 'Water heater replacement', urgency: 'This week', quote: '$1,450 to $1,800', summary: 'Wants the old unit removed and a 30 litre replacement fitted.' },
+    reason: 'Asked to book a visit and wants to speak to a person first.', history: [{ who: 'Customer', text: 'Can you come Thursday morning?' }, { who: 'Us', text: 'Thursday at 9:00 works. Shall I book it in?' }, { who: 'Customer', text: 'Yes please, but call me first.' }] }),
+  'handover-reply':     () => T.handoverNotice({ kind: 'message', lead: { name: 'Priya Nair', phone: '+65 8123 9876', channel: 'whatsapp' }, message: 'Thursday is fine. Please bring the quote with you and call when you are ten minutes away.' }),
+  'support-reply':      () => T.supportReply({ name: 'Maya', subject: 'WhatsApp stopped sending', message: 'Thanks for flagging this. The connection token had expired. I reconnected it from our side, so messages are sending again. If it happens again, reply here and I will look straight away.' }),
+  'support-admin':      () => T.supportAdminNotice({ from: 'Maya Tan', email: 'maya@harborplumbing.com', subject: 'WhatsApp stopped sending', message: 'Since this morning my customers are not getting any replies on WhatsApp. Email still works.' }),
+};
+function main() {
+  const out = path.join(__dirname, '..', 'tmp', 'email-preview');
+  fs.mkdirSync(out, { recursive: true });
+  const rows = [];
+  for (const [name, make] of Object.entries(SAMPLES)) {
+    const { subject, html } = make();
+    fs.writeFileSync(path.join(out, name + '.html'), html);
+    fs.writeFileSync(path.join(out, name + '.txt'), htmlToText(html));
+    const pre = (html.match(/mso-hide:all[^>]*>([^<]*?)(?:&#8204;|<)/) || [])[1] || '';
+    rows.push({ name, subject, pre: pre.replace(/&amp;/g, '&') });
+  }
+  fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Email previews</title><body style="font:15px/1.5 system-ui;max-width:860px;margin:40px auto;padding:0 20px">
+  <h1>Email previews</h1>${rows.map(r => `<p><a href="${r.name}.html"><b>${r.subject}</b></a><br><span style="color:#666">${r.pre}</span></p>`).join('')}`);
+  console.log(rows.map(r => `${r.name.padEnd(24)} ${r.subject}\n${' '.repeat(25)}preview: ${r.pre}`).join('\n'));
+}
+if (require.main === module) main();
+module.exports = { SAMPLES };
+
+//@@file scripts/finance.js
+#!/usr/bin/env node
+/**
+ * scripts/finance.js — company-level profit model for a Singapore company, with employees and taxes.
+ *
+ *   node scripts/finance.js                 prints the P&L at several customer counts and the 50% net-margin budget
+ *   node scripts/finance.js --customers=2500   one scenario in full
+ *   FX_SGD_PER_USD=1.35 TARGET_NET=0.4 node scripts/finance.js      override a few knobs from the shell
+ *
+ * Net margin here = (revenue - AI - card fees - hosting - marketing - payroll and employer costs - corporate tax) / revenue.
+ * Prices are in USD; Singapore salaries, CPF and tax are in SGD and converted at FX_SGD_PER_USD.
+ *
+ * Singapore rules used (checked December 2026, confirm with IRAS and CPF Board or an accountant before relying on them):
+ *   - Corporate income tax 17% flat. Start-up exemption (first 3 years): 75% of the first S$100k and 50% of the next S$100k
+ *     of chargeable income exempt. Otherwise partial exemption: 75% of the first S$10k and 50% of the next S$190k exempt.
+ *   - Employer CPF 17% for Singapore citizens and PRs aged 55 or under, on ordinary wages up to S$8,000 a month (2026 ceiling),
+ *     and the S$102,000 a year ceiling on all CPF wages.
+ *   - Skills Development Levy 0.25% of monthly pay, minimum S$2 and maximum S$11.25 per employee.
+ *   - Not modelled: foreign-hire levies and Employment Pass costs, the one-off YA2026 CIT rebate, GST registration costs,
+ *     VAT or sales tax on sales abroad, R&D deductions, grants, interest, and equity compensation.
+ * The staffing plan and the cost-per-customer figures are ASSUMPTIONS, not facts about your business. Change them in A below.
+ */
+'use strict';
+const { PLANS, PLAN_ORDER, isUnlimited } = require('../src/config/plans');
+const margin = require('./margin');
+
+const num = (k, d) => (process.env[k] !== undefined ? parseFloat(process.env[k]) : d);
+
+const A = {
+  fx: num('FX_SGD_PER_USD', 1.30),           // SGD per USD: an assumption, set it to today's rate
+  targetNet: num('TARGET_NET', 0.50),        // net margin you want after tax
+  mix: { starter: 0.25, growth: 0.55, business: 0.20 },   // share of paying customers: a guess until you have real sign-ups
+  yearlyShare: num('YEARLY_SHARE', 0.25),    // share of customers on yearly billing (10 months' price paid once a year)
+  utilization: num('UTILIZATION', 0.30),     // typical share of included sends actually used (margin.js assumes 100% as worst case)
+  hostingBase: num('HOSTING_BASE_USD', 1500),        // per month: servers, database, monitoring, email, tools
+  hostingPerCustomer: num('HOSTING_PER_CUSTOMER_USD', 3),
+  marketingPct: num('MARKETING_PCT', 0.10),  // paid acquisition and content as a share of revenue
+  employmentExtraPct: num('EMPLOYMENT_EXTRA_PCT', 0.10),  // insurance, equipment, hiring, office on top of pay and CPF
+  months13: 13,                              // 12 months plus one month bonus (Additional Wage)
+  startupExemption: process.env.STARTUP_EXEMPTION === '1',  // true only in the first three years of assessment
+  sgCustomerShare: num('SG_CUSTOMER_SHARE', 0),  // share of revenue from Singapore customers
+  pricesIncludeGst: process.env.PRICES_INCLUDE_GST === '1', // if true, Singapore customers' prices have 9% GST inside them
+  gstRate: 0.09,
+  // Headcount by customer count, monthly gross pay in SGD (ordinary wage). Edit to match your real hiring plan.
+  roles: [
+    { name: 'Founder',          sgd: 8000,  count: () => 1 },
+    { name: 'Engineers',        sgd: 10000, count: (n) => 2 + Math.floor(n / 1000) },
+    { name: 'Support',          sgd: 4500,  count: (n) => (n < 50 ? 0 : Math.ceil(n / 300)) },
+    { name: 'Sales and onboarding', sgd: 6000, count: (n) => (n < 200 ? 0 : Math.ceil(n / 500)) },
+    { name: 'Operations and finance', sgd: 6000, count: (n) => (n < 500 ? 0 : Math.ceil(n / 1500)) },
+  ],
+};
+
+// ---- Singapore rules -------------------------------------------------------------------------------------------------
+const CPF_EMPLOYER = 0.17, CPF_OW_CEILING = 8000, CPF_ANNUAL_CEILING = 102000;
+const SDL_RATE = 0.0025, SDL_MIN = 2, SDL_MAX = 11.25;
+
+function cpfEmployerAnnual(monthlyPay, months = 13) {
+  const ow = Math.min(monthlyPay, CPF_OW_CEILING);
+  const aw = Math.min(monthlyPay * (months - 12), Math.max(0, CPF_ANNUAL_CEILING - ow * 12));
+  return CPF_EMPLOYER * (ow * 12 + aw);
+}
+function sdlMonthly(monthlyPay) { return Math.min(SDL_MAX, Math.max(SDL_MIN, SDL_RATE * monthlyPay)); }
+
+function corporateTaxSgd(chargeableIncome, startup = false) {
+  if (chargeableIncome <= 0) return 0;
+  const tiers = startup ? [[100000, 0.75], [100000, 0.50]] : [[10000, 0.75], [190000, 0.50]];
+  let left = chargeableIncome, exempt = 0;
+  for (const [size, pct] of tiers) { const part = Math.min(left, size); exempt += part * pct; left -= part; }
+  return (chargeableIncome - exempt) * 0.17;
+}
+
+// ---- model -----------------------------------------------------------------------------------------------------------
+function revenuePerCustomerMonthly() {
+  const paid = PLAN_ORDER.filter((k) => PLANS[k].price > 0);
+  const avgPrice = paid.reduce((s, k) => s + (A.mix[k] || 0) * PLANS[k].price, 0);
+  const yearlyFactor = 1 - A.yearlyShare + A.yearlyShare * (10 / 12);   // yearly plans pay 10 months for 12
+  const gst = A.pricesIncludeGst ? 1 - A.sgCustomerShare * (A.gstRate / (1 + A.gstRate)) : 1;
+  return avgPrice * yearlyFactor * gst;
+}
+function aiCostPerCustomerMonthly() {
+  const paid = PLAN_ORDER.filter((k) => PLANS[k].price > 0);
+  const sends = paid.reduce((s, k) => s + (A.mix[k] || 0) * margin.planWorstCase(PLANS[k]).sends, 0);
+  return sends * A.utilization * margin.costPerSend();
+}
+function payroll(n) {
+  let usd = 0, heads = 0; const lines = [];
+  for (const r of A.roles) {
+    const c = r.count(n); if (!c) continue;
+    const annualSgd = r.sgd * A.months13 + cpfEmployerAnnual(r.sgd, A.months13) + sdlMonthly(r.sgd) * A.months13;
+    const loaded = annualSgd * (1 + A.employmentExtraPct);
+    usd += (c * loaded / 12) / A.fx; heads += c; lines.push({ role: r.name, count: c, loadedSgdPerYear: Math.round(loaded) });
+  }
+  return { usd, heads, lines };
+}
+function scenario(n) {
+  const rev = n * revenuePerCustomerMonthly();
+  const ai = n * aiCostPerCustomerMonthly();
+  const charges = n * ((1 - A.yearlyShare) + A.yearlyShare / 12);           // card charges per month
+  const card = rev * margin.assumptions.stripePct + charges * margin.assumptions.stripeFixed;
+  const hosting = A.hostingBase + n * A.hostingPerCustomer;
+  const marketing = rev * A.marketingPct;
+  const pay = payroll(n);
+  const preTax = rev - ai - card - hosting - marketing - pay.usd;
+  const taxUsd = corporateTaxSgd(preTax * 12 * A.fx, A.startupExemption) / 12 / A.fx;
+  const net = preTax - taxUsd;
+  return { n, rev, ai, card, hosting, marketing, payroll: pay.usd, heads: pay.heads, lines: pay.lines, preTax, taxUsd, net, netMargin: rev ? net / rev : 0 };
+}
+/** What can be spent on everything except AI and card fees (payroll, hosting, marketing) for the target net margin, at ~17% tax. */
+function fixedBudget(n, target = A.targetNet) {
+  const rev = n * revenuePerCustomerMonthly();
+  const variable = n * aiCostPerCustomerMonthly() + rev * margin.assumptions.stripePct + n * ((1 - A.yearlyShare) + A.yearlyShare / 12) * margin.assumptions.stripeFixed;
+  return { rev, budget: rev - variable - target * rev / (1 - 0.17) };   // net = (rev - costs) * (1 - 17%) at scale
+}
+
+const $ = (v) => '$' + Math.round(v).toLocaleString('en-US');
+const pct = (v) => (v * 100).toFixed(0) + '%';
+if (require.main === module) {
+  const arg = (process.argv.find((a) => a.startsWith('--customers=')) || '').split('=')[1];
+  console.log(`Revenue per customer ${$(revenuePerCustomerMonthly())}/month (mix ${JSON.stringify(A.mix)}, ${pct(A.yearlyShare)} yearly billing); AI per customer ${$(aiCostPerCustomerMonthly())}/month at ${pct(A.utilization)} utilisation; 1 USD = ${A.fx} SGD\n`);
+  const counts = arg ? [parseInt(arg, 10)] : [100, 500, 1000, 2000, 3500, 4500];
+  console.log('customers    MRR  staff   payroll  marketing  other   pre-tax    tax       net   net margin');
+  for (const n of counts) {
+    const s = scenario(n);
+    console.log(`${String(n).padStart(9)} ${$(s.rev).padStart(8)} ${String(s.heads).padStart(5)} ${$(s.payroll).padStart(9)} ${$(s.marketing).padStart(9)} ${$(s.ai + s.card + s.hosting).padStart(7)} ${$(s.preTax).padStart(9)} ${$(s.taxUsd).padStart(8)} ${$(s.net).padStart(9)} ${pct(s.netMargin).padStart(9)}`);
+  }
+  if (arg) { const s = scenario(parseInt(arg, 10)); console.log('\nTeam:'); s.lines.forEach((l) => console.log(`  ${l.count} x ${l.role}, about S$${l.loadedSgdPerYear.toLocaleString('en-US')} a year each with CPF, levy and extras`)); }
+  console.log(`\nFor a ${pct(A.targetNet)} net margin after 17% tax, payroll + hosting + marketing together can be at most:`);
+  for (const n of [1000, 2000, 3500, 4500]) { const b = fixedBudget(n); const s = scenario(n); console.log(`  ${String(n).padStart(5)} customers: ${$(b.budget)}/month (${pct(b.budget / b.rev)} of revenue); the model spends ${$(s.payroll + s.hosting + s.marketing)}`); }
+}
+module.exports = { A, cpfEmployerAnnual, sdlMonthly, corporateTaxSgd, scenario, fixedBudget, revenuePerCustomerMonthly, aiCostPerCustomerMonthly };
+
+//@@file scripts/margin.js
+#!/usr/bin/env node
+/**
+ * scripts/margin.js — worst-case margin per plan, straight from src/config/plans.js.
+ *
+ * Worst case = the owner uses every AI reply and every WhatsApp message the plan includes, every month.
+ * Margin = (price - AI cost - Stripe fee) / price. Hosting, support and your own time are not counted here.
+ * Meta's WhatsApp message fees are billed to each owner's own WhatsApp Business account, so they are not a Humarains cost.
+ *
+ * Assumptions (override with env vars to match your real bill):
+ *   AI_COST_PER_SEND   AI cost of one sent reply, all the calls behind it. ~0.02 on Claude Haiku 4.5 ($1 / $5 per 1M tokens),
+ *                      about 0.002 on Claude Haiku 5.5 ($0.10 / $0.50). An estimate: check it against the Anthropic console.
+ *   OVERHEAD_FACTOR    Multiplier for AI that is not counted per send (Agent chat, Autopilot, scoring, deal insights).
+ *   STRIPE_PCT, STRIPE_FIXED   Card fees, 2.9% + $0.30 by default.
+ */
+'use strict';
+const { PLANS, PLAN_ORDER, OVERAGE, isUnlimited } = require('../src/config/plans');
+
+const A = {
+  aiPerSend: parseFloat(process.env.AI_COST_PER_SEND || '0.02'),
+  overhead:  parseFloat(process.env.OVERHEAD_FACTOR || '2'),
+  stripePct: parseFloat(process.env.STRIPE_PCT || '0.029'),
+  stripeFixed: parseFloat(process.env.STRIPE_FIXED || '0.30'),
+};
+const costPerSend = () => A.aiPerSend * A.overhead;
+const stripeFee = (amount) => amount * A.stripePct + A.stripeFixed;
+
+function planWorstCase(plan) {
+  const sends = (isUnlimited(plan.leadSendsLimit) ? Infinity : plan.leadSendsLimit) + (isUnlimited(plan.whatsappLimit) ? Infinity : plan.whatsappLimit);
+  const cost = sends * costPerSend() + stripeFee(plan.price);
+  return { sends, cost, margin: Number.isFinite(cost) ? (plan.price - cost) / plan.price : -Infinity };
+}
+function packMargin() {
+  const cost = OVERAGE.packSize * costPerSend() + stripeFee(OVERAGE.priceUsd);
+  return { cost, margin: (OVERAGE.priceUsd - cost) / OVERAGE.priceUsd };
+}
+
+if (require.main === module) {
+  console.log(`AI cost per send: $${A.aiPerSend} x overhead ${A.overhead} = $${costPerSend().toFixed(3)}; Stripe ${(A.stripePct * 100).toFixed(1)}% + $${A.stripeFixed}\n`);
+  for (const k of PLAN_ORDER.filter((x) => PLANS[x].price > 0)) {
+    const p = PLANS[k], w = planWorstCase(p);
+    console.log(`${p.name.padEnd(8)} $${String(p.price).padEnd(4)} worst-case sends ${String(w.sends).padEnd(5)} cost $${w.cost.toFixed(2).padEnd(7)} margin ${(w.margin * 100).toFixed(0)}%`);
+  }
+  const pm = packMargin();
+  console.log(`Pack     $${OVERAGE.priceUsd}   ${OVERAGE.packSize} sends             cost $${pm.cost.toFixed(2).padEnd(7)} margin ${(pm.margin * 100).toFixed(0)}%`);
+}
+module.exports = { planWorstCase, packMargin, costPerSend, assumptions: A };
+
+//@@file scripts/prune.js
+/**
+ * Retention — deletes old, low-value rows so the busiest tables stay small.
+ *
+ *   node scripts/prune.js             delete
+ *   node scripts/prune.js --dry-run   only count what would go
+ *
+ * The worker runs it daily on its own (services/maintenance-job.js); run it by hand any time. Deletes happen in batches of
+ * 5,000 so no single statement holds locks for long. Leads, settings, billing
+ * and knowledge are never touched.
+ */
+'use strict';
+try { require('dotenv').config(); } catch (_) { /* optional */ }
+const db = require('../db');
+
+const DRY = process.argv.includes('--dry-run');
+const BATCH = 5000;
+
+const RULES = [
+  { name: 'security_audit_log (older than 180 days)', table: 'security_audit_log',
+    where: "created_at < now() - interval '180 days'" },
+  { name: 'workflow_runs finished more than 90 days ago (events go with them)', table: 'workflow_runs',
+    where: "status IN ('completed','failed','cancelled') AND COALESCE(completed_at, updated_at) < now() - interval '90 days'" },
+  { name: 'lead_followup_jobs finished more than 90 days ago', table: 'lead_followup_jobs',
+    where: "status IN ('sent','failed','cancelled') AND updated_at < now() - interval '90 days'" },
+  { name: 'agent_tasks finished more than 180 days ago', table: 'agent_tasks',
+    where: "status <> 'running' AND created_at < now() - interval '180 days'" },
+  { name: 'agent_proposals decided more than 180 days ago', table: 'agent_proposals',
+    where: "status <> 'pending' AND created_at < now() - interval '180 days'" },
+  { name: 'inbound_events handled more than 30 days ago', table: 'inbound_events',
+    where: "status = 'done' AND processed_at < now() - interval '30 days'" },
+  { name: 'inbound_events given up on more than 90 days ago', table: 'inbound_events',
+    where: "status = 'dead' AND processed_at < now() - interval '90 days'" },
+  { name: 'email_inbound_claims older than 90 days', table: 'email_inbound_claims',
+    where: "claimed_at < now() - interval '90 days'" },
+];
+
+(async () => {
+  if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is not set.'); process.exit(1); }
+  let total = 0;
+  try {
+    for (const r of RULES) {
+      let n = 0;
+      if (DRY) {
+        n = parseInt((await db.queryOne(`SELECT count(*) AS n FROM ${r.table} WHERE ${r.where}`)).n, 10);
+      } else {
+        for (;;) {
+          const res = await db.query(
+            `DELETE FROM ${r.table} WHERE ctid IN (SELECT ctid FROM ${r.table} WHERE ${r.where} LIMIT ${BATCH})`);
+          n += res.rowCount;
+          if (res.rowCount < BATCH) break;
+        }
+      }
+      total += n;
+      console.log(`${DRY ? 'would delete' : 'deleted'} ${String(n).padStart(7)}  ${r.name}`);
+    }
+    console.log(`${DRY ? 'Dry run: ' : ''}${total} row(s) ${DRY ? 'eligible' : 'removed'}.`);
+  } catch (err) {
+    console.error(err.message); process.exitCode = 1;
+  } finally {
+    await db.pool.end();
+  }
+})();
+
+//@@file scripts/restore.js
+/**
+ * Restore a backup into a database.
+ *
+ *   node scripts/restore.js <backup-file> --target <postgres-url> --yes [--allow-production]
+ *
+ * Safety:
+ *   • --target is required. It never silently uses DATABASE_URL.
+ *   • Restoring over the database named in DATABASE_URL needs --allow-production.
+ *   • The SHA-256 next to the file is checked first; encrypted files need BACKUP_PASSPHRASE.
+ *   • The restore is one transaction: it fully applies or the target is left as it was.
+ *   • Afterwards db/setup.js runs, so the restored database is recorded at the
+ *     current schema version (backups carry the schema, so nothing is altered).
+ */
+'use strict';
+try { require('dotenv').config(); } catch (_) { /* optional */ }
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn } = require('child_process');
+const { run, pgEnv, describeTarget, sha256File, decryptFile } = require('../src/lib/backup');
+
+const args = process.argv.slice(2);
+const flag = n => args.includes(n);
+const opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
+const file = args.find(a => !a.startsWith('--') && a !== opt('--target'));
+const target = opt('--target');
+
+(async () => {
+  if (!file || !target) { console.error('Usage: node scripts/restore.js <backup-file> --target <postgres-url> --yes [--allow-production]'); process.exit(1); }
+  if (!fs.existsSync(file)) { console.error('Backup file not found:', file); process.exit(1); }
+  const desc = describeTarget(target);
+  if (process.env.DATABASE_URL && describeTarget(process.env.DATABASE_URL) === desc && !flag('--allow-production')) {
+    console.error(`Refusing: ${desc} is the database in DATABASE_URL. Pass --allow-production if you really mean to overwrite it.`); process.exit(1);
+  }
+  if (!flag('--yes')) { console.error(`This replaces the contents of ${desc} with ${path.basename(file)}. Re-run with --yes to continue.`); process.exit(1); }
+
+  // 1. integrity
+  const shaFile = file + '.sha256';
+  if (fs.existsSync(shaFile)) {
+    const want = fs.readFileSync(shaFile, 'utf8').split(/\s+/)[0];
+    const got = await sha256File(file);
+    if (want !== got) { console.error('Checksum mismatch: the backup file is damaged. Use an older backup.'); process.exit(1); }
+    console.log('Checksum OK');
+  } else console.warn('No .sha256 file next to the backup: integrity not checked.');
+
+  // 2. decrypt if needed
+  let dump = file, tmp = null;
+  if (file.endsWith('.enc')) {
+    if (!process.env.BACKUP_PASSPHRASE) { console.error('This backup is encrypted: set BACKUP_PASSPHRASE.'); process.exit(1); }
+    tmp = path.join(os.tmpdir(), `humarains-restore-${process.pid}.dump`);
+    await decryptFile(file, tmp, process.env.BACKUP_PASSPHRASE);
+    dump = tmp; console.log('Decrypted');
+  }
+
+  // 3. restore (one transaction)
+  console.log(`Restoring into ${desc} …`);
+  try {
+    await run('pg_restore', ['--clean', '--if-exists', '--no-owner', '--no-acl', '--single-transaction', '--exit-on-error', `--dbname=${pgEnv(target).PGDATABASE}`, dump], pgEnv(target));
+  } finally { if (tmp) try { fs.unlinkSync(tmp); } catch (_) {} }
+  console.log('Data restored.');
+
+  // 4. bring the schema up to the current release
+  await new Promise((resolve, reject) => {
+    const c = spawn(process.execPath, [path.join(__dirname, '..', 'db', 'setup.js')], { env: { ...process.env, DATABASE_URL: target }, stdio: 'inherit' });
+    c.on('close', code => code === 0 ? resolve() : reject(new Error('schema setup failed after restore')));
+  });
+  console.log('\nDone. Next: point DATABASE_URL at this database, redeploy, then follow the checklist in docs/DISASTER_RECOVERY.md (webhooks, secrets, smoke test).');
+})().catch(e => { console.error('Restore FAILED:', e.message); process.exit(1); });
+
+//@@file scripts/seed-admin.js
+/**
+ * humarains — Admin Seed Script
+ *
+ * Creates or updates the admin user using credentials from .env.
+ * Run once after setting up the database:
+ *
+ *   npm run seed:admin
+ *
+ * Required .env variables:
+ *   ADMIN_EMAIL     — admin login email
+ *   ADMIN_PASSWORD  — admin login password (will be bcrypt-hashed)
+ *
+ * The script is idempotent: running it again updates the password
+ * if the account already exists.
+ */
+
+'use strict';
+
+require('dotenv').config();
+
+const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
+const db     = require('../db');
+const { getPlan, UNLIMITED } = require('../src/config/plans');
+
+const BCRYPT_ROUNDS = 12;
+const ADMIN_PLAN    = 'business'; // "Pro" — top tier since 'enterprise' was retired/merged into it
+const ADMIN_LIMIT   = UNLIMITED; // unlimited Pipeline emails/leads for admin
+
+async function seedAdmin() {
+  const email    = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!email || !password) {
+    console.error('[seed-admin] Error: ADMIN_EMAIL and ADMIN_PASSWORD must be set in .env');
+    process.exit(1);
+  }
+
+  console.log('[seed-admin] Initialising database schema…');
+  const ready = await db.init();
+  if (!ready) {
+    console.error('[seed-admin] Could not connect to the database. Check your DB_* variables in .env');
+    process.exit(1);
+  }
+
+  console.log('[seed-admin] Hashing password…');
+  const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+
+  const existing = await db.Users.findByEmail(email);
+
+  if (existing) {
+    console.log(`[seed-admin] Account found (id: ${existing.id}) — updating password and plan…`);
+    await db.Users.updatePassword(existing.id, passwordHash);
+    await db.Users.update(existing.id, {
+      plan:                 ADMIN_PLAN,
+      analyses_limit:       ADMIN_LIMIT,
+      pipeline_leads_limit: ADMIN_LIMIT,
+    });
+    console.log(`[seed-admin] ✓ Admin account updated: ${email}`);
+  } else {
+    const id = crypto.randomBytes(16).toString('hex');
+    await db.Users.create({
+      id,
+      name:         'Admin',
+      email,
+      passwordHash,
+      plan:         ADMIN_PLAN,
+    });
+    // Set the admin-level limits after creation
+    await db.Users.update(id, { analyses_limit: ADMIN_LIMIT, pipeline_leads_limit: ADMIN_LIMIT });
+    console.log(`[seed-admin] ✓ Admin account created: ${email} (id: ${id})`);
+  }
+
+  await db.pool.end();
+  console.log('[seed-admin] Done.');
+}
+
+seedAdmin().catch(err => {
+  console.error('[seed-admin] Fatal error:', err.message);
+  process.exit(1);
+});
+
+//@@file scripts/verify-backup.js
+/**
+ * Restore drill: prove the newest backup can really be restored.
+ *
+ *   node scripts/verify-backup.js --scratch <postgres-url> [--file <backup>]
+ *
+ * Restores into a SCRATCH database (never production), then checks that the schema is at the
+ * current migration, that core tables exist and that row counts are plausible against the live
+ * database. Run it monthly, and after changing how backups are made. Exit code 0 = pass.
+ */
+'use strict';
+try { require('dotenv').config(); } catch (_) { /* optional */ }
+const path = require('path');
+const { spawn } = require('child_process');
+const { Pool } = require('pg');
+const { listBackups, describeTarget } = require('../src/lib/backup');
+const { SCHEMA_VERSION } = require('../db/setup');
+
+const args = process.argv.slice(2);
+const opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
+const scratch = opt('--scratch') || process.env.VERIFY_DATABASE_URL;
+
+const poolFor = cs => new Pool({ connectionString: cs, ssl: /@(localhost|127\.0\.0\.1)[:/]/.test(cs) ? false : { rejectUnauthorized: false } });
+
+(async () => {
+  if (!scratch) { console.error('Usage: node scripts/verify-backup.js --scratch <postgres-url> [--file <backup>]'); process.exit(1); }
+  if (process.env.DATABASE_URL && describeTarget(scratch) === describeTarget(process.env.DATABASE_URL)) {
+    console.error('Refusing: the scratch database is the production database.'); process.exit(1);
+  }
+  const dir = process.env.BACKUP_DIR || path.join(process.cwd(), 'backups');
+  const file = opt('--file') || listBackups(dir).pop();
+  if (!file) { console.error(`No backup found in ${dir}.`); process.exit(1); }
+  console.log('Verifying', file, 'into', describeTarget(scratch));
+
+  await new Promise((resolve, reject) => {
+    const c = spawn(process.execPath, [path.join(__dirname, 'restore.js'), file, '--target', scratch, '--yes'], { stdio: 'inherit', env: process.env });
+    c.on('close', code => code === 0 ? resolve() : reject(new Error('restore step failed')));
+  });
+
+  const sp = poolFor(scratch);
+  const problems = [];
+  try {
+    const latest = SCHEMA_VERSION;
+    const got = (await sp.query('SELECT max(version) AS v FROM schema_migrations')).rows[0].v;
+    if (got !== latest) problems.push(`schema is at version ${got}, expected ${latest}`);
+    const counts = {};
+    for (const t of ['users', 'leads', 'lead_messages', 'workflows']) {
+      counts[t] = Number((await sp.query(`SELECT count(*) AS n FROM ${t}`)).rows[0].n);
+    }
+    console.log('Restored row counts:', counts);
+    if (process.env.DATABASE_URL) {
+      const lp = poolFor(process.env.DATABASE_URL);
+      try {
+        const live = Number((await lp.query('SELECT count(*) AS n FROM users')).rows[0].n);
+        if (live > 0 && counts.users < live * 0.5) problems.push(`backup has ${counts.users} users but the live database has ${live}`);
+      } finally { await lp.end(); }
+    }
+  } finally { await sp.end(); }
+
+  if (problems.length) { console.error('\nVERIFY FAILED:\n - ' + problems.join('\n - ')); process.exit(1); }
+  console.log('\nVERIFY PASSED: the backup restores cleanly and matches the current schema.');
+})().catch(e => { console.error('VERIFY FAILED:', e.message); process.exit(1); });
+
+//@@file scripts/loadtest.js
+// Usage: node .build/scripts/loadtest.js <url> [concurrency] [seconds]. Use on staging only.
+// Optional: COOKIE="bp_token=..." to exercise signed-in pages. Per-IP rate limits apply (429s are counted).
+const [url, c = '100', secs = '30'] = process.argv.slice(2);
+if (!url) { console.error('usage: loadtest.js <url> [concurrency] [seconds]'); process.exit(1); }
+const end = Date.now() + secs * 1000, times = [], codes = {};
+async function user() {
+  while (Date.now() < end) {
+    const t = Date.now();
+    try {
+      const r = await fetch(url, { headers: process.env.COOKIE ? { cookie: process.env.COOKIE } : {}, signal: AbortSignal.timeout(15000) });
+      await r.arrayBuffer(); codes[r.status] = (codes[r.status] || 0) + 1;
+    } catch (_) { codes.failed = (codes.failed || 0) + 1; }
+    times.push(Date.now() - t);
+  }
+}
+Promise.all(Array.from({ length: Number(c) }, user)).then(() => {
+  times.sort((a, b) => a - b);
+  console.log({ requests: times.length, perSecond: Math.round(times.length / secs), p50ms: times[times.length >> 1], p95ms: times[Math.floor(times.length * 0.95)], codes });
+});

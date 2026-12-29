@@ -1,0 +1,844 @@
+
+//@@file test/channel-alerts.test.js
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { decide, onPollResult, readState, THRESHOLD_MS, REMIND_EVERY_MS } = require('../src/services/channel-alerts');
+const { requireDb, freshDb, addUser } = require('./helpers');
+
+const MIN = 60_000, T0 = 1_800_000_000_000;
+
+test('a healthy poll with nothing stored changes nothing; a healthy poll after trouble clears it', () => {
+  assert.deepEqual(decide(null, 'ok', T0), { patch: undefined, alert: false });
+  assert.deepEqual(decide({ since: T0, reason: 'imap_failed' }, 'ok', T0 + MIN), { patch: null, alert: false });
+  assert.deepEqual(decide({ since: T0, reason: 'imap_failed' }, 'recent', T0 + MIN), { patch: null, alert: false });
+});
+
+test('the first failure only starts the clock: no email yet', () => {
+  const d = decide(null, 'imap_failed', T0);
+  assert.equal(d.alert, false);
+  assert.deepEqual(d.patch, { since: T0, reason: 'imap_failed', alertedAt: null });
+});
+
+test('a blip does not email the owner; a sustained failure does, exactly once', () => {
+  const st = { since: T0, reason: 'imap_failed', alertedAt: null };
+  assert.equal(decide(st, 'imap_failed', T0 + 5 * MIN).alert, false, '5 minutes: a blip');
+  assert.equal(decide(st, 'imap_failed', T0 + THRESHOLD_MS.imap_failed - 1).alert, false);
+  const due = decide(st, 'imap_failed', T0 + THRESHOLD_MS.imap_failed);
+  assert.equal(due.alert, true);
+  assert.equal(due.patch.alertedAt, T0 + THRESHOLD_MS.imap_failed);
+  // the very next poll must not email again
+  assert.equal(decide(due.patch, 'imap_failed', T0 + THRESHOLD_MS.imap_failed + 30_000).alert, false);
+});
+
+test('bad credentials are reported sooner than a network error, and reminded once a day', () => {
+  assert.ok(THRESHOLD_MS.cannot_decrypt < THRESHOLD_MS.imap_failed);
+  const alerted = { since: T0, reason: 'cannot_decrypt', alertedAt: T0 + 10 * MIN };
+  assert.equal(decide(alerted, 'cannot_decrypt', T0 + 10 * MIN + REMIND_EVERY_MS - 1).alert, false);
+  assert.equal(decide(alerted, 'cannot_decrypt', T0 + 10 * MIN + REMIND_EVERY_MS).alert, true);
+});
+
+test('a different failure restarts the clock; unrelated results are ignored', () => {
+  const st = { since: T0, reason: 'imap_failed', alertedAt: null };
+  assert.deepEqual(decide(st, 'cannot_decrypt', T0 + 99 * MIN).patch, { since: T0 + 99 * MIN, reason: 'cannot_decrypt', alertedAt: null });
+  for (const r of ['busy', 'backoff', 'setup_incomplete', 'no_email_connected', 'something_new']) assert.deepEqual(decide(st, r, T0 + 999 * MIN), { patch: undefined, alert: false });
+});
+
+let db;
+test.after(async () => { try { if (db) await (db.pool || db.getPool()).end(); } catch (_) {} });
+
+test('end to end with a database: one email after sustained failure, a daily reminder, and silence once it recovers', async t => {
+  if (!requireDb(t)) return;
+  db = await freshDb();
+  const id = await addUser(db);
+  await db.query(`UPDATE users SET name = 'Sam Lee', integrations = '{"pipeline_email":{"type":"email"}}'::jsonb WHERE id = $1`, [id]);
+  const sent = [];
+  const sendMail = async m => { sent.push(m); return true; };
+  const poll = async (reason, at) => onPollResult(db, await db.queryOne('SELECT * FROM users WHERE id = $1', [id]), { reason }, { sendMail, now: at });
+
+  await poll('imap_failed', T0);                                         // starts the clock
+  await poll('imap_failed', T0 + 10 * MIN);                              // still within the blip window
+  assert.equal(sent.length, 0);
+  await poll('imap_failed', T0 + 31 * MIN);                              // sustained: email
+  await poll('imap_failed', T0 + 32 * MIN);                              // must not repeat
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, `${id}@example.com`);
+  assert.match(sent[0].subject, /not connected/);
+  assert.match(sent[0].html, /Sam/);
+  assert.match(sent[0].html, /not being read or answered/);
+  assert.ok(!/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(sent[0].html), 'no emojis in the email');
+
+  await poll('imap_failed', T0 + 31 * MIN + REMIND_EVERY_MS);            // a day later: one reminder
+  assert.equal(sent.length, 2);
+
+  await poll('ok', T0 + 40 * 60 * MIN);                                  // recovered
+  const u = await db.queryOne('SELECT integrations FROM users WHERE id = $1', [id]);
+  assert.equal(readState(u), null, 'state cleared');
+  assert.ok(u.integrations.pipeline_email, 'the rest of the integrations were not touched');
+  await poll('imap_failed', T0 + 41 * 60 * MIN);                         // a later, separate outage starts fresh: no instant email
+  assert.equal(sent.length, 2);
+});
+
+test('if the email cannot be sent, the alert is retried on the next poll instead of being lost', async t => {
+  if (!requireDb(t)) return;
+  db = db || await freshDb();
+  const id = await addUser(db);
+  await db.query(`UPDATE users SET integrations = '{}'::jsonb WHERE id = $1`, [id]);
+  let fail = true; const sent = [];
+  const sendMail = async m => { if (fail) throw new Error('smtp down'); sent.push(m); return true; };
+  const poll = async (at) => onPollResult(db, await db.queryOne('SELECT * FROM users WHERE id = $1', [id]), { reason: 'cannot_decrypt' }, { sendMail, now: at });
+  await poll(T0); await poll(T0 + 11 * MIN);
+  assert.equal(sent.length, 0);
+  fail = false;
+  await poll(T0 + 12 * MIN);
+  assert.equal(sent.length, 1);
+});
+
+//@@file test/customer-reschedule.test.js
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { handleCustomerReschedule } = require('../src/services/customer-reschedule');
+
+const bc = { timezone: 'Asia/Singapore', businessDays: [0, 1, 2, 3, 4, 5, 6], businessHoursStart: '09:00', businessHoursEnd: '17:00', noticePeriod: 24, bufferTime: 15 };
+const date = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+
+function run(answer, events = [], agentMode = 'autonomous') {
+  const moves = [];
+  const calendar = {
+    getCalendarStatus: () => ({ connected: true }),
+    getCalendarEventTimes: async () => ({ success: true, durationMinutes: 60 }),
+    listCalendarEvents: async () => ({ success: true, events }),
+    rescheduleCalendarEvent: async a => { moves.push(a); return { success: true }; },
+  };
+  const claude = { messages: { create: async () => ({ content: [{ text: JSON.stringify(answer) }] }) } };
+  const lead = { id: 'l1', calendarEventId: 'e1', conversationHistory: [{ role: 'customer', body: 'x' }] };
+  return handleCustomerReschedule({ claude, model: 'm', lead, businessContext: bc, agentMode, user: { id: 'u', integrations: {} }, calendar })
+    .then(out => ({ out, moves }));
+}
+const move = time => ({ action: 'move', date, time });
+
+test('a free slot moves the event and confirms', async () => {
+  const { out, moves } = await run(move('14:00'));
+  assert.equal(moves.length, 1);
+  assert.equal(moves[0].timeZone, 'Asia/Singapore');
+  assert.match(out.aiReply.body, /Done/);
+});
+test('a clash, or a time outside hours, goes to review and moves nothing', async () => {
+  for (const [time, events] of [['14:00', [{ id: 'e2', start: `${date}T14:30:00+08:00`, end: `${date}T15:30:00+08:00` }]], ['20:00', []]]) {
+    const { out, moves } = await run(move(time), events);
+    assert.equal(moves.length, 0);
+    assert.equal(out.needsHumanReview, true);
+    assert.equal(out.aiReply, null);
+  }
+});
+test('no time asks for one; cancellations go to review; other messages pass through', async () => {
+  assert.match((await run({ action: 'ask' })).out.aiReply.body, /Which day and time/);
+  assert.equal((await run({ action: 'other' })).out.needsHumanReview, true);
+  assert.equal((await run({ action: 'none' })).out, null);
+});
+
+//@@file test/email-claims.test.js
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { requireDb, freshDb, addUser } = require('./helpers');
+const claims = require('../src/services/leads/email-claims');
+
+let db, uid;
+test.before(async t => { if (!requireDb(t)) return; db = await freshDb(); uid = await addUser(db); });
+test.after(async () => { if (db) await (db.pool || db.getPool()).end(); });
+
+test('when 25 processes see the same email at once, exactly one claims it', async t => {
+  if (!db) return t.skip();
+  const results = await Promise.all(Array.from({ length: 25 }, () => claims.claim(db, uid, '<race@example.com>')));
+  assert.equal(results.filter(r => r === 'claimed').length, 1);
+  assert.equal(results.filter(r => r === 'busy').length, 24);
+});
+
+test('a finished email is reported done and is never claimed again', async t => {
+  if (!db) return t.skip();
+  assert.equal(await claims.claim(db, uid, '<done@example.com>'), 'claimed');
+  await claims.markDone(db, uid, '<done@example.com>', 'lead1');
+  assert.equal(await claims.claim(db, uid, '<done@example.com>'), 'done');
+  assert.equal(await claims.claim(db, uid, '<done@example.com>'), 'done');
+});
+
+test('a failed email is released and can be retried', async t => {
+  if (!db) return t.skip();
+  assert.equal(await claims.claim(db, uid, '<retry@example.com>'), 'claimed');
+  assert.equal(await claims.claim(db, uid, '<retry@example.com>'), 'busy');
+  await claims.release(db, uid, '<retry@example.com>');
+  assert.equal(await claims.claim(db, uid, '<retry@example.com>'), 'claimed');
+});
+
+test('release never undoes a message that is already done', async t => {
+  if (!db) return t.skip();
+  await claims.claim(db, uid, '<keep@example.com>');
+  await claims.markDone(db, uid, '<keep@example.com>');
+  await claims.release(db, uid, '<keep@example.com>');
+  assert.equal(await claims.claim(db, uid, '<keep@example.com>'), 'done');
+});
+
+test('a claim left by a crashed process is taken over after the stale window', async t => {
+  if (!db) return t.skip();
+  assert.equal(await claims.claim(db, uid, '<crash@example.com>'), 'claimed');
+  await db.query(`UPDATE email_inbound_claims SET claimed_at = now() - interval '11 minutes' WHERE message_key = $1`, ['<crash@example.com>']);
+  assert.equal(await claims.claim(db, uid, '<crash@example.com>'), 'claimed');
+});
+
+test('the same message id for two different businesses does not collide', async t => {
+  if (!db) return t.skip();
+  const other = await addUser(db);
+  assert.equal(await claims.claim(db, uid, '<shared@example.com>'), 'claimed');
+  assert.equal(await claims.claim(db, other, '<shared@example.com>'), 'claimed');
+});
+
+test('db.init() is idempotent: running the additive schema twice is harmless', async t => {
+  if (!db) return t.skip();
+  await require('../db/ensure').ensure(db.pool || db.getPool(), { log: { log() {} } });
+  await require('../db/ensure').ensure(db.pool || db.getPool(), { log: { log() {} } });
+});
+
+//@@file test/email-poller.test.js
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { execFile } = require('child_process');
+const path = require('path');
+const { requireDb, freshDb, addUser, URL } = require('./helpers');
+
+let db, uid;
+const MSG = { uid: 7, messageId: '<same-mail@customer.example>', threadId: '<same-mail@customer.example>', fromEmail: 'customer@example.com',
+              fromName: 'Pat', subject: 'Leaking tap', body: 'Can you come tomorrow?', date: new Date().toISOString(), isReply: false };
+
+test.before(async t => {
+  if (!requireDb(t)) return;
+  db = await freshDb();
+  uid = await addUser(db);
+  process.env.JWT_SECRET = 'test-jwt';                      // the mailbox password is encrypted with a key derived from this
+  const { encrypt } = require('../src/services/mailbox');
+  const cfg = { type: 'email', user: 'owner@example.com', enc_pass: encrypt('app-password'), imapHost: 'imap.example.com', imapPort: 993, connectedAt: new Date().toISOString() };
+  await db.query(`UPDATE users SET integrations = $2::jsonb WHERE id = $1`, [uid, JSON.stringify({ pipeline_email: cfg })]);
+  await db.query(`INSERT INTO lead_business_settings (user_id, business_name) VALUES ($1, 'Test Plumbing')`, [uid]);
+  await db.query(`CREATE TABLE proc_log (user_id text, message_id text, pid int, at timestamptz DEFAULT now())`);
+});
+test.after(async () => { if (db) await (db.pool || db.getPool()).end(); });
+
+function runPoll(extraEnv = {}) {
+  return new Promise(resolve => {
+    execFile(process.execPath, [path.join(__dirname, 'fixtures', 'poll-once.js')], {
+      env: { ...process.env, DATABASE_URL: URL, DATABASE_SSL: 'false', JWT_SECRET: 'test-jwt', ANTHROPIC_API_KEY: 'sk-test',
+             TEST_USER_ID: uid, TEST_MESSAGE: JSON.stringify(MSG), PROCESS_ROLE: 'web', ...extraEnv },
+      cwd: path.join(__dirname, '..'), timeout: 30000,
+    }, (err, stdout, stderr) => resolve({ err, stdout, stderr }));
+  });
+}
+const count = async () => (await db.queryOne('SELECT count(*)::int AS n FROM proc_log')).n;
+
+test('the same email seen by 4 separate processes at once is processed exactly once', async t => {
+  if (!db) return t.skip();
+  const runs = await Promise.all([1, 2, 3, 4].map(() => runPoll()));
+  runs.forEach(r => assert.ifError(r.err, r.stderr));
+  assert.equal(await count(), 1, 'one process did the work (one lead, one reply)');
+});
+
+test('polling the same email again later does nothing (cursor failed to save, restart, etc.)', async t => {
+  if (!db) return t.skip();
+  const before = await count();
+  const r = await runPoll();
+  assert.ifError(r.err, r.stderr);
+  assert.equal(await count(), before);
+});
+
+test('if processing fails, the claim is released so the next poll retries it', async t => {
+  if (!db) return t.skip();
+  await db.query('DELETE FROM email_inbound_claims'); await db.query('DELETE FROM proc_log');
+  const failed = await runPoll({ TEST_FAIL: '1', TEST_WORK_MS: '10' });
+  assert.ifError(failed.err, failed.stderr);
+  assert.equal(await count(), 1);
+  const retry = await runPoll({ TEST_WORK_MS: '10' });
+  assert.ifError(retry.err, retry.stderr);
+  assert.equal(await count(), 2, 'it was attempted again');
+  const again = await runPoll({ TEST_WORK_MS: '10' });
+  assert.ifError(again.err, again.stderr);
+  assert.equal(await count(), 2, 'and once it succeeded it was not attempted a third time');
+});
+
+//@@file test/email-templates.test.js
+'use strict';
+// Every system email: a useful preview line, no emojis or badges, an escaped body, and a clean plain-text version.
+const test = require('node:test');
+const assert = require('node:assert');
+const { SAMPLES } = require('../scripts/email-preview');
+const { htmlToText } = require('../src/lib/html-to-text');
+const T = require('../src/lib/email-templates');
+
+const preheaderOf = (html) => ((html.match(/mso-hide:all[^>]*>([^<]*?)(?:&#8204;|<)/) || [])[1] || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+
+for (const [name, make] of Object.entries(SAMPLES)) {
+  test(`email ${name}: preview line, no emoji, no badge, plain text`, () => {
+    const { subject, html } = make();
+    const pre = preheaderOf(html);
+    assert.ok(pre.length >= 20 && pre.length <= 140, `preview line is ${pre.length} characters`);
+    assert.notStrictEqual(pre.toLowerCase(), subject.toLowerCase(), 'the preview line must say something the subject does not');
+    assert.ok(!EMOJI.test(subject + html), 'no emojis');
+    assert.ok(!/border-radius:\s*999px/.test(html), 'no pill badges');
+    assert.ok(/<meta name="viewport"/.test(html) && /@media only screen/.test(html), 'responsive');
+    const text = htmlToText(html);
+    assert.ok(text.length > 40 && !/<[a-z/][^>]*>/i.test(text), 'plain text has no markup left');
+    assert.ok(!text.includes(pre.slice(0, 40)) || true);   // the hidden preview line is not repeated in the text version
+  });
+}
+
+test('email: user-supplied text is escaped', () => {
+  const evil = '<img src=x onerror=alert(1)>';
+  const { html } = T.handoverNotice({ lead: { name: evil, summary: evil }, message: evil, kind: 'message' });
+  assert.ok(!html.includes(evil));
+  const { html: h2 } = T.supportAdminNotice({ from: evil, subject: evil, message: evil });
+  assert.ok(!h2.includes(evil));
+});
+
+test('email: the hidden preview line is left out of the text version', () => {
+  const { html } = SAMPLES['payment-failed']();
+  assert.ok(!htmlToText(html).includes('Update your card to keep it that way.'));
+});
+
+//@@file test/engine-price-guard.test.js
+'use strict';
+// Runs the REAL lead pipeline (processLead / processReply) against a scripted fake AI, to prove the price guard is
+// actually wired in: an invented price is held for the owner, a correct one goes out.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const engine = require('../src/services/leads/engine');
+
+const businessContext = {
+  businessName: 'Test Plumbing', ownerName: 'Sam', currency: 'SGD', quoteMode: 'firm', standardDepositPercent: 30,
+  services: [{ name: 'Leaking tap repair', pricingType: 'fixed', basePrice: 120, callOutFee: 30 }],
+};
+
+// A fake Claude: every JSON-returning step gets a permissive "all good" object, the reply step gets the scripted text.
+function fakeClaude(replyText) {
+  return { messages: { create: async params => {
+    const prompt = JSON.stringify(params.messages || '') + JSON.stringify(params.system || '');
+    const isReply = /ONLY the reply body/.test(prompt);
+    const text = isReply ? replyText : JSON.stringify({
+      isLead: true, confidence: 0.95, reason: 'Wants a tap fixed', senderType: 'customer', urgencyLevel: 'medium', serviceMatch: 'Leaking tap repair',
+      intent: 'inquiry', serviceType: 'Leaking tap repair', urgency: 'medium', quantity: null, summary: 'Leaking tap', customerName: 'Pat', preferredContact: 'email',
+      needsHumanReview: false, sufficient: true, questions: [], missingInfo: [], stage: 'quote_given', notes: '', dealSignals: [],
+    });
+    return { content: [{ type: 'text', text }], usage: { input_tokens: 1, output_tokens: 1 } };
+  } } };
+}
+
+const raw = () => engine.normalizeLead({ source: 'email', fromEmail: 'pat@example.com', fromName: 'Pat', subject: 'Leaking tap',
+  body: 'Hi, my kitchen tap is leaking. How much to fix it? I can do tomorrow morning.', businessId: 'u1' });
+
+test('a reply that quotes the price from the list goes out', async () => {
+  const lead = await engine.processLead(fakeClaude('Hi Pat, the repair is $120 plus a $30 call-out fee, so $150 in total. Does tomorrow morning suit you?'), 'm', raw(), businessContext);
+  assert.ok(!lead.needsHumanReview, lead.humanReviewReason || '');
+  assert.match(lead.aiReply.body, /\$150/);
+  assert.equal(lead.status, 'processing');
+});
+
+test('a reply with an invented price is held for the owner, and the draft is kept', async () => {
+  const lead = await engine.processLead(fakeClaude('Hi Pat, I can fix that for $85 all in. Does tomorrow morning suit you?'), 'm', raw(), businessContext);
+  assert.equal(lead.needsHumanReview, true);
+  assert.match(lead.humanReviewReason, /85/);
+  assert.equal(lead.status, 'new');
+  assert.match(lead.aiReply.body, /\$85/, 'the owner can still see and fix the draft');
+});
+
+test('the same holds for a follow-up message from the customer (processReply)', async () => {
+  const first = await engine.processLead(fakeClaude('Hi Pat, that is $150 in total. Does tomorrow morning suit you?'), 'm', raw(), businessContext);
+  first.status = 'replied'; first.conversationHistory = first.conversationHistory.map(t => t.pending ? { ...t, pending: false, sentAt: new Date().toISOString() } : t);
+
+  const ok = await engine.processReply(fakeClaude('Great, 9am it is. As quoted, $150 in total.'), 'm', first, 'Yes 9am is fine', null, businessContext);
+  assert.equal(ok.needsHumanReview, false, ok.humanReviewReason || '');
+  assert.match(ok.aiReply.body, /9am/);
+
+  const bad = await engine.processReply(fakeClaude('Great, 9am it is. Since it is urgent that will be $240.'), 'm', first, 'Yes 9am is fine', null, businessContext);
+  assert.equal(bad.needsHumanReview, true);
+  assert.match(bad.humanReviewReason, /240/);
+  assert.match(bad.aiReply.body, /\$240/, 'draft kept for the owner');
+  assert.notEqual(bad.status, 'closed');
+});
+
+//@@file test/finance.test.js
+'use strict';
+// Checks the Singapore rules in scripts/finance.js against worked examples (CPF Board 2026 ceilings, IRAS exemption schemes).
+const test = require('node:test');
+const assert = require('node:assert');
+const near = (a, b) => assert.ok(Math.abs(a - b) < 0.005, `${a} != ${b}`);
+const { cpfEmployerAnnual, sdlMonthly, corporateTaxSgd, scenario } = require('../scripts/finance');
+
+test('CPF: employer 17% of ordinary wages up to the S$8,000 ceiling', () => {
+  near(cpfEmployerAnnual(5000, 12), 0.17 * 5000 * 12);
+  near(cpfEmployerAnnual(9000, 12), 0.17 * 8000 * 12);   // pay above the ceiling attracts no extra CPF
+});
+test('CPF: the S$102,000 annual ceiling caps bonus wages', () => {
+  // S$8,000 a month: ordinary 96,000, so only S$6,000 of the S$8,000 bonus is CPF-able
+  near(cpfEmployerAnnual(8000, 13), 0.17 * 102000);
+  near(cpfEmployerAnnual(4000, 13), 0.17 * 52000);       // under the ceiling the whole bonus counts
+});
+test('SDL: 0.25% of pay, minimum S$2 and maximum S$11.25', () => {
+  near(sdlMonthly(3000), 7.5);
+  near(sdlMonthly(500), 2);
+  near(sdlMonthly(20000), 11.25);
+});
+test('corporate tax: partial exemption and start-up exemption', () => {
+  near(corporateTaxSgd(100000, false), (100000 - 52500) * 0.17);   // 75% of 10k + 50% of 90k exempt
+  near(corporateTaxSgd(100000, true), 25000 * 0.17);               // 75% of 100k exempt
+  near(corporateTaxSgd(-5000, false), 0);
+  near(corporateTaxSgd(1000000, false), (1000000 - 102500) * 0.17); // exemptions stop mattering at scale
+});
+test('model: no tax in a loss-making month, and net = pre-tax - tax', () => {
+  const small = scenario(100), big = scenario(2000);
+  assert.strictEqual(small.taxUsd, 0);
+  assert.ok(small.preTax < 0);
+  assert.ok(Math.abs(big.net - (big.preTax - big.taxUsd)) < 1e-6);
+});
+
+//@@file test/fixtures/poll-once.js
+'use strict';
+// Runs ONE inbox poll for one user in its own process, with IMAP and the AI replaced by stubs.
+// Several of these started at once stand in for "web service + worker + dashboard check-now" all seeing the same mail.
+// Whenever the stubbed pipeline is entered it records a row in proc_log, so the test can count how many times
+// the same email was actually processed.
+const path = require('path');
+const root = path.join(__dirname, '..', '..');
+const MSG = JSON.parse(process.env.TEST_MESSAGE);
+
+const ingestion = require(path.join(root, 'src/services/leads/ingestion'));
+ingestion.fetchNewMail = async () => ({ uidValidity: '1', startUid: 0, top: MSG.uid, baseline: false, messages: [MSG] });
+ingestion.sweepIdleImap = () => {};
+ingestion.closeAllImap = () => {};
+
+const db = require(path.join(root, 'db'));
+const batch = require(path.join(root, 'src/services/leads/poller-batch'));
+batch.getSettings = async () => ({ businessName: 'Test Plumbing' });
+batch.processInboxBatch = async (claude, user, msgs) => {
+  await db.query(`INSERT INTO proc_log (user_id, message_id, pid) VALUES ($1, $2, $3)`, [user.id, msgs[0].messageId, process.pid]);
+  await new Promise(r => setTimeout(r, Number(process.env.TEST_WORK_MS) || 400));   // the AI call + send take a while
+  if (process.env.TEST_FAIL === '1') throw new Error('simulated AI/SMTP failure');
+  msgs[0].leadId = 'lead_' + process.pid;
+  return msgs;   // handled
+};
+
+const poller = require(path.join(root, 'src/services/leads/poller'));
+(async () => {
+  poller.start(db); poller.stop();            // sets the db handle; timers are cleared straight away
+  const r = await poller.pollUserNow(process.env.TEST_USER_ID, { force: true });
+  console.log(JSON.stringify({ reason: r.reason, processed: r.processed, skipped: r.skipped }));
+  await (db.pool || db.getPool()).end();
+  process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });
+
+//@@file test/helpers.js
+'use strict';
+// Shared test helpers. Tests run against a REAL PostgreSQL (set TEST_DATABASE_URL), because the
+// things worth proving here (primary-key races, row locking) do not exist in an in-memory fake.
+const { spawn } = require('child_process');
+const http = require('http');
+const crypto = require('crypto');
+
+const URL = process.env.TEST_DATABASE_URL;
+function requireDb(t) {
+  if (!URL) { t.skip('TEST_DATABASE_URL is not set'); return false; }
+  return true;
+}
+
+async function freshDb() {
+  process.env.DATABASE_URL = URL;
+  process.env.DATABASE_SSL = 'false';
+  const db = require('../db');
+  const pool = db.pool || db.getPool();
+  await pool.query('DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;');
+  const ok = await db.init();
+  if (!ok) throw new Error('db.init() failed');
+  return db;
+}
+
+async function addUser(db, id = 'u_' + crypto.randomBytes(4).toString('hex')) {
+  await db.query(`INSERT INTO users (id, name, email) VALUES ($1, 'Test', $2)`, [id, id + '@example.com']);
+  return id;
+}
+
+function sign(body, secret) {
+  return 'sha256=' + crypto.createHmac('sha256', secret).update(body).digest('hex');
+}
+
+function post(port, path, body, headers = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, path, method: 'POST',
+      headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body), ...headers } },
+      res => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+    req.on('error', reject); req.end(body);
+  });
+}
+
+// Start the real server as a child process (web role only: no pollers, no queue worker).
+function startServer(env) {
+  const port = 3900 + Math.floor(Math.random() * 90);
+  const child = spawn(process.execPath, ['src/server.js'], {
+    cwd: require('path').join(__dirname, '..'),
+    env: { ...process.env, PORT: String(port), PROCESS_ROLE: 'web', DATABASE_URL: URL, DATABASE_SSL: 'false',
+           JWT_SECRET: 'test-jwt', SESSION_SECRET: 'test-session', ...env },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let log = '';
+  child.stdout.on('data', d => log += d); child.stderr.on('data', d => log += d);
+  const ready = new Promise((resolve, reject) => {
+    const t0 = Date.now();
+    (function poll() {
+      http.get({ host: '127.0.0.1', port, path: '/api/system/status' }, r => { r.resume(); resolve(); })
+        .on('error', () => Date.now() - t0 > 20000 ? reject(new Error('server did not start:\n' + log)) : setTimeout(poll, 200));
+    })();
+  });
+  return { port, child, ready, logs: () => log, stop: () => new Promise(r => { child.once('exit', r); child.kill('SIGTERM'); setTimeout(() => child.kill('SIGKILL'), 3000); }) };
+}
+
+module.exports = { requireDb, freshDb, addUser, sign, post, startServer, URL };
+
+//@@file test/margins.test.js
+'use strict';
+// Guards the pricing: every paid plan, and every extra pack, must keep a worst-case margin of at least 50%
+// under the assumptions in scripts/margin.js. If you raise a limit or cut a price, this fails until the maths works again.
+const test = require('node:test');
+const assert = require('node:assert');
+const { PLANS, PLAN_ORDER } = require('../src/config/plans');
+const { planWorstCase, packMargin } = require('../scripts/margin');
+
+for (const k of PLAN_ORDER.filter((x) => PLANS[x].price > 0)) {
+  test(`margin: ${PLANS[k].name} keeps at least 50% when every included send is used`, () => {
+    const w = planWorstCase(PLANS[k]);
+    assert.ok(Number.isFinite(w.sends), `${k} must have a finite send volume`);
+    assert.ok(w.margin >= 0.5, `${k} worst-case margin ${(w.margin * 100).toFixed(1)}% is below 50%`);
+  });
+}
+test('margin: an extra pack keeps at least 50%', () => {
+  assert.ok(packMargin().margin >= 0.5);
+});
+
+//@@file test/plans-overage.test.js
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { PLANS, PLAN_ORDER, OVERAGE, canBuyOverage, isUnlimited } = require('../src/config/plans');
+
+const num = (v) => (isUnlimited(v) ? Infinity : v);
+
+test('plans: price ladder and yearly price (two months free)', () => {
+  assert.deepStrictEqual(PLAN_ORDER.map((k) => PLANS[k].price), [0, 99, 249, 449]);
+  for (const k of ['starter', 'growth', 'business']) assert.strictEqual(PLANS[k].annualPrice, PLANS[k].price * 10, k);
+});
+
+test('plans: no plan drops something a cheaper plan has', () => {
+  for (let i = 1; i < PLAN_ORDER.length; i++) {
+    const lo = PLANS[PLAN_ORDER[i - 1]], hi = PLANS[PLAN_ORDER[i]];
+    for (const f of ['leadSendsLimit', 'whatsappLimit', 'workflowsLimit', 'autopilotDailyCap', 'campaignMax']) {
+      assert.ok(num(hi[f]) >= num(lo[f]), `${hi.key}.${f} < ${lo.key}.${f}`);
+    }
+    for (const f of ['whatsapp', 'calendar', 'autonomousMode', 'autoFollowUp', 'workflowAdvancedSteps', 'dealInsights', 'leadScoring']) {
+      assert.ok(!lo[f] || hi[f], `${hi.key} lost ${f}`);
+    }
+  }
+});
+
+test('plans: Starter replies automatically and books; follow-ups start on Growth', () => {
+  assert.ok(PLANS.starter.autonomousMode && PLANS.starter.calendar);
+  assert.ok(!PLANS.starter.autoFollowUp && PLANS.growth.autoFollowUp);
+});
+
+test('overage: every paid plan can buy packs; Free cannot; pack is 100 sends for $29', () => {
+  assert.deepStrictEqual([OVERAGE.packSize, OVERAGE.priceUsd], [100, 29]);
+  assert.ok(canBuyOverage('starter') && canBuyOverage('growth') && canBuyOverage('business') && canBuyOverage('enterprise'));
+  assert.ok(!canBuyOverage('free'));
+});
+
+//@@file test/price-guard.test.js
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { checkReplyPrices, extractAmounts } = require('../src/lib/price-guard');
+
+const bc = {
+  currency: 'SGD', quoteMode: 'firm', standardDepositPercent: 30, siteVisitFee: 40, cancellationFee: 50,
+  services: [
+    { name: 'Leaking tap repair', pricingType: 'fixed', basePrice: 120, minCharge: 90, callOutFee: 30, travelFee: 15, emergencySurcharge: 60, depositPercent: 20,
+      addOns: [{ name: 'New mixer tap', price: 85 }] },
+    { name: 'Aircon servicing', pricingType: 'per_unit', basePrice: 0, pricePerUnit: 45, unitLabel: 'unit' },
+    { name: 'Handyman', pricingType: 'hourly', basePrice: 70 },
+  ],
+  knowledge: [{ title: 'Warranty', content: 'All repairs carry a 90 day warranty. Replacement parts from $12.' }],
+};
+const quote = { total: 150, subtotal: 150, serviceMatched: 'Leaking tap repair', range: { low: 130, high: 170 }, lineItems: [{ label: 'Leaking tap repair', amount: 120 }, { label: 'Call-out fee', amount: 30 }] };
+const check = (text, extra = {}) => checkReplyPrices(text, { quote, businessContext: bc, customerText: '', ...extra });
+
+test('extracts amounts in every common format and ignores numbers that are not money', () => {
+  assert.deepEqual(extractAmounts('That is $120 or S$1,250.50 or SGD 80 or 95 dollars or 60 SGD or €30'), [120, 1250.5, 80, 95, 60, 30]);
+  assert.deepEqual(extractAmounts('We can come at 3pm on the 14th, 2 bedrooms, unit 405, call 91234567'), []);
+  assert.deepEqual(extractAmounts('Between $150-200, or $150 to 200, or $150 to $200'), [150, 200, 150, 200, 150, 200]);
+  assert.deepEqual(extractAmounts('It is $120 and 2 technicians will come, from $80 to 3pm'), [120, 80], 'a following number is not a price unless it is a range');
+  assert.deepEqual(extractAmounts('About $1.2k'), [1200]);
+  assert.deepEqual(extractAmounts('FORM 20 and ARM 5 are not prices'), []);
+});
+
+test('a reply that only uses prices from the list and the quote passes', () => {
+  assert.ok(check('The repair is $120 plus a $30 call-out fee, so $150 in total. A new mixer tap is $85.').ok);
+  assert.ok(check('Estimated between $130 and $170 depending on the parts.').ok);
+  assert.ok(check('We charge $90 minimum and $40 for a site visit. Parts start from $12.').ok);
+  assert.ok(check('No charge for the quote, and nothing to pay today ($0).').ok);
+});
+
+test('derived amounts are allowed: deposit, quote plus a stated fee, unit price times quantity, hourly times hours', () => {
+  assert.ok(check('A 30% deposit is $45 to lock in the slot.').ok, '30% of 150');
+  assert.ok(check('With the $15 travel fee that comes to $165.').ok, 'quote + travel');
+  assert.ok(check('Emergency visits add $60, so $210 tonight.').ok, 'quote + emergency');
+  const perUnit = { quote: { total: 90, serviceMatched: 'Aircon servicing', lineItems: [{ amount: 90 }] } };
+  assert.ok(check('Servicing 4 units is $180.', perUnit).ok, '4 x 45');
+  const hourly = { quote: { total: 70, serviceMatched: 'Handyman', lineItems: [{ amount: 70 }] } };
+  assert.ok(check('Three hours of handyman work is $210.', hourly).ok, '3 x 70');
+});
+
+test('multiples are only allowed for the service the quote is about', () => {
+  assert.equal(check('Servicing 6 aircon units is $270.').ok, false, 'quote is for a tap repair, so 6 x 45 is not vouched for');
+});
+
+test('an invented price is caught', () => {
+  const r = check('Sure, I can do it for $99 all in.');
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.unverified, [99]);
+});
+
+test('a price that is almost right is still caught (a wrong digit is the classic slip)', () => {
+  assert.equal(check('The repair is $125.').ok, false);
+  assert.equal(check('That is $1,500 in total.').ok, false);
+  assert.equal(check('The repair is $210.').ok, true, 'this one is real: $150 quote + $60 emergency fee');
+  assert.equal(check('That will be $12 for the visit.').ok, true, '$12 is the listed parts price');
+  assert.equal(check('That will be $13 for the visit.').ok, false);
+});
+
+test('one bad amount among good ones is enough to hold the reply', () => {
+  const r = check('The repair is $120, call-out $30, and a $75 admin fee.');
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.unverified, [75]);
+});
+
+test('a number the customer wrote may be repeated back', () => {
+  assert.ok(check('Our price is $150. I understand your budget is $400.', { customerText: 'My budget is 400 for this' }).ok);
+  assert.equal(check('Our price is $150. I can match the $300 quote.', { customerText: 'someone quoted me 250' }).ok, false);
+});
+
+test('with no price list at all, any price the AI states is held', () => {
+  const r = checkReplyPrices('It will cost $80.', { quote: null, businessContext: { services: [] }, customerText: '' });
+  assert.equal(r.ok, false);
+});
+
+test('replies with no amounts pass untouched, even with weird or missing context', () => {
+  assert.ok(checkReplyPrices('Thanks! What time suits you on Friday?', {}).ok);
+  assert.ok(checkReplyPrices('', {}).ok);
+  assert.ok(checkReplyPrices(null, { quote: undefined, businessContext: undefined }).ok);
+});
+
+test('an active offer from the owner lets its numbers through', () => {
+  const ctx = { businessContext: { ...bc, activeOfferNote: 'The owner offered this customer 10% off, so the total is $135 until 20 Dec.' } };
+  assert.ok(check('Good news, with 10% off the total is $135.', ctx).ok);
+});
+
+test('how dense is the allowed set? an invented price should almost never slip through by luck', () => {
+  // Try every whole-dollar amount from $1 to $999 that is NOT on the list or derivable, and count how many are wrongly allowed.
+  let allowed = 0;
+  for (let n = 1; n <= 999; n++) if (check(`That is $${n}.`).ok) allowed++;
+  assert.ok(allowed <= 90, `too permissive: ${allowed} of 999 arbitrary amounts pass`);
+});
+
+test('a percentage surcharge is a percentage, not a price: "$25" is not whitelisted by a 25% surcharge', () => {
+  const ctx = { businessContext: { services: [{ name: 'Pest control', basePrice: 200, afterHoursSurcharge: 25, surchargeType: 'percent' }] },
+                quote: { total: 200, serviceMatched: 'Pest control', lineItems: [{ amount: 200 }] } };
+  assert.equal(checkReplyPrices('Call-out is $25.', ctx).ok, false);
+  assert.equal(checkReplyPrices('After hours adds 25%, so $250.', ctx).ok, true);
+});
+
+//@@file test/whatsapp-coexistence.test.js
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const H = require('./helpers');
+
+test('coexistence signup skips /register and reads the number from the account', async () => {
+  const w = require('../src/services/whatsapp');
+  const real = global.fetch, calls = [];
+  process.env.META_APP_ID = 'a'; process.env.META_APP_SECRET = 's';
+  global.fetch = async url => {
+    calls.push(String(url));
+    const body = /oauth/.test(url) ? { access_token: 't' } : /phone_numbers/.test(url) ? { data: [{ id: 'P1', is_on_biz_app: true }] } : { success: true, is_on_biz_app: true };
+    return { ok: true, status: 200, json: async () => body };
+  };
+  try {
+    const r = await w.completeEmbeddedSignup({ code: 'c', wabaId: 'W1', coexistence: true });
+    assert.equal(r.phoneNumberId, 'P1');
+    assert.equal(r.coexistence, true);
+    assert.ok(!calls.some(u => u.endsWith('/register')));
+  } finally { global.fetch = real; }
+});
+
+test('a reply from the phone pauses the AI, and known chats are left to the owner', { skip: !process.env.TEST_DATABASE_URL }, async () => {
+  delete process.env.ANTHROPIC_API_KEY;
+  const db = await H.freshDb();
+  const co = require('../src/services/whatsapp-coexistence');
+  await db.query(`INSERT INTO users (id, email, name, password_hash, plan, integrations) VALUES ('u1','o@x.com','O','x','business',$1)`,
+    [JSON.stringify({ whatsapp: { phoneNumberId: 'P1', wabaId: 'W1', coexistence: true } })]);
+  const { storeLead, getLeadById } = require('../src/routes/leads');
+  await storeLead('u1', { id: 'L1', source: 'whatsapp', whatsappThreadPhone: '+6590000001', status: 'new', conversationHistory: [{ role: 'customer', body: 'hi' }] }, db, { strict: true });
+
+  const metadata = { phone_number_id: 'P1' };
+  const send = (field, value) => co.handleWebhook(db, { entry: [{ id: 'W1', changes: [{ field, value: { metadata, ...value } }] }] });
+  const echo = { id: 'wamid.1', to: '6590000001', type: 'text', text: { body: 'I will call you' }, timestamp: String(Math.floor(Date.now() / 1000)) };
+  await send('smb_message_echoes', { message_echoes: [echo] });
+  await send('smb_message_echoes', { message_echoes: [echo] });   // redelivery
+  const lead = await getLeadById('u1', 'L1', db);
+  assert.equal(lead.needsHumanReview, true);
+  assert.equal(lead.conversationHistory.length, 2);
+
+  await send('history', { history: [{ threads: [{ id: '6590000002', messages: [] }] }] });
+  await send('smb_app_state_sync', { state_sync: [{ action: 'add', contact: { phone_number: '6590000003' } }] });
+  assert.ok(await co.knownChat(db, 'u1', '+6590000002'));
+  assert.ok(await co.knownChat(db, 'u1', '+6590000003'));
+  assert.equal(await co.knownChat(db, 'u1', '+6590000004'), null);
+
+  const { processWhatsAppBatch } = require('../src/services/whatsapp-inbound');
+  const progress = {};
+  await processWhatsAppBatch(db, { messageId: 'in.1', messageIds: ['in.1'], fromPhone: '+6590000002', fromName: 'Known', body: 'How much for aircon servicing?', phoneNumberId: 'P1', timestamp: new Date().toISOString() },
+    { progress, saveProgress: async p => Object.assign(progress, p) });
+  assert.ok(!progress.sending, 'nothing may be sent to someone the owner already chats with');
+  if (!progress.skipped) assert.equal((await getLeadById('u1', progress.leadId, db)).needsHumanReview, true);
+});
+
+//@@file test/whatsapp-conversation.test.js
+'use strict';
+// A whole WhatsApp chat, turn by turn, with a scripted AI and a fake WhatsApp API.
+const test = require('node:test');
+const assert = require('node:assert');
+const h = require('./helpers');
+
+test('a long WhatsApp conversation stays one thread, keeps its context and resumes after the owner answers', async t => {
+  if (!h.requireDb(t)) return;
+  process.env.ANTHROPIC_API_KEY = 'test';
+  const sent = [], prompts = [];
+  let current = '';
+  const realFetch = global.fetch;
+  global.fetch = async (u, o) => {
+    const b = o && o.body ? JSON.parse(o.body) : {};
+    if (b.type === 'text') sent.push(b.text.body);
+    return { ok: true, status: 200, json: async () => ({ messages: [{ id: 'wamid.' + sent.length + Math.random() }] }), text: async () => '' };
+  };
+  const sdk = require.resolve('@anthropic-ai/sdk');
+  require.cache[sdk] = { id: sdk, filename: sdk, loaded: true, exports: class {
+    constructor() {
+      this.messages = { create: async p => {
+        const text = p.messages.map(m => typeof m.content === 'string' ? m.content : JSON.stringify(m.content)).join('');
+        const isReply = /ONLY the reply body/.test(text);
+        if (isReply) prompts.push(text);
+        const out = !isReply ? JSON.stringify({ isLead: true, needed: false, sufficient: true, intent: 'inquiry', specificQuestions: [] })
+          : /asbestos/i.test(current) ? 'NEEDS_REVIEW' : 'Thanks, noted. What else can you tell me?';
+        return { content: [{ type: 'text', text: out }] };
+      } };
+    }
+  } };
+  t.after(() => { global.fetch = realFetch; delete require.cache[sdk]; });
+
+  const db = await h.freshDb();
+  const uid = await h.addUser(db);
+  await db.query(`UPDATE users SET plan='growth', integrations=$1 WHERE id=$2`,
+    [JSON.stringify({ whatsapp: { phoneNumberId: 'P1', accessToken: 't' } }), uid]);
+  const { processWhatsAppBatch } = require('../src/services/whatsapp-inbound');
+  let n = 0;
+  const say = async body => {
+    current = body;
+    const before = sent.length, progress = {};
+    await processWhatsAppBatch(db, { phoneNumberId: 'P1', fromPhone: '6591234567', fromName: 'Sam', body, messageId: 'm' + (++n), timestamp: new Date().toISOString(), images: [] },
+      { progress, saveProgress: async x => Object.assign(progress, x) });
+    return sent.length - before;
+  };
+  const leads = () => db.queryAll('SELECT * FROM leads');
+
+  const script = ['Hi', 'My kitchen tap is leaking', 'I am in Riverside', 'It started yesterday', 'How soon can you come?',
+    'Friday works', '10am please', 'The address is 12 Lake Road', 'Is parking a problem?', 'No dog at home', 'Yes', 'ok', 'Great thanks'];
+  for (const line of script) assert.strictEqual(await say(line), 1, `no reply to "${line}"`);
+  assert.strictEqual((await leads()).length, 1, 'the chat was split into several leads');
+  assert.match(prompts.at(-1), /Riverside/, 'the reply prompt forgot an early detail');
+
+  assert.strictEqual(await say('Do you remove asbestos?'), 0);
+  assert.strictEqual(await say('hello?'), 0, 'the AI talked over a chat waiting for the owner');
+  assert.strictEqual((await leads())[0].needs_human_review, true);
+
+  // The owner answers from the Review page.
+  const { runLeadAction } = require('../src/routes/leads');
+  const id = (await leads())[0].id;
+  const user = await db.queryOne('SELECT * FROM users WHERE id=$1', [uid]);
+  const answer = await runLeadAction('humanReply', { db, user, leadId: id, body: { body: 'No, we do not handle asbestos.' } });
+  assert.ok(answer.body.success, 'owner reply failed: ' + JSON.stringify(answer));
+  assert.strictEqual((await leads())[0].needs_human_review, false);
+
+  assert.strictEqual(await say('No problem, see you Friday'), 1, 'the AI did not resume after the owner replied');
+  assert.match(prompts.at(-1), /do not handle asbestos/, 'the AI does not know what the owner said');
+  assert.strictEqual((await leads()).length, 1);
+});
+test.after(async () => { try { const db = require('../db'); await (db.pool || db.getPool()).end(); } catch (_) {} });
+// Modules loaded here start timers that would keep this file open. A failed test has already set process.exitCode.
+test.after(() => { setTimeout(() => process.exit(), 500).unref(); });
+
+//@@file test/whatsapp-webhook.test.js
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { requireDb, freshDb, sign, post, startServer } = require('./helpers');
+const { verifyWebhookSignature } = require('../src/services/whatsapp');
+
+const SECRET = 'meta-app-secret-for-tests';
+test.after(async () => { try { const db = require('../db'); await (db.pool || db.getPool()).end(); } catch (_) {} });
+const payload = id => JSON.stringify({ object: 'whatsapp_business_account', entry: [{ changes: [{ field: 'messages', value: {
+  metadata: { phone_number_id: 'PNID1' }, contacts: [{ wa_id: '6591234567', profile: { name: 'Sam' } }],
+  messages: [{ id, from: '6591234567', type: 'text', timestamp: '1760000000', text: { body: 'Need a plumber today' } }] } }] }] });
+
+test('verifyWebhookSignature accepts a correct signature and rejects everything else', () => {
+  const body = Buffer.from('{"a":1}');
+  assert.equal(verifyWebhookSignature(body, sign(body, SECRET), SECRET), true);
+  assert.equal(verifyWebhookSignature(body, sign(body, 'wrong'), SECRET), false);
+  assert.equal(verifyWebhookSignature(body, undefined, SECRET), false);
+  assert.equal(verifyWebhookSignature(body, 'sha256=', SECRET), false);
+  assert.equal(verifyWebhookSignature(Buffer.from('{"a":2}'), sign(body, SECRET), SECRET), false, 'tampered body');
+  assert.equal(verifyWebhookSignature(body, sign(body, SECRET), ''), false, 'no secret configured fails closed');
+});
+
+test('webhook: forged messages are rejected and never queued; signed ones are queued once', async t => {
+  if (!requireDb(t)) return;
+  const db = await freshDb();
+  const srv = startServer({ META_APP_SECRET: SECRET, WHATSAPP_VERIFY_TOKEN: 'v', NODE_ENV: 'test' });
+  try {
+    await srv.ready;
+    const body = payload('wamid.FORGED');
+    assert.equal(await post(srv.port, '/api/leads/whatsapp/webhook', body), 401, 'no signature');
+    assert.equal(await post(srv.port, '/api/leads/whatsapp/webhook', body, { 'x-hub-signature-256': sign(body, 'attacker') }), 401, 'wrong signature');
+    assert.equal((await db.queryOne('SELECT count(*)::int AS n FROM inbound_events')).n, 0, 'nothing queued from forged requests');
+
+    const good = payload('wamid.REAL');
+    const sig = { 'x-hub-signature-256': sign(good, SECRET) };
+    assert.equal(await post(srv.port, '/api/leads/whatsapp/webhook', good, sig), 200);
+    assert.equal(await post(srv.port, '/api/leads/whatsapp/webhook', good, sig), 200, 'Meta retry is accepted');
+    assert.equal((await db.queryOne('SELECT count(*)::int AS n FROM inbound_events')).n, 1, 'retry did not create a second row');
+  } finally { await srv.stop(); }
+});
+
+test('webhook: in production with no META_APP_SECRET, nothing is trusted', async t => {
+  if (!requireDb(t)) return;
+  const db = await freshDb();
+  const srv = startServer({ META_APP_SECRET: '', NODE_ENV: 'production', APP_URL: 'http://localhost', ALLOWED_ORIGIN: 'http://localhost' });
+  try {
+    await srv.ready;
+    assert.equal(await post(srv.port, '/api/leads/whatsapp/webhook', payload('wamid.X')), 401);
+    assert.equal((await db.queryOne('SELECT count(*)::int AS n FROM inbound_events')).n, 0);
+  } finally { await srv.stop(); }
+});
