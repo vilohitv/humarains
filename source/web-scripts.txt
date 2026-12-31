@@ -5507,10 +5507,10 @@ addEventListener('scroll',function(){requestAnimationFrame(frame)},{passive:true
 
   // ── Navigation ────────────────────────────────────────────────
   const VIEW_TITLES = {
-    home:'Home',leads:'Leads',new:'New',pending:'Follow-Ups',closed:'Closed',performance:'Insights',inbox:'Inbox',
+    home:'Home',leads:'Leads',new:'New',pending:'Follow-Ups',closed:'Closed',performance:'Analytics',inbox:'Inbox',
     ingest:'Add Lead',email:'Email Connection',whatsapp:'WhatsApp',telegram:'Telegram',calendar:'Google Calendar',settings:'Configurations',payment:'Upgrade',
-    humanreview:'Review',integrations:'Integrations',workflows:'Automate',
-    knowledge:'Company Knowledge',account:'Account',support:'Support','getting-started':'Getting Started',
+    humanreview:'Review',integrations:'Integrations',workflows:'Automations',
+    knowledge:'Company Knowledge',account:'Settings',support:'Support','getting-started':'Getting Started',
   };
 
   // ── Getting Started ───────────────────────────────────────────
@@ -8495,10 +8495,8 @@ window.KnowledgeUI = KnowledgeUI;
   var month = 0, last;
   function title() {
     var n = ($('lcUserName').textContent || '').trim().split(' ')[0];
-    $('dHi').textContent = 'Welcome back' + (n && n !== 'Loading' ? ', ' + n : '');
+    if (active()) $('lcPageTitle').textContent = 'Welcome back' + (n && n !== 'Loading' ? ', ' + n : '');
   }
-  function fit() { document.documentElement.style.setProperty('--fit', Math.max(0.8, Math.min(innerWidth / 1086, innerHeight / 760))); }
-  fit(); addEventListener('resize', fit);
   function render(brief, drafts, leads, flows, channels, events) {
     last = arguments; title();
     var wa = channels[0], em = channels[1], cal = channels[2];
@@ -8548,7 +8546,7 @@ window.KnowledgeUI = KnowledgeUI;
     var mon = new Date(shown.getFullYear(), shown.getMonth(), shown.getDate() - (shown.getDay() + 6) % 7);
     function mName(k) { return new Date(shown.getFullYear(), shown.getMonth() + k, 1).toLocaleDateString(undefined, { month: 'long' }); }
     $('dPrev').textContent = mName(-1); $('dNext').textContent = mName(1); $('dMonth').textContent = mName(0) + ' ' + shown.getFullYear();
-    ['8:00 am', '9:00 am', '10:00 am', '11:00 am'].forEach(function (t, i) { add('mWeek', 'span', 'd-hr', t).style.top = (46 + i * 30) + 'px'; });
+    ['8:00 am', '9:00 am', '10:00 am', '11:00 am'].forEach(function (t, i) { add('mWeek', 'span', 'd-hr', t).style.top = 'calc(44px + (100% - 52px) * ' + i / 4 + ')'; });
     for (var k = 0; k < 6; k++) {
       var day = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + k), col = add('mWeek', 'div', day.toDateString() === now.toDateString() ? 'today' : '');
       col.appendChild(el('span', null, day.toLocaleDateString(undefined, { weekday: 'short' }))); col.appendChild(el('b', null, String(day.getDate())));
@@ -8556,7 +8554,7 @@ window.KnowledgeUI = KnowledgeUI;
         var t = new Date(e.start && (e.start.dateTime || e.start.date || e.start));
         if (t.toDateString() !== day.toDateString()) return;
         var a = col.appendChild(el('a', col.querySelectorAll('a').length % 2 || k > 2 ? 'lt' : '')); a.href = 'console.html?view=calendar';
-        a.style.top = (42 + Math.max(0, Math.min(3, t.getHours() + t.getMinutes() / 60 - 8)) * 30) + 'px';
+        a.style.top = 'calc(42px + (100% - 52px) * ' + Math.max(0, Math.min(3, t.getHours() + t.getMinutes() / 60 - 8)) / 4 + ')';
         if (k > 3) a.style.right = '0'; else a.style.left = '4px';
         a.appendChild(el('b', null, e.title || e.summary || 'Booking')); a.appendChild(el('small', null, t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
       });
@@ -8575,6 +8573,11 @@ window.KnowledgeUI = KnowledgeUI;
       render(r[0], (r[1] && r[1].drafts) || [], r[2] && r[2].leads, r[3] && r[3].workflows, r.slice(4, 8), r[8] && r[8].events);
     }).catch(function () {}).then(function () { loading = false; });
   }
+
+  // keep the selected tab visible where the nav scrolls sideways
+  var tabs = document.querySelector('.rail .tabs');
+  function reveal() { var on = tabs.querySelector('.active'); if (on) tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; }
+  new MutationObserver(reveal).observe(tabs, { attributes: true, subtree: true, attributeFilter: ['class'] });
 
   window.HmToday = { show: function () { title(); load(); } };
   window.addEventListener('hm:asked', function () { if (active()) load(); });
