@@ -373,7 +373,7 @@
 
   document.getElementById('userSearch').addEventListener('input', filterUsers);
 
-  ['toggle-signups', 'toggle-freetier', 'toggle-maintenance', 'toggle-whatsapp'].forEach(function(id) {
+  ['toggle-signups', 'toggle-maintenance', 'toggle-whatsapp'].forEach(function(id) {
     document.getElementById(id).addEventListener('click', function() { toggleSetting(this, this.dataset.key); });
   });
 
@@ -5508,7 +5508,7 @@ addEventListener('scroll',function(){requestAnimationFrame(frame)},{passive:true
   // ── Navigation ────────────────────────────────────────────────
   const VIEW_TITLES = {
     home:'Home',leads:'Leads',new:'New',pending:'Follow-Ups',closed:'Closed',performance:'Insights',inbox:'Inbox',
-    ingest:'Add Lead',email:'Email Connection',whatsapp:'WhatsApp',telegram:'Telegram',calendar:'Google Calendar',settings:'Business Settings',payment:'Upgrade',
+    ingest:'Add Lead',email:'Email Connection',whatsapp:'WhatsApp',telegram:'Telegram',calendar:'Google Calendar',settings:'Configurations',payment:'Upgrade',
     humanreview:'Review',integrations:'Integrations',workflows:'Automate',
     knowledge:'Company Knowledge',account:'Account',support:'Support','getting-started':'Getting Started',
   };
@@ -8489,97 +8489,94 @@ window.KnowledgeUI = KnowledgeUI;
     row.appendChild(el('b', null, 'Reply to ' + d.name)); row.appendChild(ta); row.appendChild(send); row.appendChild(err);
     return row;
   }
-  function linkRow(title, sub, href) {
-    var a = el('a', 'ag-row'); a.href = href;
-    a.appendChild(el('b', null, title)); a.appendChild(el('span', null, sub));
-    return a;
+  function add(box, tag, cls, text) { return $(box).appendChild(el(tag, cls, text)); }
+  function clear() { [].forEach.call(arguments, function (i) { $(i).textContent = ''; }); }
+  function span(ms) { var s = Math.round(ms / 1000); return s < 60 ? s + ' sec' : s < 3600 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' hr'; }
+  var month = 0, last;
+  function title() {
+    var n = ($('lcUserName').textContent || '').trim().split(' ')[0];
+    $('dHi').textContent = 'Welcome back' + (n && n !== 'Loading' ? ', ' + n : '');
   }
-
-  var flowId = null, shownId = '';
-  // The Humarains logo marks the steps the Agent carries out.
-  function node(tag, cls, text, agent) {
-    var n = el(tag, cls);
-    if (agent) { var i = el('img'); i.src = 'logo.png'; i.alt = 'Humarains Agent'; n.appendChild(i); }
-    n.appendChild(el('span', null, text)); return n;
-  }
-  function row(href, cells) {
-    var a = el('a', 'ag-tr'); a.href = href;
-    cells.forEach(function (c) { a.appendChild(c); });
-    return a;
-  }
-  function tag(text, tone) { var w = el('span'); w.appendChild(el('i', 'ag-tag ' + tone, text)); return w; }
-  function fill(id, head, rows, empty) {
-    var box = $(id), h = el('div', 'ag-tr ag-th'); box.textContent = '';
-    head.forEach(function (t) { h.appendChild(el('span', null, t)); }); box.appendChild(h);
-    if (!rows.length) box.appendChild(el('p', 'ag-empty', empty));
-    rows.forEach(function (r) { box.appendChild(r); });
-  }
-  // The selected automation drawn as a chain: its trigger, then each step.
-  function drawFlow(on) {
-    var chips = $('agChips'), flow = $('agFlow'); chips.textContent = ''; flow.textContent = '';
-    var w = on.filter(function (x) { return x.id === flowId; })[0] || on[0];
-    shownId = w ? w.id : '';
-    $('agTellIn').placeholder = w ? 'Change this automation, e.g. wait 2 days first' : 'Describe an automation to create';
-    if (!w) { flow.appendChild(node('a', 'ag-node', 'Set up your first automation', true)).href = 'console.html?view=workflows'; return; }
-    on.slice(0, 4).forEach(function (x) {
-      var c = el('button', x === w ? 'sel' : '', x.name); c.type = 'button';
-      c.onclick = function () { flowId = x.id; drawFlow(on); }; chips.appendChild(c);
+  function fit() { document.documentElement.style.setProperty('--fit', Math.max(0.8, Math.min(innerWidth / 1086, innerHeight / 760))); }
+  fit(); addEventListener('resize', fit);
+  function render(brief, drafts, leads, flows, channels, events) {
+    last = arguments; title();
+    var wa = channels[0], em = channels[1], cal = channels[2];
+    $('agSt-whatsapp').textContent = 'WhatsApp ' + (wa && wa.connected ? 'connected' : 'not connected') + ' · Email ' + (em && em.connected ? 'connected' : 'not connected');
+    $('agSt-calendar').textContent = cal && cal.connected ? 'Primary calendar · Bookings' : 'Not connected';
+    var all = leads || [], total = all.length, now = new Date();
+    var sent = all.filter(function (l) { return l.sentAt; }), booked = all.filter(function (l) { return l.calendarEventId; });
+    var held = all.filter(function (l) { return l.needsHumanReview; });
+    function pct(n) { return total ? Math.round(n / total * 100) : 0; }
+    function num(v) { return leads ? v : '–'; }
+    clear('mBig', 'mBars', 'mSplit', 'mHeld', 'mWeek');
+    var quoted = sent.reduce(function (a, l) { return a + (Number(l.quote && l.quote.total) || 0); }, 0);
+    var cur = (sent.filter(function (l) { return l.quote && l.quote.currency; })[0] || { quote: { currency: '$' } }).quote.currency;
+    $('dAuto').textContent = num(pct(sent.length) + '% auto'); $('dQuote').textContent = num(cur + quoted.toLocaleString());
+    $('dRate').textContent = num(pct(booked.length) + '% conversion'); $('dRate').style.width = Math.max(pct(booked.length), 40) + '%';
+    $('dHeldN').textContent = num(held.length + (held.length === 1 ? ' chat' : ' chats'));
+    $('dChip').textContent = held.length + ' Held'; $('dCount').textContent = held.length ? Math.min(held.length, 5) + '/' + held.length : '0';
+    [['New Enquiries', total], ['Jobs Booked', booked.length], ['AI Messages', sent.length]].forEach(function (p) {
+      var d = add('mBig', 'div'); d.appendChild(el('b', null, num(p[1].toLocaleString()))); d.appendChild(el('span', null, p[0]));
     });
-    function words(t) { t = String(t || 'step').replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }
-    var when = { new_lead: 'a new enquiry comes in', lead_replied: 'a customer replies', status_changed: 'a lead changes status', stalled: 'a lead goes quiet', manual: 'you launch it' };
-    var type = w.trigger && w.trigger.type;
-    flow.appendChild(el('div', 'ag-node start', 'When ' + (when[type] || words(type).toLowerCase())));
-    (w.steps || []).slice(0, 6).forEach(function (s) { flow.appendChild(node('div', 'ag-node', words(s.type), s.type !== 'wait' && s.type !== 'wait_for_reply')); });
-    if ((w.steps || []).length > 6) flow.appendChild(el('div', 'ag-node', '+ ' + (w.steps.length - 6) + ' more'));
-  }
-
-  function render(brief, drafts, leads, flows, channels) {
-    if (active()) $('lcPageTitle').textContent = 'Agent';
-    ['whatsapp', 'email', 'calendar', 'telegram'].forEach(function (k, i) {
-      var c = channels[i], s = $('agSt-' + k);
-      s.textContent = !c ? 'Unavailable' : c.connected ? 'Connected' : 'Not connected';
-      s.parentNode.classList.toggle('on', !!(c && c.connected));
-      s.nextSibling.textContent = c && c.connected ? 'Manage' : 'Connect';
+    var times = sent.map(function (l) { return new Date(l.sentAt) - new Date(l.createdAt); }).filter(function (t) { return t >= 0; });
+    $('mTime').textContent = times.length ? span(times.reduce(function (a, b) { return a + b; }, 0) / times.length) : '–';
+    var sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+    var counts = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return all.filter(function (l) { return new Date(l.createdAt).getDay() === i && now - new Date(l.createdAt) < 7 * 864e5; }).length; });
+    var max = Math.max.apply(null, counts) || 1;
+    counts.forEach(function (n, i) {
+      var c = add('mBars', 'div'), bar = c.appendChild(el('i', ['', '', 'a', 'a', '', 'b', 'a'][i])); bar.style.height = (22 + n / max * 62) + 'px'; bar.title = n + ' enquiries';
+      c.appendChild(el('span', null, 'SMTWTFS'[i]));
     });
-    var list = (leads || []).slice().sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); }).slice(0, 5);
-    fill('agLeads', ['Name', 'Channel', 'Status'], list.map(function (l) {
-      var st = l.needsHumanReview ? ['Needs you', 'red'] : l.status === 'closed' ? ['Closed', 'grey'] : l.sentAt ? ['Replied', 'green'] : ['New', 'blue'];
-      return row('console.html?view=leads', [el('b', null, nameOf(l)), el('span', null, l.source || (l.fromEmail ? 'Email' : 'WhatsApp')), tag(st[0], st[1])]);
-    }), leads ? 'No leads yet.' : 'Could not load leads.');
+    $('mRing').style.setProperty('--p', pct(booked.length)); $('mRing').querySelector('b').textContent = num(pct(booked.length) + '%');
+    var auto = sent.filter(function (l) { return !l.needsHumanReview; }).length;
+    [['Autopilot', auto, 'ink'], ['Review', held.length, 'alt'], ['Open', total - auto - held.length, 'blue']].forEach(function (p) {
+      var d = add('mSplit', 'div'); d.style.flex = Math.max(pct(p[1]), 16) + ' 1 0';
+      d.appendChild(el('span', null, pct(p[1]) + '%')); d.appendChild(el('b', p[2], p[0]));
+    });
+    held.slice(0, 5).forEach(function (l) {
+      var a = add('mHeld', 'a'); a.href = 'console.html?view=humanreview';
+      a.appendChild(el('i', null, l.fromEmail ? '✉' : '✆'));
+      var t = a.appendChild(el('div')); t.appendChild(el('b', null, l.humanReviewReason || 'Needs review'));
+      t.appendChild(el('span', null, nameOf(l) + ' · ' + new Date(l.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })));
+      a.appendChild(el('em', null, '▲'));
+    });
+    if (!held.length) add('mHeld', 'p', null, leads ? 'Nothing is waiting for you.' : 'Could not load enquiries.');
     var on = (flows || []).filter(function (w) { return w.status === 'active'; });
-    fill('agAutos', ['Name', 'Runs', 'Status'], on.slice(0, 5).map(function (w) {
-      var n = Number(w.activeRuns) || 0;
-      return row('console.html?view=workflows', [el('b', null, w.name), el('span', null, String(w.runCount || 0)), tag(n ? n + ' running' : 'On', n ? 'blue' : 'green')]);
-    }), flows ? 'No automations are on.' : 'Could not load automations.');
-    drawFlow(on);
-
-    if (!brief) { $('agLine').textContent = 'Could not load your enquiries. Trying again shortly.'; return; }
-    var needs = $('agNeedsList');
-    // Keep a half-edited reply: redraw only when the owner is not typing in it.
-    if (!needs.contains(document.activeElement)) {
-      needs.textContent = '';
-      drafts.forEach(function (d) { needs.appendChild(draftRow(d)); });
-      if (brief.handed > 0) needs.appendChild(linkRow(brief.handed === 1 ? '1 conversation is waiting for you' : brief.handed + ' conversations are waiting for you', 'Open and reply', 'console.html?view=humanreview'));
-      $('agNeeds').hidden = !needs.firstChild;
+    $('mFlows').textContent = flows ? on.length + ' automated' : 'Unavailable';
+    var shown = new Date(now.getFullYear(), now.getMonth() + month, month ? 1 : now.getDate());
+    var mon = new Date(shown.getFullYear(), shown.getMonth(), shown.getDate() - (shown.getDay() + 6) % 7);
+    function mName(k) { return new Date(shown.getFullYear(), shown.getMonth() + k, 1).toLocaleDateString(undefined, { month: 'long' }); }
+    $('dPrev').textContent = mName(-1); $('dNext').textContent = mName(1); $('dMonth').textContent = mName(0) + ' ' + shown.getFullYear();
+    ['8:00 am', '9:00 am', '10:00 am', '11:00 am'].forEach(function (t, i) { add('mWeek', 'span', 'd-hr', t).style.top = (46 + i * 30) + 'px'; });
+    for (var k = 0; k < 6; k++) {
+      var day = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + k), col = add('mWeek', 'div', day.toDateString() === now.toDateString() ? 'today' : '');
+      col.appendChild(el('span', null, day.toLocaleDateString(undefined, { weekday: 'short' }))); col.appendChild(el('b', null, String(day.getDate())));
+      (events || []).forEach(function (e) {
+        var t = new Date(e.start && (e.start.dateTime || e.start.date || e.start));
+        if (t.toDateString() !== day.toDateString()) return;
+        var a = col.appendChild(el('a', col.querySelectorAll('a').length % 2 || k > 2 ? 'lt' : '')); a.href = 'console.html?view=calendar';
+        a.style.top = (42 + Math.max(0, Math.min(3, t.getHours() + t.getMinutes() / 60 - 8)) * 30) + 'px';
+        if (k > 3) a.style.right = '0'; else a.style.left = '4px';
+        a.appendChild(el('b', null, e.title || e.summary || 'Booking')); a.appendChild(el('small', null, t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
+      });
     }
-    $('agLine').textContent = !brief.hasChannel ? 'Connect your email or WhatsApp and your Agent starts answering.'
-      : brief.waiting > 0 ? 'Your Agent is on it. Just check what’s below.'
-      : 'Your Agent is on it. Nothing needs you.';
+    var needs = $('agNeedsList');
+    if (!needs.contains(document.activeElement)) { needs.textContent = ''; drafts.forEach(function (d) { needs.appendChild(draftRow(d)); }); $('agNeeds').hidden = !needs.firstChild; }
+    $('agLine').textContent = !brief ? 'Could not load your enquiries. Trying again shortly.' : !brief.hasChannel ? 'Connect your email or WhatsApp and your Agent starts answering.' : 'Your AI agent is active on WhatsApp & Email';
   }
+  ['dPrev', 'dNext'].forEach(function (id, i) { $(id).onclick = function () { month += i ? 1 : -1; if (last) render.apply(null, last); }; });
 
   function load() {
     if (loading) return; loading = true; lastLoad = Date.now();
     Promise.all(['/api/agent/brief', '/api/agent/approvals', '/api/leads', '/api/workflows', '/api/leads/whatsapp/status',
-      '/api/leads/email-settings', '/api/leads/calendar/status', '/api/telegram/status'].map(get)).then(function (r) {
-      render(r[0], (r[1] && r[1].drafts) || [], r[2] && r[2].leads, r[3] && r[3].workflows, r.slice(4));
+      '/api/leads/email-settings', '/api/leads/calendar/status', '/api/telegram/status',
+      '/api/leads/calendar/events?maxResults=50&timeMin=' + encodeURIComponent(new Date(Date.now() - 7 * 864e5).toISOString())].map(get)).then(function (r) {
+      render(r[0], (r[1] && r[1].drafts) || [], r[2] && r[2].leads, r[3] && r[3].workflows, r.slice(4, 8), r[8] && r[8].events);
     }).catch(function () {}).then(function () { loading = false; });
   }
 
-  $('agTell').addEventListener('submit', function (e) {
-    e.preventDefault(); var q = $('agTellIn').value.trim();
-    if (q && window.HmShell.ask(q, undefined, { automation: shownId })) $('agTellIn').value = '';
-  });
-  window.HmToday = { show: function () { $('lcPageTitle').textContent = 'Agent'; load(); } };
+  window.HmToday = { show: function () { title(); load(); } };
   window.addEventListener('hm:asked', function () { if (active()) load(); });
   setInterval(function () { if (!document.hidden && active()) load(); }, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && active() && Date.now() - lastLoad > 30000) load(); });
@@ -8717,7 +8714,7 @@ window.KnowledgeUI = KnowledgeUI;
       'Email Connection': 'The inbox your Agent reads and answers from.',
       'WhatsApp': 'The WhatsApp number your Agent answers on.',
       'Google Calendar': 'Where your Agent books appointments.',
-      'Business Settings': 'What your Agent knows about your business.',
+      'Configurations': 'What your Agent knows about your business.',
       'Review': 'Drafts waiting for your approval and chats your Agent flagged for you.',
       'Inbox': 'Read and reply to your customers\u2019 chats.',
       'Leads': 'Every enquiry your Agent has picked up, and where it stands.',
@@ -9235,7 +9232,9 @@ function t(t,i,e){return Math.max(t,Math.min(i,e))}var i=class{isRunning=!1;valu
     }).join('');
     const addBranchBtn = canManageBranches
       ? `<button class="lc-btn lc-btn-ghost lc-btn-sm" style="margin-top:10px" onclick="window.WorkflowsUI._addBranch('${pathStr}')">${I.plus} Add branch</button>` : '';
-    return `<div class="wf-fork-label">Branches</div><div class="wf-branch-row">${cols}</div>${addBranchBtn}`;
+    // One curve per branch: leaves the step vertically, bends outwards and ends vertical, so the lines finish parallel.
+    const curves = branches.map((b, bi) => { const x = (bi + 0.5) / branches.length * 100; return `<path d="M50 0 C50 36 ${x} 28 ${x} 64"/>`; }).join('');
+    return `<div class="wf-fork"><div class="wf-fork-in"><svg class="wf-curves" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">${curves}</svg><div class="wf-branch-row">${cols}</div></div></div>${addBranchBtn}`;
   }
 
   // ── Step tree mutations ────────────────────────────────────────

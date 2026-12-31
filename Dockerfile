@@ -26,4 +26,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 
 # The server creates the database schema (db/schema.sql) on first startup.
 # Run the same image as the background worker with:  node .build/src/worker.js  (and PROCESS_ROLE=web on the web side).
-CMD ["node", ".build/src/server.js"]
+CMD ["node", ".build/src/start.js"]

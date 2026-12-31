@@ -10569,3 +10569,175 @@ article,
 .nav-plus-badge{ background: #E8F0F2 !important; color: #0B252A !important; }
 .lc-banner{ background: #E8F0F2 !important; border-color: #D4E6EB !important; color: #2E5A61 !important; }
 .lc-banner-warn{ background: #F8EFE5 !important; border-color: #E7D3BF !important; color: #7A5C3E !important; }
+
+//@@file public/mock.css
+/* Mockup theme in landing colours. Loaded last. */
+html:root:root:root:root:root:root body.shell .frame.app{display:flex!important;flex-direction:column;background:linear-gradient(135deg,#f7f8fd,#e8edff)!important}
+html:root:root:root:root:root:root body.shell :is(.lc-btn-primary,.btn.dark,.ag-btn){background:#070a18!important;color:#fff!important;border-radius:99px!important}
+html:root:root:root:root:root:root body.shell :is(.lc-tab.active,.lc-tabs button.active){background:#0d33e0!important;color:#fff!important;border-radius:99px}
+html:root:root:root:root:root:root body.shell :is(.card,.lc-settings-section,.lc-stat-card,.perf-card,.perf-kpi,.wf-card,.wf-template,.rv-section,.sp-card,.lc-table-wrap,.wai-pane,.m-card){background:#ffffffd9!important;border:1px solid #e3e5ee!important;border-radius:24px!important}
+html:root:root:root:root:root:root body.shell .logo{display:flex;align-items:center;gap:8px;width:auto!important;padding:8px 16px;border:1px solid #c9cde0;border-radius:99px;font:600 17px 'Hanken Grotesk',sans-serif;color:#070a18;background:none!important}
+html:root:root:root:root:root:root body.shell .logo img{width:24px;height:24px}
+@media(min-width:901px){
+html:root:root:root:root:root:root body.shell .rail{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;width:auto!important;height:auto!important;position:static!important;padding:0 0 12px!important;background:none!important;box-shadow:none!important;border:0!important}
+html:root:root:root:root:root:root body.shell .rail .tabs{display:flex;margin:0 auto;padding:4px;background:#fff;border-radius:99px;overflow-x:auto;min-width:0}
+html:root:root:root:root:root:root body.shell .rail .tabs .nav{width:auto!important;height:36px!important;padding:0 12px!important;border:0;border-radius:99px!important;font-size:13px;white-space:nowrap;background:none;color:#070a18!important}
+html:root:root:root:root:root:root body.shell .rail .tabs .nav.active{background:#070a18!important;color:#fff!important}
+}
+@media(max-width:900px){html:root:root:root:root:root:root body.shell .rail .logo{display:none}html:root:root:root:root:root:root body.shell .rail .tabs{display:flex;overflow-x:auto;gap:8px}html:root:root:root:root:root:root body.shell .rail .tabs .nav{width:auto!important;flex:none;padding:0 12px;font-size:12px}}
+/* A distinct bento layout per page (desktop only) */
+@media(min-width:1101px){
+/* Enquiries: tall stat rail, charts across, table below */
+html:root:root:root:root:root:root body.shell #view-leads.active{display:grid!important;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}
+html:root:root:root:root:root:root body.shell #view-leads .lc-stats-bar{display:flex!important;flex-direction:column;gap:12px;grid-row:1/span 2;margin:0}
+html:root:root:root:root:root:root body.shell #view-leads .lc-stat-card:first-child{background:#070a18!important}html:root:root:root:root:root:root body.shell #view-leads .lc-stat-card:first-child *{color:#fff!important}
+html:root:root:root:root:root:root body.shell #view-leads :is(.lc-charts-row,.lc-leads-table){grid-column:2;margin:0}
+/* WhatsApp: connect hero, test panel beside */
+html:root:root:root:root:root:root body.shell #view-whatsapp.active{display:grid!important;grid-template-columns:3fr 2fr;gap:12px;align-items:start}
+html:root:root:root:root:root:root body.shell #view-whatsapp>#waLeadsSection{grid-column:1/-1}
+/* Email, calendar, Telegram: centred hero card */
+html:root:root:root:root:root:root body.shell :is(#view-email,#view-telegram,#view-calendar).active{display:flex!important;flex-direction:column;gap:12px;max-width:860px;margin:0 auto}
+/* Add lead: two-column form */
+html:root:root:root:root:root:root body.shell #view-ingest .lc-ingest-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:none}html:root:root:root:root:root:root body.shell #view-ingest .lc-ingest-form>:is(.lc-form-title,:last-child,:nth-last-child(2)){grid-column:1/-1}
+/* Review: approvals and handovers side by side */
+html:root:root:root:root:root:root body.shell #view-humanreview.active{display:grid!important;grid-template-columns:1fr 1fr;gap:12px;align-items:start}html:root:root:root:root:root:root body.shell #view-humanreview>.lc-consent-header{grid-column:1/-1}html:root:root:root:root:root:root body.shell #view-humanreview>.rv-section:last-of-type{background:#070a18!important}html:root:root:root:root:root:root body.shell #view-humanreview>.rv-section:last-of-type .rv-head *{color:#fff!important}
+/* Account: identity column plus tiles */
+html:root:root:root:root:root:root body.shell #view-account.active{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;grid-auto-flow:row dense}html:root:root:root:root:root:root body.shell #view-account>*{margin:0!important}
+html:root:root:root:root:root:root body.shell #view-account>#acctProfileCard{grid-row:span 2;text-align:center}html:root:root:root:root:root:root body.shell #view-account>#acctPasswordCard{grid-column:span 2}
+/* Analytics: first figure is the dark hero */
+html:root:root:root:root:root:root body.shell #view-performance .perf-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html:root:root:root:root:root:root body.shell #view-performance .perf-stat:first-child{grid-column:span 2;grid-row:span 2;background:#070a18!important}html:root:root:root:root:root:root body.shell #view-performance .perf-stat:first-child *{color:#fff!important}
+/* Campaigns: featured first workflow */
+html:root:root:root:root:root:root body.shell #view-workflows .wf-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}html:root:root:root:root:root:root body.shell #view-workflows .wf-grid>.wf-card:first-child{grid-column:span 2}
+/* Inbox: two floating panes */
+html:root:root:root:root:root:root body.shell #view-inbox .wai{gap:12px;background:none;border:0}
+}
+
+/* Minimal automation builder */
+html:root body.shell #view-workflows .wf-canvas{background:#fff!important;border:1px solid #e3e5ee!important;border-radius:24px!important}
+html:root body.shell #view-workflows .wf-canvas>.wf-fork{width:100%;max-width:none;overflow-x:auto}
+html:root body.shell #view-workflows .wf-fork-in{width:max-content;min-width:100%}
+html:root body.shell #view-workflows .wf-curves{display:block;width:100%;height:64px;fill:none;stroke:#c3c7da;stroke-width:1.5px}html:root body.shell #view-workflows .wf-curves path{vector-effect:non-scaling-stroke}
+html:root body.shell #view-workflows .wf-branch-row{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:0!important;margin:0!important}
+html:root body.shell #view-workflows .wf-branch-col{display:flex;flex-direction:column;align-items:center;min-width:260px!important;padding:0 12px!important;border:0!important}
+html:root body.shell #view-workflows .wf-branch-col>.wf-step-chain{width:100%;align-items:center}html:root body.shell #view-workflows .wf-step-chain>.wf-step{width:100%}
+html:root body.shell #view-workflows .wf-branch-header{display:flex;justify-content:center;align-items:center;gap:4px;margin:0!important}
+html:root body.shell #view-workflows .wf-branch-label-input{width:110px;text-align:center;font-size:12px;border:0!important;background:none!important;color:#6a6e7d!important}
+html:root body.shell #view-workflows .wf-step{background:#fff!important;border:1px solid #e3e5ee!important;border-radius:16px!important;box-shadow:none!important}
+html:root body.shell #view-workflows .wf-step-icon{background:#f0f2ff!important;color:#0d33e0!important;border:0!important}
+html:root body.shell #view-workflows .wf-connector{height:40px!important;background:linear-gradient(#c3c7da,#c3c7da) center/1.5px 100% no-repeat!important}
+html:root body.shell #view-workflows .wf-add-btn{width:22px!important;height:22px!important;border-radius:50%!important;border:1px solid #c3c7da!important;color:#6a6e7d!important}
+html:root body.shell #view-workflows .wf-add-btn:hover{background:#0d33e0!important;border-color:#0d33e0!important;color:#fff!important}
+html:root body.shell #view-workflows .wf-end-marker{background:none!important;color:#8a8ea0!important;font-size:12px;font-weight:500;padding:4px!important}
+
+/* Fixes found in screenshots */
+html:root:root:root:root:root:root:root:root body.shell .top h1#lcPageTitle{display:block!important;font-size:40px}
+html:root:root:root:root:root:root:root:root body.shell .rail{flex-wrap:nowrap!important}html:root:root:root:root:root:root:root:root body.shell .rail>:is(.me,.out){position:static!important;margin:0!important;flex:none}html:root:root:root:root:root:root:root:root body.shell .rail .tabs{align-items:center;flex:0 1 auto}
+html:root:root:root:root:root:root:root:root body.shell #view-leads .lc-stat-card.lc-stat-card:first-child{background:#070a18!important}html:root:root:root:root:root:root:root:root body.shell #view-leads .lc-stat-card:first-child *{color:#fff!important}
+html:root:root:root:root:root:root:root:root body.shell #view-workflows .wf-canvas.wf-canvas{background:#fff!important;background-image:none!important}
+html body.shell:not(#a):not(#b):not(#c) #view-leads .lc-stat-card:first-child{background:#070a18!important}
+html body.shell:not(#a):not(#b):not(#c) #view-workflows .wf-canvas{background:#fff!important}
+html body.shell:not(#a):not(#b):not(#c) .m-dark h3{color:#fff!important}
+html body.shell:not(#a):not(#b):not(#c) .top{margin-bottom:16px!important;position:relative}
+
+/* Dashboard, built to the mockup's 1152x864 proportions */
+@media(min-width:901px){
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) {background:#a9adbd!important;min-height:100vh;overflow:auto}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .frame.app{zoom:var(--fit,1);width:1022px!important;max-width:none!important;height:720px!important;min-height:0!important;margin:calc((100vh / var(--fit,1) - 720px)/2) auto!important;padding:17px!important;border-radius:34px!important;overflow:hidden;background:linear-gradient(135deg,#f6f7fc 55%,#e1e7ff)!important}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .top{position:absolute!important;top:60px;right:17px;width:420px;z-index:20;opacity:0;pointer-events:none;margin:0!important;display:flex;justify-content:flex-end}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .top:focus-within,html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .top:has(#answer:not([hidden])){opacity:1;pointer-events:auto}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .top :is(h1,.date,.crumb,.bell,.top-actions){display:none!important}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) :is(.lc-content,.lc-main){padding:0!important;margin:0!important;overflow:visible!important;height:auto!important}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .rail{padding:0 0 14px!important;height:53px!important;gap:8px}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .rail .tabs .nav{height:30px!important;font-size:10px!important;padding:0 11px!important;display:flex;align-items:center;gap:5px}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .rail .logo{width:145px!important;height:39px;justify-content:center}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .rail .out{display:none}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .rail .me{width:33px;height:33px}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .d-bell{display:grid}
+}
+html body.shell:not(#a):not(#b):not(#c) .d-bell{display:none;place-items:center;width:33px;height:33px;border-radius:50%;background:#fff;flex:none}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .d-bell{display:grid}
+html body.shell:not(#a):not(#b):not(#c) .d{display:flex;flex-direction:column;gap:22px;color:#070a18}html body.shell:not(#a):not(#b):not(#c) .d :is(h1,h2,p){margin:0;color:#070a18}html body.shell:not(#a):not(#b):not(#c) .d a{text-decoration:none;color:#070a18}
+html body.shell:not(#a):not(#b):not(#c) .d h1{font-size:35px;font-weight:500;line-height:1.1}html body.shell:not(#a):not(#b):not(#c) .d h2{font-size:17px!important;font-weight:500!important}html body.shell:not(#a):not(#b):not(#c) .d p{font-size:11px;color:#6a6e7d}
+html body.shell:not(#a):not(#b):not(#c) .d-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+html body.shell:not(#a):not(#b):not(#c) .d-stats{display:flex;gap:11px;margin-top:18px;font-size:11px}html body.shell:not(#a):not(#b):not(#c) .d-stats>div{display:flex;flex-direction:column;gap:9px}
+html body.shell:not(#a):not(#b):not(#c) .d-stats b{display:flex;align-items:center;height:29px;padding:0 10px;border-radius:99px;font-size:11px;font-weight:500;white-space:nowrap}
+html body.shell:not(#a):not(#b):not(#c) .d .ink{background:#070a18;color:#fff}html body.shell:not(#a):not(#b):not(#c) .d .alt{background:#5c80ff;color:#fff}html body.shell:not(#a):not(#b):not(#c) .d .blue{background:#0d33e0;color:#fff}html body.shell:not(#a):not(#b):not(#c) .d .line{border:1px solid #8a8ea0;width:max-content}
+html body.shell:not(#a):not(#b):not(#c) .d-rate{width:270px;margin-right:6px}html body.shell:not(#a):not(#b):not(#c) .d-track{border-radius:99px;background:repeating-linear-gradient(120deg,#fff 0 4px,#c9cde0 4px 6px)}html body.shell:not(#a):not(#b):not(#c) .d-track b{background:#0d33e0;color:#fff}
+html body.shell:not(#a):not(#b):not(#c) .d-big{display:flex;gap:30px}html body.shell:not(#a):not(#b):not(#c) .d-big div{display:flex;flex-direction:column}html body.shell:not(#a):not(#b):not(#c) .d-big b{font-size:35px;font-weight:300;line-height:1}html body.shell:not(#a):not(#b):not(#c) .d-big span{font-size:10px;color:#6a6e7d}
+html body.shell:not(#a):not(#b):not(#c) .d-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:238px 229px;gap:5px}
+html body.shell:not(#a):not(#b):not(#c) .d-card{background:#ffffffc4;border:1px solid #fff;border-radius:22px;padding:16px;min-width:0;overflow:hidden}
+html body.shell:not(#a):not(#b):not(#c) .d-h{display:flex;justify-content:space-between;align-items:center;gap:6px}html body.shell:not(#a):not(#b):not(#c) .d-o{display:grid;place-items:center;width:34px;height:34px;border:1px solid #d5d8e6;border-radius:50%}
+html body.shell:not(#a):not(#b):not(#c) .d-btn{display:inline-block;padding:4px 10px;border:1px solid #c9cde0;border-radius:99px;background:#fff;color:#070a18;font:400 10px 'Hanken Grotesk',sans-serif;cursor:pointer;white-space:nowrap}
+html body.shell:not(#a):not(#b):not(#c) .d-agent{text-align:center}html body.shell:not(#a):not(#b):not(#c) .d-bot{width:130px;height:112px;display:block;margin:0 auto 8px}html body.shell:not(#a):not(#b):not(#c) .d-agent p{margin:2px 0 10px}
+html body.shell:not(#a):not(#b):not(#c) .d-time{display:flex;gap:12px;align-items:center}html body.shell:not(#a):not(#b):not(#c) .d-time strong{font-size:28px;font-weight:400;white-space:nowrap}
+html body.shell:not(#a):not(#b):not(#c) .d-bars{display:flex;justify-content:space-between;align-items:flex-end;height:118px;margin-top:6px;font-size:10px;color:#6a6e7d}html body.shell:not(#a):not(#b):not(#c) .d-bars div{display:flex;flex-direction:column;align-items:center;gap:10px}
+html body.shell:not(#a):not(#b):not(#c) .d-bars i{width:13px;border-radius:99px;background:#070a18}html body.shell:not(#a):not(#b):not(#c) .d-bars i.a{background:#0d33e0}html body.shell:not(#a):not(#b):not(#c) .d-bars i.b{background:#5c80ff}
+html body.shell:not(#a):not(#b):not(#c) .d-ring{width:124px;height:124px;margin:10px auto 14px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(#fff 62%,#0000 63%),conic-gradient(#0d33e0 calc(var(--p,0)*1%),#8fa2ff 0)}html body.shell:not(#a):not(#b):not(#c) .d-ring b{display:block;font-size:27px;font-weight:400}html body.shell:not(#a):not(#b):not(#c) .d-ring span{font-size:9px;color:#6a6e7d}
+html body.shell:not(#a):not(#b):not(#c) .d-btns{display:flex;justify-content:center;gap:6px}
+html body.shell:not(#a):not(#b):not(#c) .d-act{grid-column:4;grid-row:1/span 2;display:flex;flex-direction:column}html body.shell:not(#a):not(#b):not(#c) .d-chip{border:1px solid #c9cde0;border-radius:99px;padding:2px 9px;font-size:10px;white-space:nowrap}
+html body.shell:not(#a):not(#b):not(#c) .d-split{display:flex;margin-top:20px}html body.shell:not(#a):not(#b):not(#c) .d-split div{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:10px}html body.shell:not(#a):not(#b):not(#c) .d-split b{height:35px;line-height:35px;padding:0 8px;border-radius:11px;font-weight:400;overflow:hidden}
+html body.shell:not(#a):not(#b):not(#c) .d-stack{height:14px;flex:none;margin:22px 18px 0;background:#c9cde0;border-radius:16px 16px 0 0}
+html body.shell:not(#a):not(#b):not(#c) .d-dark{flex:1;min-height:0;overflow:auto;margin:0 -8px -8px;padding:16px;border-radius:22px;background:#070a18;color:#fff}
+html body.shell:not(#a):not(#b):not(#c) .d-dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}html body.shell:not(#a):not(#b):not(#c) .d-dh span{display:block;font-size:10px;color:#b5b8c4}html body.shell:not(#a):not(#b):not(#c) .d-dh b{font-size:13px;font-weight:500;color:#fff}html body.shell:not(#a):not(#b):not(#c) .d-dh em{font-style:normal;font-size:27px}
+html body.shell:not(#a):not(#b):not(#c) .d-dark a{display:flex;align-items:center;gap:10px;padding:6px 0;color:#fff}html body.shell:not(#a):not(#b):not(#c) .d-dark a i{flex:none;display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#1a2150;font-style:normal}
+html body.shell:not(#a):not(#b):not(#c) .d-dark a div{flex:1;min-width:0}html body.shell:not(#a):not(#b):not(#c) .d-dark a b{display:block;font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body.shell:not(#a):not(#b):not(#c) .d-dark a span,html body.shell:not(#a):not(#b):not(#c) .d-dark p{font-size:9px;color:#8fa2ff}html body.shell:not(#a):not(#b):not(#c) .d-dark a em{font-style:normal;color:#8fa2ff}
+html body.shell:not(#a):not(#b):not(#c) .d-links{padding:6px 16px}html body.shell:not(#a):not(#b):not(#c) .d-row{display:flex;justify-content:space-between;align-items:center;height:53px;border-bottom:1px solid #e3e5ee}html body.shell:not(#a):not(#b):not(#c) .d-row:last-of-type{border:0}html body.shell:not(#a):not(#b):not(#c) .d-row b{display:block;font-size:12px;font-weight:500}html body.shell:not(#a):not(#b):not(#c) .d-row span{display:block;font-size:10px;color:#6a6e7d}html body.shell:not(#a):not(#b):not(#c) .d-row i{font-style:normal}
+html body.shell:not(#a):not(#b):not(#c) .d-cal{grid-column:2/span 2;padding:14px 16px}
+html body.shell:not(#a):not(#b):not(#c) .d-week{position:relative;display:grid;grid-template-columns:repeat(6,1fr);margin-top:8px;padding-left:56px;height:166px}
+html body.shell:not(#a):not(#b):not(#c) .d-week>div{position:relative;text-align:center;font-size:11px;color:#8a8ea0;background:linear-gradient(#d5d8e6 50%,#0000 0) 0 40px/1px 8px repeat-y}
+html body.shell:not(#a):not(#b):not(#c) .d-week>div>span,html body.shell:not(#a):not(#b):not(#c) .d-week>div>b{display:block;font-weight:400}html body.shell:not(#a):not(#b):not(#c) .d-week .today{color:#070a18}
+html body.shell:not(#a):not(#b):not(#c) .d-hr{position:absolute;left:0;font-size:10px}
+html body.shell:not(#a):not(#b):not(#c) .d-week a{position:absolute;z-index:1;width:190px;text-align:left;padding:6px 10px;border-radius:12px;background:#070a18;color:#fff}html body.shell:not(#a):not(#b):not(#c) .d-week a.lt{background:#fff;color:#070a18}html body.shell:not(#a):not(#b):not(#c) .d-week a b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body.shell:not(#a):not(#b):not(#c) .d-week a small{font-size:9px;opacity:.7}
+@media(max-width:900px){html body.shell:not(#a):not(#b):not(#c) .d-grid{grid-template-columns:1fr;grid-template-rows:none}html body.shell:not(#a):not(#b):not(#c) .d-act,html body.shell:not(#a):not(#b):not(#c) .d-cal{grid-column:auto;grid-row:auto}html body.shell:not(#a):not(#b):not(#c) .d-stats{flex-wrap:wrap}}
+/* Settings tabs no longer ride up over the page title */
+html body.shell:not(#a):not(#b):not(#c) .lc-tabs{margin-top:0!important}
+@media(min-width:901px){html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .rail{margin:0!important;align-items:flex-start!important}
+html body.shell:has(#view-home.active):not(#a):not(#b):not(#c) .rail .tabs .nav{flex-direction:row!important;width:auto!important}}
+html body.shell:not(#a):not(#b):not(#c) button.d-btn.d-btn{border:1px solid #c9cde0!important;background:#fff!important;padding:4px 10px!important;min-height:0!important}
+html body.shell:not(#a):not(#b):not(#c) .d-week a b,html body.shell:not(#a):not(#b):not(#c) .d-week a small{color:inherit!important}
+html body.shell:not(#a):not(#b):not(#c):not(#d) .rail .tabs .nav.nav{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center;gap:5px}
+html body.shell:not(#a):not(#b):not(#c):not(#d) .rail .tabs .nav.nav svg{position:static!important;margin:0!important;flex:none}
+html body.shell:not(#a):not(#b):not(#c):not(#d) :is(.lc-tabs[data-group="settings"],.set-nav){display:none!important}
+html body.shell:not(#a):not(#b):not(#c):not(#d) #view-settings.active{display:block!important}
+html body.shell:not(#a):not(#b):not(#c):not(#d) #view-account>#acctLinks{grid-column:1/-1}
+@media(min-width:1101px){html body.shell:not(#a):not(#b):not(#c):not(#d) .rail .tabs{overflow:visible}}
+/* no side marker on the selected nav item */
+html body.shell:not(#a):not(#b):not(#c):not(#d) .rail .tabs .nav.nav::before,html body.shell:not(#a):not(#b):not(#c):not(#d) .rail .tabs .nav.nav::after{content:none!important;display:none!important}
+/* logo, nav pill, bell and avatar share one centre line */
+@media(min-width:901px){html body.shell:not(#a):not(#b):not(#c):not(#d) .rail{align-items:center!important}
+html body.shell:not(#a):not(#b):not(#c):not(#d) .rail>*{align-self:center!important;margin-top:0!important;margin-bottom:0!important;position:static!important;top:auto!important}
+html body.shell:not(#a):not(#b):not(#c):not(#d) .rail>.logo{height:40px!important}
+html body.shell:not(#a):not(#b):not(#c):not(#d) .rail .tabs{box-sizing:border-box;height:40px;align-items:center;padding:0 4px!important}
+html body.shell:not(#a):not(#b):not(#c):not(#d) .rail .tabs .nav.nav{height:32px!important;min-height:0!important;margin:0!important}}
+
+//@@file public/theme-auth.css
+
+/* Dashboard theme for sign in, sign up and admin */
+html body:not(#a):not(#b):not(#c){background:linear-gradient(135deg,#f6f7fc 55%,#e1e7ff)!important;color:#070a18;min-height:100vh}
+html body:not(#a):not(#b):not(#c) :is(.auth-card,.admin-login-card,.admin-card,.stat-card,.modal-box){background:#ffffffd9!important;border:1px solid #fff!important;border-radius:24px!important;box-shadow:0 10px 30px -22px #070a1855!important}
+html body:not(#a):not(#b):not(#c) :is(input:not([type=checkbox]),select){border:1px solid #e3e5ee!important;border-radius:14px!important;background:#fff!important}
+html body:not(#a):not(#b):not(#c):not(#d) :is(.btn-submit,.btn-primary,.modal-btn){background:#070a18!important;color:#fff!important;border:0!important;border-radius:99px!important}
+html body:not(#a):not(#b):not(#c) .modal-btn.danger{background:#b42318!important}
+html body:not(#a):not(#b):not(#c) :is(.btn-google,.tbl-btn,.auth-card a[href*="google"]){border:1px solid #c9cde0!important;border-radius:99px!important}
+@media(min-width:901px){
+html body:not(#a):not(#b):not(#c) .auth-shell{min-height:calc(100vh - 48px);margin:24px;padding:12px;gap:12px;border-radius:34px;background:#ffffff80;border:1px solid #fff}
+html body:not(#a):not(#b):not(#c) .auth-aside{background:#070a18!important;border:0!important;border-radius:24px}
+html body:not(#a):not(#b):not(#c) .auth-aside :is(a,span,p,h1,h2,h3,div:not(.bubble)){color:#fff!important}
+html body:not(#a):not(#b):not(#c) .auth-aside .aside-chat{background:#ffffff12!important;border-color:#ffffff30!important;border-radius:22px}
+html body:not(#a):not(#b):not(#c) .bubble.them{background:#fff!important;color:#070a18!important}html body:not(#a):not(#b):not(#c) .bubble.us{background:#0d33e0!important;color:#fff!important}
+html body:not(#a):not(#b):not(#c) .auth-aside img{background:#fff;border-radius:50%}
+html body:not(#a):not(#b):not(#c) .auth-main{background:none!important;border:0!important}
+html body:not(#a):not(#b):not(#c) .auth-card{padding:28px 32px!important}
+/* admin: the sidebar becomes the same top pill nav as the dashboard */
+html body:not(#a):not(#b):not(#c) .admin-layout .admin-sidebar{position:static;transform:none;width:auto!important;height:auto!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:4px;padding:20px 24px!important;background:none!important;border:0!important}
+html body:not(#a):not(#b):not(#c) .admin-layout{flex-direction:column!important}
+html body:not(#a):not(#b):not(#c) .admin-brand{display:flex;align-items:center;gap:10px;margin:0 auto 0 0!important;padding:0!important;border:0!important}
+html body:not(#a):not(#b):not(#c) .admin-brand .logo{padding:8px 16px;border:1px solid #c9cde0;border-radius:99px;font:600 17px 'Hanken Grotesk',sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+html body:not(#a):not(#b):not(#c) .admin-nav-item{width:auto!important;margin:0!important;padding:8px 14px!important;border:0!important;border-radius:99px!important;background:#fff!important;color:#070a18!important}
+html body:not(#a):not(#b):not(#c) .admin-nav-item::before,html body:not(#a):not(#b):not(#c) .admin-nav-item::after{content:none!important}
+html body:not(#a):not(#b):not(#c) .admin-nav-item.active{background:#070a18!important;color:#fff!important}
+html body:not(#a):not(#b):not(#c) .admin-logout{width:auto!important;margin:0 0 0 auto!important;border:0!important}
+html body:not(#a):not(#b):not(#c) .admin-main{margin:0!important;width:100%;max-width:1200px;align-self:center;padding:8px 24px 32px!important}
+html body:not(#a):not(#b):not(#c) .stats-grid .stat-card:first-child{background:#070a18!important}html body:not(#a):not(#b):not(#c) .stats-grid .stat-card:first-child *{color:#fff!important}
+}

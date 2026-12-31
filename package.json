@@ -4,7 +4,7 @@
   "description": "AI agent for business enquiries and bookings",
   "main": ".build/src/server.js",
   "scripts": {
-    "start": "node build.js && node .build/src/server.js",
+    "start": "node build.js && node .build/src/start.js",
     "dev": "node build.js && nodemon .build/src/server.js",
     "start:worker": "node build.js && node .build/src/worker.js",
     "backup": "node build.js && node .build/scripts/backup.js",

@@ -6786,7 +6786,7 @@ const BACKGROUND_INTERVAL_MS = 60_000;
 const MAX_MESSAGES_PER_POLL = 20;
 const SHARDS = Math.max(1, parseInt(process.env.INBOX_SHARDS, 10) || 1);
 let _nextShard = Math.floor(Math.random() * SHARDS);
-const CONCURRENCY = parseInt(process.env.EMAIL_POLL_CONCURRENCY, 10) || 5;
+const CONCURRENCY = parseInt(process.env.EMAIL_POLL_CONCURRENCY, 10) || require('../../lib/capacity').pollConcurrency();
 const MAX_ATTEMPTS = 3;
 const BACKOFF_STEPS_MS = [30_000, 60_000, 120_000, 300_000];
 

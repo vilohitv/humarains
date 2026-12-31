@@ -1922,6 +1922,7 @@ adminRouter.use('/support', createSupportAdminRouter(db));
 app.use('/api/support', requireAuth, (req, res, next) => (req.method === 'GET' ? next() : verifyCsrfToken(req, res, next)), createSupportRouter(db));
 
 app.use('/api/admin', adminRouter);
+app.get(['/admin', '/admin/'], (req, res) => res.redirect('/admin.html'));
 
 // ── Onboard requests (demo bookings + support messages) ────────
 // Public POST — no auth — called by the floating widget

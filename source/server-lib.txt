@@ -1323,3 +1323,50 @@ function redactSecrets(value, depth = 0) {
 }
 
 module.exports = { redactSecrets };
+
+//@@file src/lib/capacity.js
+// Sizes the app from the container's real limits, so a bigger plan is used without any settings.
+const fs = require('fs'), os = require('os');
+const read = f => { try { return fs.readFileSync(f, 'utf8').trim(); } catch (_) { return ''; } };
+function memoryMB() {
+  const v = Number(read('/sys/fs/cgroup/memory.max') || read('/sys/fs/cgroup/memory/memory.limit_in_bytes'));
+  return Math.floor((v > 0 && v < os.totalmem() ? v : os.totalmem()) / 1048576);
+}
+function cpus() {
+  let [quota, period] = read('/sys/fs/cgroup/cpu.max').split(' ').map(Number);
+  if (!quota) { quota = Number(read('/sys/fs/cgroup/cpu/cpu.cfs_quota_us')); period = Number(read('/sys/fs/cgroup/cpu/cpu.cfs_period_us')); }
+  return quota > 0 && period > 0 ? Math.max(1, Math.floor(quota / period)) : os.availableParallelism();
+}
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(n)));
+module.exports = {
+  memoryMB, cpus,
+  pollConcurrency: () => clamp(memoryMB() / 16, 5, 700),
+  // Leaves memory for every process: one worker plus the web processes.
+  webProcesses: () => clamp(Math.min(cpus(), memoryMB() / 512 - 1), 1, 8),
+};
+
+//@@file src/start.js
+// One service: on a small plan everything runs in one process; on a bigger one, several web processes plus a worker.
+require('dotenv').config();
+const cluster = require('cluster'), path = require('path');
+const { fork } = require('child_process');
+const cap = require('./lib/capacity');
+const web = cap.webProcesses();
+if (!cluster.isPrimary || web < 2) require('./server');
+else {
+  console.log(`[Start] ${cap.cpus()} CPUs, ${cap.memoryMB()} MB: ${web} web processes and 1 worker.`);
+  let stopping = false;
+  const worker = () => fork(path.join(__dirname, 'worker.js'), { env: { ...process.env, PROCESS_ROLE: 'worker' } })
+    .on('exit', () => { if (!stopping) setTimeout(() => { job = worker(); }, 3000); });
+  let job = worker();
+  const serve = () => cluster.fork({ PROCESS_ROLE: 'web' });
+  for (let i = 0; i < web; i++) serve();
+  cluster.on('exit', () => { if (!stopping) setTimeout(serve, 3000); });
+  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => {
+    stopping = true;
+    job.kill(sig);
+    for (const w of Object.values(cluster.workers)) w.process.kill(sig);
+    setTimeout(() => process.exit(0), 10000).unref();
+  });
+  process.on('exit', () => job.kill());
+}

@@ -238,9 +238,23 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 .admin-table th, .admin-table td { padding: 12px 16px; font-size: 14px; }
 .form-label, .admin-table th { text-transform: none; letter-spacing: 0; color: var(--text2); font-size: 13px; }
 </style>
-<link rel="stylesheet" href="typography.css?v=20">
-<link rel="stylesheet" href="bento-pages.css?v=20">
-<link rel="stylesheet" href="/site.css?v=20">
+<style>
+:root { --bg:#f6f7f9; --surface:#fff; --surface2:#fff; --surface3:#f1f3f6; --border:#e6e8ee; --text:#151a23; --text2:#5b6472; --accent:#3b5bdb; }
+body { background:var(--bg); color:var(--text); font-family:'Hanken Grotesk',system-ui,sans-serif; }
+.sidebar, aside { background:#fff; border-right:1px solid var(--border); }
+[id^="nav-"] { border:0; border-radius:10px; margin:2px 12px; width:calc(100% - 24px); color:var(--text2); background:transparent; }
+[id^="nav-"]:hover { background:var(--surface3); color:var(--text); }
+[id^="nav-"].active { background:#eaeefc; color:var(--accent); font-weight:600; }
+.stat-card, .card, .table-wrap, .settings-card, #opsBox { background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:0 1px 3px rgba(20,24,31,.06); }
+.admin-header h1 { font-size:24px; font-weight:700; }
+.admin-table th { font-size:12px; color:var(--text2); background:#fafbfc; text-transform:none; letter-spacing:0; }
+.admin-table td, .admin-table th { padding:12px 16px; border-bottom:1px solid var(--border); }
+.admin-table tbody tr:hover { background:#f8f9fc; }
+input, select, textarea { background:#fff; color:var(--text); border:1px solid var(--border); border-radius:10px; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.tbl-btn { border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--text); padding:5px 12px; }
+#adminLoginBtn, #ticketSendBtn { background:var(--accent); color:#fff; border:0; border-radius:10px; }
+</style>
 </head>
 <body>
 
@@ -519,6 +533,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 </div>
 
 <script src="admin.js"></script>
+<link rel="stylesheet" href="/theme-auth.css?v=1">
 </body>
 </html>
 
@@ -865,10 +880,8 @@ html body.shell #view-home .chips .pill{box-shadow:0 0 0 1px var(--line)}
 
 <div class="frame app lc-root">
 
-  <aside class="rail lc-sidebar" id="lcSidebar" aria-label="Main navigation">
-    <a class="logo" href="console.html" aria-label="Humarains"><img src="logo.png" alt=""></a>
-    <button type="button" class="nav lc-nav-item active" data-view="home" data-also="leads inbox humanreview consent new pending closed ingest performance workflows" title="Agent" aria-label="Agent"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5"/></svg><span>Agent</span></button>
-    <button type="button" class="nav lc-nav-item" data-view="settings" data-also="calendar email whatsapp telegram integrations knowledge account support payment getting-started" title="Settings" aria-label="Settings"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.200"/><path d="M8 1.500v2M8 12.500v2M1.500 8h2M12.500 8h2M3.400 3.400l1.400 1.400M11.200 11.200l1.400 1.400M12.600 3.400l-1.400 1.400M4.800 11.200l-1.400 1.400"/></svg><span>Settings</span></button>
+  <aside class="rail lc-sidebar" id="lcSidebar" aria-label="Main navigation"><a class="logo" href="console.html"><img src="logo.png" alt=""><span>Humarains</span></a><div class="tabs"><button type="button" class="nav lc-nav-item active" data-view="home">Dashboard</button><button type="button" class="nav lc-nav-item" data-view="inbox">Inbox</button><button type="button" class="nav lc-nav-item" data-view="leads" data-also="humanreview consent new pending closed ingest">Enquiries</button><button type="button" class="nav lc-nav-item" data-view="whatsapp">WhatsApp</button><button type="button" class="nav" onclick="HmShell.focus()">AI Agent</button><button type="button" class="nav lc-nav-item" data-view="calendar">Calendar</button><button type="button" class="nav lc-nav-item" data-view="settings">Configurations</button><button type="button" class="nav lc-nav-item" data-view="workflows">Campaigns</button><button type="button" class="nav lc-nav-item" data-view="performance">Analytics</button><button type="button" class="nav lc-nav-item" data-view="account" data-also="email telegram integrations knowledge support payment getting-started"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.5"/><circle cx="8" cy="8" r="5.5" stroke-dasharray="2.5 1.8"/></svg> Settings</button></div>
+    <a class="d-bell" href="console.html?view=humanreview" aria-label="Notifications"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 11V7a4.5 4.5 0 0 1 9 0v4l1 1.5h-11zM6.5 14.500h3"/></svg></a>
     <button type="button" class="me" id="lcUserAvatar" onclick="showView('account')" aria-label="Account">?</button>
     <div hidden><span id="lcUserName">Loading</span><span id="lcUserPlan">&mdash;</span></div>
     <button type="button" class="out" id="lcLogoutBtn" title="Sign out" aria-label="Sign out"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6M10.5 5l3 3-3 3M13.5 8H6.5"/></svg></button>
@@ -935,22 +948,7 @@ html body.shell #view-home .chips .pill{box-shadow:0 0 0 1px var(--line)}
     </div>
 
     <!-- ALL LEADS -->
-    <div class="lc-view active" id="view-home"><div class="ag">
-      <section class="ag-hero"><p id="agLine" role="status">Checking on your enquiries…</p></section>
-      <section id="agNeeds" hidden><h2>Needs you</h2><div id="agNeedsList"></div></section>
-      <div class="ag-chs" aria-label="Connections"><a class="ag-ch" href="console.html?view=whatsapp"><b>WhatsApp</b><strong id="agSt-whatsapp">…</strong><span>Manage</span></a><a class="ag-ch" href="console.html?view=email"><b>Email</b><strong id="agSt-email">…</strong><span>Manage</span></a><a class="ag-ch" href="console.html?view=calendar"><b>Calendar</b><strong id="agSt-calendar">…</strong><span>Manage</span></a><a class="ag-ch" href="console.html?view=telegram"><b>Telegram</b><strong id="agSt-telegram">…</strong><span>Manage</span></a></div>
-      <div class="ag-cols">
-        <section class="ag-box ag-flowbox" aria-label="Running automations">
-          <div class="ag-chips" id="agChips"></div>
-          <div class="ag-flow" id="agFlow"></div>
-          <form class="ag-tell" id="agTell"><input id="agTellIn" placeholder="Further instructions?" aria-label="Tell your Agent what to do" maxlength="3000" autocomplete="off"><button class="ag-btn">Send</button></form>
-        </section>
-        <div class="ag-tables">
-          <section><div class="ag-head"><h2>Leads</h2><a href="console.html?view=leads">View all</a></div><div class="ag-table" id="agLeads"></div></section>
-          <section><div class="ag-head"><h2>Automations</h2><a href="console.html?view=workflows">View all</a></div><div class="ag-table" id="agAutos"></div></section>
-        </div>
-      </div>
-    </div></div>
+    <div class="lc-view active" id="view-home"><div class="d"><div class="d-top"><div><h1 id="dHi">Welcome back</h1><p id="agLine" role="status">Checking on your enquiries…</p><div class="d-stats"><div><span>AI Replies</span><b class="ink" id="dAuto">–</b></div><div><span>Quotes Sent</span><b class="alt" id="dQuote">–</b></div><div class="d-rate"><span>Booking Rate</span><div class="d-track"><b id="dRate">–</b></div></div><div><span>Held for Review</span><b class="line" id="dHeldN">–</b></div></div></div><div class="d-big" id="mBig"></div></div><div class="d-grid"><section class="d-card d-agent"><svg class="d-bot" viewBox="0 0 130 112" fill="none" stroke="#070a18" stroke-width="1.6" stroke-linecap="round"><circle cx="60" cy="60" r="50" fill="#dfe5ff" stroke="none"/><path d="M35 112c0-22 10-32 27-32s27 10 27 32" fill="#fff"/><path d="M87 92q18-4 14-24" /><circle cx="101" cy="63" r="6" fill="#fff"/><rect x="34" y="28" width="56" height="48" rx="22" fill="#fff"/><rect x="42" y="39" width="40" height="27" rx="13" fill="#070a18"/><path d="M50 52q4-6 8 0M66 52q4-6 8 0M56 60q6 4 12 0" stroke="#8fa2ff"/><path d="M34 44C36 10 88 10 90 44M62 20v-9"/><rect x="28" y="42" width="9" height="20" rx="4" fill="#0d33e0"/><rect x="87" y="42" width="9" height="20" rx="4" fill="#0d33e0"/><path d="M32 62q2 14 18 14"/><circle cx="62" cy="96" r="9" fill="#0d33e0" stroke="none"/><rect x="88" y="6" width="34" height="32" rx="6" fill="#fff"/><path d="M88 15h34M96 3v7M113 3v7M96 23h4M106 23h4M96 30h4"/><circle cx="118" cy="36" r="9" fill="#0d33e0" stroke="none"/><path d="M114 36l3 3 5-6" stroke="#fff"/></svg><h2>AI Booking Agent</h2><p>Your assistant is live on WhatsApp &amp; Email</p><a class="d-btn" href="console.html?view=inbox">View Live Conversations</a></section><section class="d-card "><div class="d-h"><h2>Response Time</h2><a class="d-o" href="console.html?view=performance">↗</a></div><div class="d-time"><strong id="mTime">–</strong><p>Avg AI response time</p></div><div class="d-bars" id="mBars"></div></section><section class="d-card d-conv"><div class="d-h"><h2>Conversion Speed</h2><a class="d-o" href="console.html?view=performance">↗</a></div><div class="d-ring" id="mRing"><div><b>–</b><span>Booking rate</span></div></div><div class="d-btns"><button type="button" class="d-btn" onclick="HmShell.focus()">Ask AI</button><a class="d-btn" href="console.html?view=humanreview">Review</a><a class="d-btn" href="console.html?view=workflows">Agent Logs</a></div></section><section class="d-card d-act"><div class="d-h"><h2>Action Required</h2><span class="d-chip" id="dChip">0 Held</span></div><div class="d-split" id="mSplit"></div><div class="d-stack"></div><div class="d-dark"><div class="d-dh"><div><span>Awaiting Your Review</span><b>Needs Human Review</b></div><em id="dCount">0</em></div><div id="mHeld"></div><div id="agNeeds" hidden><div id="agNeedsList"></div></div></div></section><section class="d-card d-links"><a class="d-row" href="console.html?view=whatsapp"><div><b>Channels</b><span id="agSt-whatsapp">…</span></div><i>⌄</i></a><a class="d-row" href="console.html?view=settings"><div><b>Quoting &amp; Price List</b><span id="mPrice">Active rates for services</span></div><i>⌄</i></a><a class="d-row" href="console.html?view=calendar"><div><b>Google Calendar Sync</b><span id="agSt-calendar">…</span></div><i>⌄</i></a><a class="d-row" href="console.html?view=workflows"><div><b>Follow-up Workflows</b><span id="mFlows">…</span></div><i>⌄</i></a><span hidden id="agSt-email"></span><span hidden id="agSt-telegram"></span></section><section class="d-card d-cal"><div class="d-h"><button type="button" class="d-btn" id="dPrev"></button><h2 id="dMonth"></h2><button type="button" class="d-btn" id="dNext"></button></div><div class="d-week" id="mWeek"></div></section></div></div></div>
 
     
     <div class="lc-view" id="view-leads">
@@ -1533,6 +1531,7 @@ html body.shell #view-home .chips .pill{box-shadow:0 0 0 1px var(--line)}
     <div class="lc-view acct-loading" id="view-account">
 
       <!-- Profile card ─────────────────────────────────────── -->
+      <div class="lc-settings-section" id="acctLinks"><div class="lc-settings-title">More</div><button type="button" class="lc-btn lc-btn-ghost lc-btn-sm" onclick="showView('knowledge')">Knowledge</button> <button type="button" class="lc-btn lc-btn-ghost lc-btn-sm" onclick="showView('email')">Channels</button> <button type="button" class="lc-btn lc-btn-ghost lc-btn-sm" onclick="showView('support')">Support</button> <button type="button" class="lc-btn lc-btn-ghost lc-btn-sm" onclick="showView('payment')">Plans</button> </div>
       <div class="lc-settings-section" id="acctProfileCard">
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
           <div id="acctAvatar" class="acct-wait" style="width:52px;height:52px;border-radius:50%;background:var(--brand);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:-1px">?</div>
@@ -1831,7 +1830,7 @@ html body.shell #view-home .chips .pill{box-shadow:0 0 0 1px var(--line)}
 <script src="autonomy-ui.js?v=1rs" defer></script>
 <script src="settings-nav.js?v=1rs" defer></script>
 <script src="support.js?v=1rs" defer></script>
-<script src="workflows.js?v=1782003953rs"></script>
+<script src="workflows.js?v=1782003953rsb"></script>
 <script src="performance.js?v=1782003953rs"></script>
 <script src="cookie-banner.js?v=1rs" defer></script>
 
@@ -2637,6 +2636,7 @@ window.applyNavGating = (function () {
 <link rel="stylesheet" href="night.css?v=13">
 <link rel="stylesheet" href="review.css?v=13">
 <link rel="stylesheet" href="studio.css?v=6">
+<link rel="stylesheet" href="mock.css?v=12">
 <script>void document.body.offsetHeight;document.documentElement.classList.add('themed')</script>
 </body>
 </html>
@@ -4424,7 +4424,7 @@ input:focus, textarea:focus, select:focus {
 <script src="leads.js?v=1782003958"></script>
 <script src="handover-ui.js?v=2" defer></script>
 <script src="autonomy-ui.js?v=1" defer></script>
-<script src="workflows.js?v=1782003953"></script>
+<script src="workflows.js?v=1782003953b"></script>
 <script src="performance.js?v=1782003953"></script>
 
 <!-- Mobile sidebar overlay -->
@@ -4600,6 +4600,7 @@ async function doResetPw(token,email){
 }
 document.querySelectorAll('.pw-toggle').forEach(function(b){b.addEventListener('click',function(){var i=document.getElementById(b.dataset.target),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-label',show?'Hide password':'Show password');});});
 </script>
+<link rel="stylesheet" href="/theme-auth.css?v=1">
 </body>
 </html>
 
@@ -5185,6 +5186,7 @@ document.addEventListener('keydown', e => {
 document.querySelectorAll('.pw-toggle').forEach(function(b){b.addEventListener('click',function(){var i=document.getElementById(b.dataset.target),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-label',show?'Hide password':'Show password');});});
 </script>
 
+<link rel="stylesheet" href="/theme-auth.css?v=1">
 </body>
 </html>
 
