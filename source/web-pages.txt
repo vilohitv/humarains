@@ -2635,7 +2635,7 @@ window.applyNavGating = (function () {
 <link rel="stylesheet" href="night.css?v=13">
 <link rel="stylesheet" href="review.css?v=13">
 <link rel="stylesheet" href="studio.css?v=6">
-<link rel="stylesheet" href="mock.css?v=17">
+<link rel="stylesheet" href="mock.css?v=20">
 <script>void document.body.offsetHeight;document.documentElement.classList.add('themed')</script>
 </body>
 </html>
