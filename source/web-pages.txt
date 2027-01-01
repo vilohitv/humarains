@@ -2996,7 +2996,7 @@ footer a { color: #5f6b7d !important; }
 <div class="title"><h1><span class="up" aria-label="ANSWER"><i aria-hidden="true" style="--i:0">A</i><i aria-hidden="true" style="--i:1">N</i><i aria-hidden="true" style="--i:2">S</i><i aria-hidden="true" style="--i:3">W</i><i aria-hidden="true" style="--i:4">E</i><i aria-hidden="true" style="--i:5">R</i></span><span class="sub"><b>EVERY</b> ENQUIRY YOU GET</span></h1><p>Humarains replies, quotes from your price list and books the job while you work.</p><a class="btn" href="signup.html">Start free →</a></div></div></div>
 <main>
 <section class="s light" id="problem"><p class="side"><b>01</b><span>The missed enquiry problem</span></p><div class="in"><div class="two"><div><h2 class="reveal">MISSED<br>ENQUIRIES ARE<br>LOST JOBS.</h2><p>You are on a ladder or under a sink when the message arrives. Humarains answers it from your own price list and offers a time.</p><a class="btn" href="signup.html">Start free →</a></div><div><div class="chart"><div class="bar" style="--h:18%"><strong data-n="100">100</strong><i></i><span>Starter</span></div><div class="bar" style="--h:42%"><strong data-n="500">500</strong><i></i><span>Growth</span></div><div class="bar" style="--h:100%"><strong data-n="2000">2000</strong><i></i><span>Pro</span></div></div><p class="small">AI replies included each month, by plan</p></div></div></div></section>
-<div class="stack"><p>Fits into the tools<br>you already use.</p><ul><li>Gmail</li><li data-whatsapp-feature>WhatsApp</li><li>Google Calendar</li><li>Telegram</li></ul></div>
+<div class="stack"><p>Fits into the tools<br>you already use.</p><ul class="tools"><li><img src="assets/gmail.svg" alt="" width="28" height="28">Gmail</li><li data-whatsapp-feature><img src="assets/whatsapp.svg" alt="" width="28" height="28">WhatsApp</li><li><img src="assets/google-calendar.svg" alt="" width="28" height="28">Google Calendar</li><li><img src="assets/telegram.svg" alt="" width="28" height="28">Telegram</li></ul></div>
 <section class="s light" id="plans-skills"><p class="side"><b>02</b><span>What each plan can do</span></p><div class="in"><div class="two"><div><h2 class="reveal">AN AGENT<br>THAT GROWS<br>WITH YOU.</h2><p>Pick a plan to see how much it takes off your plate, compared with Pro.</p><label>Select plan<select id="plan"><option value="35,30,0,0,0,0">Starter</option><option value="62,55,100,55,55,0" selected>Growth</option><option value="100,100,100,100,100,100">Pro</option></select></label></div><svg class="radar" viewBox="-170 -140 340 280" role="img" aria-label="Plan capability chart"><g id="web"></g><polygon id="shape"/></svg></div></div></section>
 <section class="s dark"><p class="side"><b>03</b><span>One inbox, your rules</span></p><div class="in"><div class="two"><div><h2 class="reveal">ONE AGENT.<br>YOU KEEP THE<br>FINAL SAY.</h2><p>It does the routine. Complaints and unusual jobs wait in Review, and you can pause any chat.</p><a class="btn" href="signup.html">Start free →</a><a class="btn line" href="#pricing">See pricing →</a></div><div class="chat"><p><b>Luca</b>How much to service a gas water heater?</p><p class="me"><b>Humarains</b>Hi Luca, a full service is $890 including parts.</p><p><b>Luca</b>Friday works.</p><p class="me"><b>Humarains</b>Booked for Friday, 10:00 am.</p><small>Example with illustrative details</small></div></div></div></section>
 <section class="s light" id="pricing"><p class="side"><b>04</b><span>Pricing</span></p><div class="in"><div class="phead"><h2 class="reveal">SIMPLE PRICING<br>AND PLANS</h2><div class="bill-wrap"><div class="bill-toggle" role="group" aria-label="Billing period" data-mode="monthly"><span class="bill-thumb" aria-hidden="true"></span><button type="button" data-bill="monthly" aria-pressed="true">Monthly</button><button type="button" data-bill="annual" aria-pressed="false">Yearly<small>2 months free</small></button></div></div><div class="plans">
@@ -5079,17 +5079,14 @@ html:root:root:root body .auth-main{display:flex;flex-direction:column;justify-c
 html:root:root:root body .auth-back{position:absolute!important;top:16px;left:20px;margin:0!important}
 }
 html:root:root:root body .auth-card{padding:20px 28px!important;margin:0!important}
-html:root:root:root body .auth-title{font-size:26px!important;margin:0 0 4px!important}
-html:root:root:root body .auth-sub{font-size:13px!important;line-height:1.4!important;margin:0 0 10px!important}
-html:root:root:root body .field{margin:0 0 8px!important}
-html:root:root:root body .field label{margin:0 0 3px!important}
-html:root:root:root body .field input{height:40px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}
-html:root:root:root body .pw-hint{font-size:11px!important;margin:3px 0 0!important}
-html:root:root:root body :is(.btn-submit,.btn-google){height:40px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;box-sizing:border-box}
-html:root:root:root body .divider{margin:7px 0!important}
-html:root:root:root body :is(.auth-footer,.terms-note){margin:8px 0 0!important;font-size:12px!important;line-height:1.35!important}
-@media(max-height:760px){html:root:root:root body .aside-chat{display:none!important}}
-@media(max-height:620px) and (min-width:900px){html:root:root:root body .auth-sub{display:none}}
+html:root:root:root body .auth-title{font-size:26px!important;margin:0 0 20px!important}
+html:root:root:root body .field{margin:0 0 14px!important}
+html:root:root:root body .field label{margin:0 0 6px!important}
+html:root:root:root body .field input{height:44px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}
+html:root:root:root body :is(.btn-submit,.btn-google){height:44px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;box-sizing:border-box}
+html:root:root:root body .divider{margin:14px 0!important}
+html:root:root:root body :is(.auth-footer,.terms-note){margin:14px 0 0!important;font-size:12px!important;line-height:1.35!important}
+@media(max-height:600px){html:root:root:root body .aside-chat{display:none!important}}
 @media(max-width:899px){
 html:root:root:root body,html:root:root:root body .auth-shell,html:root:root:root body .auth-main{min-height:0!important}
 html:root:root:root body .auth-shell{margin-top:0!important;margin-bottom:0!important}
@@ -5097,7 +5094,6 @@ html:root:root:root body .auth-main{padding-top:8px!important;padding-bottom:8px
 html:root:root:root body .auth-back{display:none!important}
 html:root:root:root body .auth-logo-mobile{margin:0 0 8px!important}
 html:root:root:root body .auth-card{padding:16px 18px!important}
-html:root:root:root body .auth-sub{display:none}
 }
 </style>
 </head>
@@ -5108,14 +5104,12 @@ html:root:root:root body .auth-sub{display:none}
     <a href="index.html" class="auth-logo" tabindex="-1"><img src="logo.png" alt=""> Humarains</a>
     <div class="aside-body">
       <h2>Every enquiry answered in seconds.</h2>
-      <p>Humarains replies by email and WhatsApp, quotes from your own prices and books the job into your calendar.</p>
       <div class="aside-chat">
         <div class="aside-who">Luca, on WhatsApp</div>
         <div class="bubble them">How much to service a gas water heater? Ours is about 9 years old.</div>
         <div class="bubble us">Hi Luca, a full service is $890 including parts. I have Friday at 10:00 am or Monday at 8:00 am.</div>
       </div>
     </div>
-    <div class="aside-foot">The free plan includes 10 AI replies a month. No card needed.</div>
   </aside>
   <main class="auth-main">
     <a href="index.html" class="auth-back"><svg viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
@@ -5127,14 +5121,12 @@ html:root:root:root body .auth-sub{display:none}
   <!-- ── STEP 1: Credentials ── -->
   <div class="step-panel active" id="panel-1">
     <div class="auth-title">Create your account</div>
-    <div class="auth-sub" id="signupSub">Free to start, no card needed. Next you connect your email or WhatsApp so your Agent can start answering enquiries.</div>
 
     <div class="field"><label for="signupName">Full name</label><input type="text" id="signupName" placeholder="Alex Chen" autocomplete="name"></div>
     <div class="field"><label for="signupEmail">Work email</label><input type="email" id="signupEmail" placeholder="you@company.com" autocomplete="email"></div>
     <div class="field">
       <label for="signupPw">Password</label>
       <div class="pw-wrap"><input type="password" id="signupPw" placeholder="10 or more characters" autocomplete="new-password" oninput="updatePwStrength(this.value)"><button type="button" class="pw-toggle" data-target="signupPw" aria-label="Show password">Show</button></div>
-      <div class="pw-hint">Use 10 or more characters, with upper and lower case letters and a number.</div>
       <div class="pw-strength" id="pwStrength">
         <div class="pw-bars">
           <div class="pw-bar" id="pwb1"></div>
@@ -5156,7 +5148,7 @@ html:root:root:root body .auth-sub{display:none}
     </a>
 
     <div class="auth-footer">Already have an account? <a href="login.html">Sign in</a></div>
-    <div class="terms-note">By creating an account you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</div>
+    <div class="terms-note">By signing up you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</div>
   </div>
 
 </div>
