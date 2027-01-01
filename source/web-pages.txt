@@ -873,7 +873,7 @@ html body.shell #view-home .chips .pill{box-shadow:0 0 0 1px var(--line)}
 <script src="connections.js?v=1rs" defer></script>
 
 <link rel="stylesheet" href="agent-panel.css?v=1rs">
-<link rel="stylesheet" href="theme.css?v=2">
+<link rel="stylesheet" href="theme.css?v=4">
 </head>
 <body class="shell app lc-booting">
 
@@ -5065,6 +5065,41 @@ h1{font-size:clamp(32px,6vw,42px);line-height:1.08;font-weight:700;letter-spacin
 <link rel="icon" type="image/png" href="logo.png">
 <title>Create your account | Humarains</title>
 <link rel="stylesheet" href="/site.css?v=20">
+<style>
+/* sign up fits one screen */
+html:root:root:root body .auth-main{position:relative}
+html:root:root:root body .pw-wrap button{top:50%!important;bottom:auto!important;margin:0!important;transform:translateY(-50%)!important}
+@media(min-width:900px){
+html,html:root:root:root body{height:100dvh;min-height:0!important;overflow-x:hidden}
+html:root:root:root body{margin:0;box-sizing:border-box}
+html:root:root:root body .auth-shell{box-sizing:border-box;height:calc(100dvh - 24px)!important;min-height:0!important;margin-top:12px!important;margin-bottom:12px!important}
+html:root:root:root body :is(.auth-aside,.auth-main){min-height:0!important;height:100%!important;box-sizing:border-box;overflow:auto}
+html:root:root:root body .auth-aside{padding-top:28px!important;padding-bottom:24px!important}
+html:root:root:root body .auth-main{display:flex;flex-direction:column;justify-content:center;padding-top:12px!important;padding-bottom:12px!important}
+html:root:root:root body .auth-back{position:absolute!important;top:16px;left:20px;margin:0!important}
+}
+html:root:root:root body .auth-card{padding:20px 28px!important;margin:0!important}
+html:root:root:root body .auth-title{font-size:26px!important;margin:0 0 4px!important}
+html:root:root:root body .auth-sub{font-size:13px!important;line-height:1.4!important;margin:0 0 10px!important}
+html:root:root:root body .field{margin:0 0 8px!important}
+html:root:root:root body .field label{margin:0 0 3px!important}
+html:root:root:root body .field input{height:40px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}
+html:root:root:root body .pw-hint{font-size:11px!important;margin:3px 0 0!important}
+html:root:root:root body :is(.btn-submit,.btn-google){height:40px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;box-sizing:border-box}
+html:root:root:root body .divider{margin:7px 0!important}
+html:root:root:root body :is(.auth-footer,.terms-note){margin:8px 0 0!important;font-size:12px!important;line-height:1.35!important}
+@media(max-height:760px){html:root:root:root body .aside-chat{display:none!important}}
+@media(max-height:620px) and (min-width:900px){html:root:root:root body .auth-sub{display:none}}
+@media(max-width:899px){
+html:root:root:root body,html:root:root:root body .auth-shell,html:root:root:root body .auth-main{min-height:0!important}
+html:root:root:root body .auth-shell{margin-top:0!important;margin-bottom:0!important}
+html:root:root:root body .auth-main{padding-top:8px!important;padding-bottom:8px!important}
+html:root:root:root body .auth-back{display:none!important}
+html:root:root:root body .auth-logo-mobile{margin:0 0 8px!important}
+html:root:root:root body .auth-card{padding:16px 18px!important}
+html:root:root:root body .auth-sub{display:none}
+}
+</style>
 </head>
 <body>
 
